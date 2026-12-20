@@ -371,7 +371,13 @@ details.rev[open] .rev-t{white-space:normal}
 .q-tag{flex:1;min-width:0;font-size:13px;line-height:1.3;color:var(--ink2)}
 .q-lectura{max-height:36vh;overflow:auto;padding:12px 14px;border:1px solid var(--line);border-left:3px solid var(--green);border-radius:4px 12px 12px 4px;background:var(--card);font:400 16.5px/1.6 var(--f-read)}
 .q-enun{font:400 18.5px/1.55 var(--f-read)}
-.q-img{align-self:flex-start;border:1px solid var(--line);border-radius:8px;background:#fff}
+.q-img{align-self:flex-start;max-width:100%;height:auto;border:1px solid var(--line);border-radius:8px;background:#fff}
+.q-real{align-self:flex-start;display:inline-flex;align-items:center;gap:6px;margin:-4px 0;padding:3px 10px 3px 7px;border-radius:999px;background:var(--tint);color:var(--green-ink);font-size:12.5px;font-weight:600;line-height:1.3}
+.q-real .ic{width:15px;height:15px}
+.o-img{display:block;max-width:100%;height:auto;margin:1px 0;mix-blend-mode:multiply}
+.opt-t:has(.o-img){align-self:center}
+.ecu{display:block;margin:.5em 0 .35em;text-align:center;white-space:nowrap;overflow-x:auto;overflow-y:hidden;padding:2px 0}
+.sis{display:inline-flex;flex-direction:column;align-items:flex-start;gap:1px;vertical-align:middle;padding:1px 0 1px 10px;border-left:2px solid currentColor;border-radius:10px 0 0 10px;line-height:1.4;text-align:left}
 .opts{display:flex;flex-direction:column;gap:10px;min-width:0;margin:0;padding:0;border:0}
 .opt{position:relative;display:flex;align-items:flex-start;gap:12px;padding:12px 14px;border:1.5px solid var(--ctl);border-radius:12px;background:var(--card);cursor:pointer}
 .opt input{position:absolute;opacity:0;pointer-events:none}
@@ -491,19 +497,27 @@ window.LutiCore = (function () {
   function sinAcentos(s) {
     return String(s == null ? '' : s).normalize('NFD').replace(/[\u0300-\u036f]/g, '').toLowerCase().trim();
   }
-  /* Formato ligero para enunciados: x^2, x^{10}, H_{2}O, \frac{3}{8}, \sqrt{2},
-     **negritas**, __subrayado__, *cursivas* y saltos de línea. Siempre escapa el HTML. */
+  /* Formato ligero para enunciados: x^2, x^{10}, H_{2}O, \frac{3}{8}, \sqrt{2} (se pueden anidar),
+     \sis{ecuación 1}{ecuación 2} (sistema con llave), \[fórmula en su propio renglón\], \{ y \} para llaves
+     de verdad, **negritas**, __subrayado__, *cursivas* y saltos de línea. Siempre escapa el HTML. */
   function formato(s) {
     let t = esc(s);
+    t = t.replace(/\\\{/g, '\u0002').replace(/\\\}/g, '\u0003');
     t = t.replace(/_{3,}/g, function (m) { return new Array(m.length + 1).join('\u0001'); }); // espacios en blanco: ______
-    t = t.replace(/\\frac\{([^{}]*)\}\{([^{}]*)\}/g, '<span class="frac"><span>$1</span><span>$2</span></span>');
-    t = t.replace(/\\sqrt\{([^{}]*)\}/g, '<span class="raiz">√<span>$1</span></span>');
-    t = t.replace(/\^\{([^{}]*)\}/g, '<sup>$1</sup>').replace(/_\{([^{}]*)\}/g, '<sub>$1</sub>');
+    let antes, vueltas = 0;
+    do { // de adentro hacia afuera, para que una fracción pueda llevar dentro una raíz o un exponente
+      antes = t;
+      t = t.replace(/\\frac\{([^{}]*)\}\{([^{}]*)\}/g, '<span class="frac"><span>$1</span><span>$2</span></span>');
+      t = t.replace(/\\sis\{([^{}]*)\}\{([^{}]*)\}/g, '<span class="sis"><span>$1</span><span>$2</span></span>');
+      t = t.replace(/\\sqrt\{([^{}]*)\}/g, '<span class="raiz">√<span>$1</span></span>');
+      t = t.replace(/\^\{([^{}]*)\}/g, '<sup>$1</sup>').replace(/_\{([^{}]*)\}/g, '<sub>$1</sub>');
+    } while (t !== antes && ++vueltas < 8);
     t = t.replace(/\^(-?\d+|[a-zA-Z])/g, '<sup>$1</sup>');
     t = t.replace(/\*\*([^*]+)\*\*/g, '<strong>$1</strong>');
     t = t.replace(/__([^_]+)__/g, '<u>$1</u>');
-    t = t.replace(/(^|[\s(¿¡«;])\*([^*\s][^*]*)\*/g, '$1<em>$2</em>');
-    t = t.replace(/\u0001/g, '_').replace(/\n/g, '<br>');
+    t = t.replace(/(^|[\s(¿¡«;=+\-−·×÷\/\d>])\*([^*\s][^*]*)\*/g, '$1<em>$2</em>');
+    t = t.replace(/\n?\\\[\s*([\s\S]*?)\s*\\\]\n?/g, '<span class="ecu">$1</span>');
+    t = t.replace(/\u0001/g, '_').replace(/\u0002/g, '{').replace(/\u0003/g, '}').replace(/\n/g, '<br>');
     return t;
   }
   function hash(s) { // FNV-1a de 32 bits, para dar un id estable a preguntas sin id
@@ -553,7 +567,12 @@ window.LutiCore = (function () {
     if (!p) return falla('falta el texto de la pregunta.');
     let o = Array.isArray(raw.opciones) ? raw.opciones : [raw.a, raw.b, raw.c, raw.d];
     o = o.map(function (x) { return x == null ? '' : String(x).trim(); });
-    if (o.length !== 4 || o.some(function (x) { return !x; })) return falla('necesita exactamente 4 opciones.');
+    /* Un inciso puede ser una figura (opciones_img); entonces su texto puede ir vacío. */
+    const limpia = function (x) { x = String(x == null ? '' : x).trim(); return IMG_OK.test(x) ? x : ''; };
+    const ancho = function (v) { v = Math.round(+v); return v >= 16 && v <= 1400 ? v : 0; };
+    let oi = Array.isArray(raw.opciones_img) && raw.opciones_img.length === 4 ? raw.opciones_img.map(limpia) : null;
+    if (oi && !oi.some(Boolean)) oi = null;
+    if (o.length !== 4 || o.some(function (x, k) { return !x && !(oi && oi[k]); })) return falla('necesita exactamente 4 opciones.');
     let c = raw.correcta;
     if (typeof c === 'string') { const t = c.trim().toUpperCase(); c = t.length === 1 ? 'ABCD'.indexOf(t) : -1; if (c < 0 && /^[0-3]$/.test(t)) c = +t; }
     if (!(c === 0 || c === 1 || c === 2 || c === 3)) return falla('la respuesta correcta debe ser A, B, C o D.');
@@ -568,8 +587,9 @@ window.LutiCore = (function () {
         e: String(raw.explicacion == null ? '' : raw.explicacion).trim(),
         texto: String(raw.texto == null ? '' : raw.texto).trim(),
         grupo: String(raw.grupo == null ? '' : raw.grupo).trim(),
-        img: IMG_OK.test(img) ? img : '',
-        muestra: !!raw.muestra, local: !!raw.local
+        img: IMG_OK.test(img) ? img : '', iw: ancho(raw.imagen_w),
+        oi: oi, oiw: oi && Array.isArray(raw.opciones_img_w) ? raw.opciones_img_w.map(ancho) : null,
+        real: !!raw.real, muestra: !!raw.muestra, local: !!raw.local
       }
     };
   }
@@ -588,7 +608,9 @@ window.LutiCore = (function () {
     let simulacros = Infinity, muestra = false;
     MATERIAS.forEach(function (m) { simulacros = Math.min(simulacros, Math.floor(byM[m.k].length / m.w)); });
     Object.keys(byId).forEach(function (id) { if (byId[id].muestra) muestra = true; });
-    return { byId: byId, byM: byM, temas: temas, total: total, errores: errores, simulacros: simulacros, muestra: muestra };
+    /* Mientras se carga el banco conviven materias con sus preguntas del curso y materias con preguntas de ejemplo. */
+    const propias = MATERIAS.filter(function (m) { return byM[m.k].some(function (q) { return !q.muestra; }); }).map(function (m) { return m.k; });
+    return { byId: byId, byM: byM, temas: temas, total: total, errores: errores, simulacros: simulacros, muestra: muestra, propias: propias };
   }
 
   /* Tabla pegada desde Excel o Google Sheets (separada por tabuladores). */
@@ -1050,10 +1072,22 @@ window.LutiAcceso = (function () {
   const fFecha = (function () { try { return new Intl.DateTimeFormat('es-MX', { day: 'numeric', month: 'short' }); } catch (e) { return null; } })();
   function fecha(ts) { const d = new Date(ts); return fFecha ? fFecha.format(d).replace('.', '') : d.getDate() + '/' + (d.getMonth() + 1); }
   function plural(n, uno, varios) { return n + ' ' + (n === 1 ? uno : varios); }
+  /* Texto corrido de un enunciado, sin marcas de formato, para listas y resúmenes. */
   function recorta(t, n) {
-    const s = String(t).replace(/\\frac\{([^{}]*)\}\{([^{}]*)\}/g, '$1/$2').replace(/\\sqrt/g, '√').replace(/[*^{}\\]|__/g, '').replace(/\s+/g, ' ').trim();
+    let s = String(t).replace(/\\\{/g, '\u0002').replace(/\\\}/g, '\u0003').replace(/\\[\[\]]/g, ' ').replace(/_{3,}/g, '\u0001'), antes;
+    do {
+      antes = s;
+      s = s.replace(/\\frac\{([^{}]*)\}\{([^{}]*)\}/g, '$1/$2').replace(/\\sis\{([^{}]*)\}\{([^{}]*)\}/g, '$1; $2')
+        .replace(/\\sqrt\{([^{}]*)\}/g, function (m, c) { return /^[\w.]+$/.test(c) ? '√' + c : '√(' + c + ')'; })
+        .replace(/\^\{([^{}]*)\}/g, function (m, c) { return c === '2' ? '²' : c === '3' ? '³' : '^' + c; }).replace(/_\{([^{}]*)\}/g, '$1');
+    } while (s !== antes);
+    s = s.replace(/\^2(?!\d)/g, '²').replace(/\^3(?!\d)/g, '³').replace(/\*\*|__|\*|\\/g, '')
+      .replace(/\u0001/g, '___').replace(/\u0002/g, '{').replace(/\u0003/g, '}').replace(/\s+/g, ' ').trim();
     return s.length > n ? s.slice(0, n - 1) + '…' : s;
   }
+  /* Figura de la pregunta y de un inciso (las figuras traen su ancho en pantalla: se guardan al doble para verse nítidas). */
+  function figP(q) { return q.img ? '<img class="q-img" src="' + esc(q.img) + '"' + (q.iw ? ' width="' + q.iw + '"' : '') + ' alt="Figura de la pregunta">' : ''; }
+  function figO(q, i) { return q.oi && q.oi[i] ? '<img class="o-img" src="' + esc(q.oi[i]) + '"' + (q.oiw && q.oiw[i] ? ' width="' + q.oiw[i] + '"' : '') + ' alt="Figura ' + LETRAS[i] + '">' : ''; }
   function opciones() { return state.perfil ? state.perfil.opciones.map(function (id) { return PL[id]; }).filter(Boolean) : []; }
   function meta() { return opciones()[0] || C.PLANTELES[0]; }
   function pendientes(todos) {
@@ -1133,6 +1167,12 @@ window.LutiAcceso = (function () {
   function avisos() {
     if (ui.cargando) return '<p class="nota" role="status">Cargando el banco de preguntas…</p>';
     if (ui.errorBanco) return '<div class="aviso">' + ic('alerta') + '<div><strong>No pude cargar las preguntas.</strong> Revisa tu conexión. <button class="enlace" data-act="recargar-banco">Reintentar</button></div></div>';
+    if (banco.muestra && banco.propias && banco.propias.length) {
+      const ns = banco.propias.map(function (k) { return MAT[k].n; });
+      const lista = ns.length > 1 ? ns.slice(0, -1).join(', ') + ' y ' + ns[ns.length - 1] : ns[0];
+      return '<div class="aviso">' + ic('alerta') + '<div><strong>Seguimos cargando el banco.</strong> ' + esc(lista) + (ns.length > 1 ? ' ya tienen' : ' ya tiene') +
+        ' las preguntas del curso. Las demás materias traen por ahora preguntas de ejemplo.</div></div>';
+    }
     if (banco.muestra) return '<div class="aviso">' + ic('alerta') + '<div><strong>Banco de muestra.</strong> Por ahora hay ' + banco.total + ' preguntas de ejemplo para probar la plataforma. El banco completo se carga después.</div></div>';
     return '';
   }
@@ -1256,7 +1296,7 @@ window.LutiAcceso = (function () {
     const lista = banco.byM[m.k] || [], nEx = Math.min(m.w, lista.length);
     let n = 0, ok = 0;
     lista.forEach(function (q) { const cr = C.credito(state.q[q.id]); if (cr === null) return; n++; if (cr === 1) ok++; });
-    const ts = C.temas(banco, state.q).filter(function (t) { return t.m === m.k; }).sort(function (a, b) { return a.tema.localeCompare(b.tema, 'es'); });
+    const ts = C.temas(banco, state.q).filter(function (t) { return t.m === m.k; }).sort(function (a, b) { return a.tema.localeCompare(b.tema, 'es', { numeric: true }); });
     return '<div class="vista">' + volver('practicar', 'Materias') +
       '<div class="mat-cab"><span class="mat-ic grande">' + ic('m-' + m.k) + '</span><div class="bloque"><h1 class="t1">' + m.n + '</h1>' +
         '<p class="nota">Aporta ' + m.w + ' de las 128 preguntas del examen.' + (n ? ' Llevas ' + ok + ' de ' + n + ' bien.' : '') + '</p></div></div>' +
@@ -1300,9 +1340,9 @@ window.LutiAcceso = (function () {
   function htmlRevision(q, d) {
     const elegida = d[1];
     return '<div class="q">' + (q.texto ? '<div class="q-lectura" tabindex="0">' + fmt(q.texto) + '</div>' : '') +
-      '<div class="q-enun">' + fmt(q.p) + '</div>' + (q.img ? '<img class="q-img" src="' + esc(q.img) + '" alt="Figura de la pregunta">' : '') +
+      '<div class="q-enun">' + fmt(q.p) + '</div>' + figP(q) +
       '<div class="opts">' + q.o.map(function (t, i) {
-        return '<div class="opt fija' + (i === q.c ? ' ok' : i === elegida ? ' mal' : '') + '"><span class="oval">' + LETRAS[i] + '</span><span class="opt-t">' + fmt(t) +
+        return '<div class="opt fija' + (i === q.c ? ' ok' : i === elegida ? ' mal' : '') + '"><span class="oval">' + LETRAS[i] + '</span><span class="opt-t">' + figO(q, i) + fmt(t) +
           (i === q.c ? ' <span class="sr">(correcta)</span>' : i === elegida ? ' <span class="sr">(tu respuesta)</span>' : '') + '</span></div>';
       }).join('') + '</div>' +
       '<p class="retro-n">' + (elegida < 0 ? 'La dejaste en blanco.' : 'Elegiste ' + LETRAS[elegida] + (d[3] ? ' y marcaste que la adivinaste' : '') + '.') + ' La correcta es ' + LETRAS[q.c] + '.</p>' +
@@ -1658,7 +1698,18 @@ window.LutiAcceso = (function () {
       return A.abrirSobre(sobre, acceso.d, LL.banco).then(function (txt) {
         const lista = JSON.parse(txt); bancoBase = Array.isArray(lista) ? lista : []; ui.errorBanco = false;
       }, function () { bancoBase = []; ui.errorBanco = true; });
-    }).then(function () { leerBancoLocal(); reindexar(); });
+    }).then(function () { leerBancoLocal(); reindexar(); ajustarActiva(); });
+  }
+  /* Cuando el banco cambia (entran preguntas del curso y salen las de ejemplo), el examen o la práctica a medias
+     sigue con las preguntas que quedan, sin perder el lugar. Solo se ajusta con el banco ya abierto. */
+  function ajustarActiva() {
+    const s = state.activa; if (!s || !bancoBase.length) return;
+    const antes = s.ids.length, actual = s.ids[s.i];
+    s.ids = s.ids.filter(function (id) { return banco.byId[id]; });
+    if (s.ids.length === antes) return;
+    if (!s.ids.length) { state.activa = null; ui.enSesion = false; }
+    else { const k = s.ids.indexOf(actual); s.i = k >= 0 ? k : Math.min(s.i, s.ids.length - 1); }
+    guardar();
   }
 
   /* ---------- pantallas de acceso ---------- */
@@ -1920,15 +1971,18 @@ window.LutiAcceso = (function () {
       (q.e ? '<div class="retro-e">' + fmt(q.e) + '</div>' : '') + (nota ? '<p class="retro-n">' + nota + '</p>' : '') + '</div>';
   }
   function htmlPregunta(q, s, a, cal, ex) {
-    return '<article class="q"><div class="q-cab"><span class="q-num">' + (s.i + 1) + '</span><span class="q-tag">' + MAT[q.m].n + ', ' + esc(q.tema) + '</span>' +
+    /* En diagnóstico y simulacro no se dice el tema (sería una pista) ni si la pregunta es real: igual que en el examen. */
+    return '<article class="q"><div class="q-cab"><span class="q-num">' + (s.i + 1) + '</span><span class="q-tag">' + MAT[q.m].n + (ex ? '' : ', ' + esc(q.tema)) + '</span>' +
       (ex ? '<button class="icbtn" data-act="marcar" aria-pressed="' + (a.f ? 'true' : 'false') + '" aria-label="Marcar para revisar después">' + ic('flag') + '</button>' : '') + '</div>' +
       (q.texto ? '<div class="q-lectura" tabindex="0">' + fmt(q.texto) + '</div>' : '') +
+      (q.real && !ex ? '<p class="q-real">' + ic('check') + 'Pregunta real ECOEMS</p>' : '') +
       '<div class="q-enun" id="q-enun">' + fmt(q.p) + '</div>' +
-      (q.img ? '<img class="q-img" src="' + esc(q.img) + '" alt="Figura de la pregunta">' : '') +
+      figP(q) +
       '<fieldset class="opts" aria-labelledby="q-enun"' + (cal ? ' disabled' : '') + '>' + q.o.map(function (t, i) {
         const sel = a.c === i;
         const cls = 'opt' + (cal ? ' fija' + (i === q.c ? ' ok' : sel ? ' mal' : '') : sel ? ' sel' : '');
-        return '<label class="' + cls + '"><input type="radio" name="op" id="op-' + i + '" value="' + i + '"' + (sel ? ' checked' : '') + '><span class="oval">' + LETRAS[i] + '</span><span class="opt-t">' + fmt(t) + '</span></label>';
+        return '<label class="' + cls + '"><input type="radio" name="op" id="op-' + i + '" value="' + i + '"' + (sel ? ' checked' : '') + '><span class="oval">' + LETRAS[i] + '</span><span class="opt-t">' +
+          figO(q, i) + fmt(t) + '</span></label>';
       }).join('') + '</fieldset>' +
       (cal ? htmlRetro(q, a, s) : '<label class="adiv"><input type="checkbox" id="adivine"' + (a.g ? ' checked' : '') + '><span>La adiviné, no estaba seguro</span></label>') +
       '</article>';
