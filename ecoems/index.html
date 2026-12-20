@@ -1308,7 +1308,7 @@ window.LutiAcceso = (function () {
     return '<div class="vista">' + volver('practicar', 'Materias') +
       '<div class="mat-cab"><span class="mat-ic grande">' + ic('m-' + m.k) + '</span><div class="bloque"><h1 class="t1">' + m.n + '</h1>' +
         '<p class="nota">Aporta ' + m.w + ' de las 128 preguntas del examen.' + (n ? ' Llevas ' + ok + ' de ' + n + ' bien.' : '') + '</p></div></div>' +
-      '<section class="card"><h2 class="t2">Practicar</h2><p class="texto">Contestas y ves la respuesta con su explicación al momento.</p>' +
+      '<section class="card"><h2 class="t2">Practicar</h2><p class="texto">' + (lista.some(function (q) { return q.e; }) ? 'Contestas y ves la respuesta con su explicación al momento.' : 'Contestas y ves la respuesta correcta al momento.') + '</p>' +
         '<div class="etq" id="e-n">Preguntas por ronda</div><div class="seg" role="group" aria-labelledby="e-n">' + [5, 10, 20].map(function (k) {
           return '<button data-act="n-prac" data-n="' + k + '" aria-pressed="' + (ui.nPrac === k) + '">' + k + '</button>';
         }).join('') + '</div>' +
