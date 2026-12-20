@@ -1,0 +1,26 @@
+# Lutimoca ECOEMS
+
+Práctica para el examen de ingreso a bachillerato (ECOEMS): trabajo por materia, diagnóstico, simulacro y avance hacia el corte de la prepa o CECyT elegido.
+
+**Abrir la app:** https://nanoeskala-luti.github.io/ingles-a1/ecoems/
+
+- Ábrela en **Chrome** (Android) o **Safari** (iPhone), instálala y regístrate desde su ícono.
+- Cada alumno se registra con su **CURP** y su **folio** de 3 números, manda su solicitud a su maestro(a) y recibe un **código de acceso** que vence a fin de mes.
+- El código solo sirve en el teléfono, con la CURP y con el folio para los que se generó.
+
+## Cómo está armada
+
+- `index.html`: toda la app, sin minificar (estilos, lógica y pantallas).
+- `data/banco.json`: el banco de preguntas, cifrado. Se abre con la llave que trae el código de cada alumno.
+- `sw.js`: deja la app lista para abrir sin conexión. Su versión (`CACHE`) debe cambiar cuando cambie cualquier otro archivo.
+- `manifest.json` e `icons/`: instalación en la pantalla de inicio.
+- `reloj.txt`: la app lo pide para conocer la fecha del servidor.
+
+Los códigos se generan en un panel privado que no está en este repositorio. Aquí no hay ninguna llave privada.
+
+## Para cambiar las preguntas
+
+El banco se cifra con la llave **pública** `LUTI_LLAVES.banco` (está en `index.html`) usando `LutiAcceso.cerrarSobre`; no hace falta ningún secreto. No cambies las llaves públicas: los códigos ya entregados dejarían de abrir.
+
+---
+Para actualizar: igual que el resto del repositorio, sube cada cambio a `main` y a `gh-pages`.
