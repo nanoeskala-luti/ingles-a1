@@ -376,7 +376,9 @@ details.rev[open] .rev-t{white-space:normal}
 .q-real .ic{width:15px;height:15px}
 .o-img{display:block;max-width:100%;height:auto;margin:1px 0;mix-blend-mode:multiply}
 .opt-t:has(.o-img){align-self:center}
-.ecu{display:block;margin:.5em 0 .35em;text-align:center;white-space:nowrap;overflow-x:auto;overflow-y:hidden;padding:2px 0}
+.raiz .ri{font-size:.62em;margin-right:-.3em;vertical-align:.6em;line-height:0}
+.ecu{display:block;margin:.5em 0 .35em;text-align:center;white-space:nowrap;overflow-x:auto;overflow-y:hidden;padding:2px 0;font-size:1.1em}
+.frac .frac{font-size:.92em}
 .sis{display:inline-flex;flex-direction:column;align-items:flex-start;gap:1px;vertical-align:middle;padding:1px 0 1px 10px;border-left:2px solid currentColor;border-radius:10px 0 0 10px;line-height:1.4;text-align:left}
 .opts{display:flex;flex-direction:column;gap:10px;min-width:0;margin:0;padding:0;border:0}
 .opt{position:relative;display:flex;align-items:flex-start;gap:12px;padding:12px 14px;border:1.5px solid var(--ctl);border-radius:12px;background:var(--card);cursor:pointer}
@@ -497,7 +499,7 @@ window.LutiCore = (function () {
   function sinAcentos(s) {
     return String(s == null ? '' : s).normalize('NFD').replace(/[\u0300-\u036f]/g, '').toLowerCase().trim();
   }
-  /* Formato ligero para enunciados: x^2, x^{10}, H_{2}O, \frac{3}{8}, \sqrt{2} (se pueden anidar),
+  /* Formato ligero para enunciados: x^2, x^{10}, H_{2}O, \frac{3}{8}, \sqrt{2}, \sqrt[3]{8} (se pueden anidar),
      \sis{ecuación 1}{ecuación 2} (sistema con llave), \[fórmula en su propio renglón\], \{ y \} para llaves
      de verdad, **negritas**, __subrayado__, *cursivas* y saltos de línea. Siempre escapa el HTML. */
   function formato(s) {
@@ -509,6 +511,7 @@ window.LutiCore = (function () {
       antes = t;
       t = t.replace(/\\frac\{([^{}]*)\}\{([^{}]*)\}/g, '<span class="frac"><span>$1</span><span>$2</span></span>');
       t = t.replace(/\\sis\{([^{}]*)\}\{([^{}]*)\}/g, '<span class="sis"><span>$1</span><span>$2</span></span>');
+      t = t.replace(/\\sqrt\[([^\[\]{}]*)\]\{([^{}]*)\}/g, '<span class="raiz"><sup class="ri">$1</sup>√<span>$2</span></span>'); // raíz con índice: \sqrt[3]{x}
       t = t.replace(/\\sqrt\{([^{}]*)\}/g, '<span class="raiz">√<span>$1</span></span>');
       t = t.replace(/\^\{([^{}]*)\}/g, '<sup>$1</sup>').replace(/_\{([^{}]*)\}/g, '<sub>$1</sub>');
     } while (t !== antes && ++vueltas < 8);
@@ -1074,14 +1077,19 @@ window.LutiAcceso = (function () {
   function plural(n, uno, varios) { return n + ' ' + (n === 1 ? uno : varios); }
   /* Texto corrido de un enunciado, sin marcas de formato, para listas y resúmenes. */
   function recorta(t, n) {
-    let s = String(t).replace(/\\\{/g, '\u0002').replace(/\\\}/g, '\u0003').replace(/\\[\[\]]/g, ' ').replace(/_{3,}/g, '\u0001'), antes;
+    const SUP = { '0': '⁰', '1': '¹', '2': '²', '3': '³', '4': '⁴', '5': '⁵', '6': '⁶', '7': '⁷', '8': '⁸', '9': '⁹', '-': '⁻', '−': '⁻' };
+    const sube = function (c) { return /^[\d\-−]+$/.test(c) ? c.replace(/./g, function (x) { return SUP[x]; }) : '^(' + c + ')'; };
+    const par = function (c) { return /^[\w.²³]+$/.test(c) ? c : '(' + c + ')'; };
+    let s = String(t).replace(/\\\{/g, '\u0002').replace(/\\\}/g, '\u0003').replace(/\\[\[\]]/g, ' ').replace(/_{3,}/g, '\u0001').replace(/(\d)\\frac/g, '$1 \\frac'), antes;
     do {
       antes = s;
-      s = s.replace(/\\frac\{([^{}]*)\}\{([^{}]*)\}/g, '$1/$2').replace(/\\sis\{([^{}]*)\}\{([^{}]*)\}/g, '$1; $2')
-        .replace(/\\sqrt\{([^{}]*)\}/g, function (m, c) { return /^[\w.]+$/.test(c) ? '√' + c : '√(' + c + ')'; })
-        .replace(/\^\{([^{}]*)\}/g, function (m, c) { return c === '2' ? '²' : c === '3' ? '³' : '^' + c; }).replace(/_\{([^{}]*)\}/g, '$1');
+      s = s.replace(/\\frac\{([^{}]*)\}\{([^{}]*)\}/g, function (m, a, b) { return par(a) + '/' + par(b); })
+        .replace(/\\sis\{([^{}]*)\}\{([^{}]*)\}/g, '$1; $2')
+        .replace(/\\sqrt\[([^\[\]{}]*)\]\{([^{}]*)\}/g, function (m, i, c) { return (i === '3' ? '∛' : i + '√') + '(' + c + ')'; })
+        .replace(/\\sqrt\{([^{}]*)\}/g, function (m, c) { return '√' + par(c); })
+        .replace(/\^\{([^{}]*)\}/g, function (m, c) { return sube(c); }).replace(/_\{([^{}]*)\}/g, '$1');
     } while (s !== antes);
-    s = s.replace(/\^2(?!\d)/g, '²').replace(/\^3(?!\d)/g, '³').replace(/\*\*|__|\*|\\/g, '')
+    s = s.replace(/\^(-?\d+)/g, function (m, c) { return sube(c); }).replace(/\*\*|__|\*|\\/g, '')
       .replace(/\u0001/g, '___').replace(/\u0002/g, '{').replace(/\u0003/g, '}').replace(/\s+/g, ' ').trim();
     return s.length > n ? s.slice(0, n - 1) + '…' : s;
   }
@@ -1971,8 +1979,8 @@ window.LutiAcceso = (function () {
       (q.e ? '<div class="retro-e">' + fmt(q.e) + '</div>' : '') + (nota ? '<p class="retro-n">' + nota + '</p>' : '') + '</div>';
   }
   function htmlPregunta(q, s, a, cal, ex) {
-    /* En diagnóstico y simulacro no se dice el tema (sería una pista) ni si la pregunta es real: igual que en el examen. */
-    return '<article class="q"><div class="q-cab"><span class="q-num">' + (s.i + 1) + '</span><span class="q-tag">' + MAT[q.m].n + (ex ? '' : ', ' + esc(q.tema)) + '</span>' +
+    /* En diagnóstico y simulacro no se dice el tema ni el nivel (serían pistas): igual que en el examen. */
+    return '<article class="q"><div class="q-cab"><span class="q-num">' + (s.i + 1) + '</span><span class="q-tag">' + MAT[q.m].n + (ex ? '' : ', ' + esc(q.tema) + (q.sub ? ' · ' + esc(q.sub) : '')) + '</span>' +
       (ex ? '<button class="icbtn" data-act="marcar" aria-pressed="' + (a.f ? 'true' : 'false') + '" aria-label="Marcar para revisar después">' + ic('flag') + '</button>' : '') + '</div>' +
       (q.texto ? '<div class="q-lectura" tabindex="0">' + fmt(q.texto) + '</div>' : '') +
       (q.real && !ex ? '<p class="q-real">' + ic('check') + 'Pregunta real ECOEMS</p>' : '') +
