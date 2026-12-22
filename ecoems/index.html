@@ -380,6 +380,25 @@ details.rev[open] .rev-t{white-space:normal}
 .ecu{display:block;margin:.5em 0 .35em;text-align:center;white-space:nowrap;overflow-x:auto;overflow-y:hidden;padding:2px 0;font-size:1.1em}
 .frac .frac{font-size:.92em}
 .sis{display:inline-flex;flex-direction:column;align-items:flex-start;gap:1px;vertical-align:middle;padding:1px 0 1px 10px;border-left:2px solid currentColor;border-radius:10px 0 0 10px;line-height:1.4;text-align:left}
+.q u{text-decoration-thickness:2px;text-underline-offset:4px;text-decoration-color:var(--green)}
+.cols{display:grid;grid-template-columns:minmax(0,1.25fr) minmax(0,1fr);gap:0 18px;margin:14px 0 4px;font-size:16px;line-height:1.4}
+.col{display:flex;flex-direction:column;gap:8px}
+.col b{padding-bottom:5px;border-bottom:2px solid var(--green);font:600 14px/1.3 var(--f-ui)}
+.ci{padding-left:1.3em;text-indent:-1.3em;overflow-wrap:break-word}
+.tb-w{display:block;margin:14px 0 4px;overflow-x:auto;border:1px solid var(--line2);border-radius:10px;background:var(--card)}
+.tb{width:100%;border-collapse:collapse;font-size:16px;line-height:1.35;font-variant-numeric:tabular-nums}
+.tb th,.tb td{padding:9px 12px;border-top:1px solid var(--line);text-align:left;font-weight:400}
+.tb thead th{border-top:0;background:var(--tint2);font:600 14px/1.3 var(--f-ui)}
+.indi{display:block;margin:14px 0 4px;padding:12px 14px;border:1px solid var(--line2);border-radius:10px;background:var(--card);font-size:16px;line-height:1.4;font-variant-numeric:tabular-nums}
+.indi b{display:block;margin-bottom:6px;text-align:center;font:600 15px/1.3 var(--f-ui)}
+.if{display:flex;align-items:baseline;gap:6px;padding:4px 0}
+.if i{flex:1;min-width:16px;border-bottom:2px dotted var(--ctl)}
+.linea{display:flex;flex-direction:column;margin:16px 0 4px 6px;font-size:16.5px;line-height:1.4}
+.hito{position:relative;display:flex;gap:12px;padding:0 0 16px 24px;background:linear-gradient(var(--green),var(--green)) no-repeat 0 0/2px 100%}
+.hito:first-child{background-position:0 10px}
+.hito:last-child{padding-bottom:0;background-size:2px 10px}
+.hito::before{content:"";position:absolute;left:-6px;top:4px;width:14px;height:14px;border-radius:50%;background:var(--green)}
+.hito b{flex:none;font-weight:600;font-variant-numeric:tabular-nums}
 .opts{display:flex;flex-direction:column;gap:10px;min-width:0;margin:0;padding:0;border:0}
 .opt{position:relative;display:flex;align-items:flex-start;gap:12px;padding:12px 14px;border:1.5px solid var(--ctl);border-radius:12px;background:var(--card);cursor:pointer}
 .opt input{position:absolute;opacity:0;pointer-events:none}
@@ -515,10 +534,26 @@ window.LutiCore = (function () {
       t = t.replace(/\\sqrt\{([^{}]*)\}/g, '<span class="raiz">√<span>$1</span></span>');
       t = t.replace(/\^\{([^{}]*)\}/g, '<sup>$1</sup>').replace(/_\{([^{}]*)\}/g, '<sub>$1</sub>');
     } while (t !== antes && ++vueltas < 8);
+    /* Recuadros de las guías de texto (celdas separadas con | y renglones con salto de línea):
+       \cols{Título|I. …|II. …}{Título|a. …|b. …}  dos columnas para relacionar
+       \tabla{Col|Col\nDato|Dato}   \indice{Título\nCapítulo|página}   \linea{Año|Hecho\nAño|Hecho} */
+    const partes = function (x, sep) { return x.split(sep).map(function (y) { return y.trim(); }).filter(Boolean); };
+    t = t.replace(/\n?\\cols\{([^{}]*)\}\{([^{}]*)\}\n?/g, function (m, a, b) {
+      return '<span class="cols">' + [a, b].map(function (c) {
+        const f = partes(c, '|'); return '<span class="col"><b>' + f[0] + '</b>' + f.slice(1).map(function (x) { return '<span class="ci">' + x + '</span>'; }).join('') + '</span>';
+      }).join('') + '</span>';
+    });
+    t = t.replace(/\n?\\(tabla|indice|linea)\{([^{}]*)\}\n?/g, function (m, tipo, c) {
+      const f = partes(c, '\n').map(function (x) { return x.split('|').map(function (y) { return y.trim(); }); });
+      if (tipo === 'tabla') return '<span class="tb-w"><table class="tb"><thead><tr>' + f[0].map(function (x) { return '<th scope="col">' + x + '</th>'; }).join('') + '</tr></thead><tbody>' +
+        f.slice(1).map(function (r) { return '<tr>' + r.map(function (x, i) { return i ? '<td>' + x + '</td>' : '<th scope="row">' + x + '</th>'; }).join('') + '</tr>'; }).join('') + '</tbody></table></span>';
+      if (tipo === 'indice') return '<span class="indi"><b>' + f[0][0] + '</b>' + f.slice(1).map(function (r) { return '<span class="if"><span>' + r[0] + '</span><i aria-hidden="true"></i><span>' + r[1] + '</span></span>'; }).join('') + '</span>';
+      return '<span class="linea">' + f.map(function (r) { return '<span class="hito"><b>' + r[0] + '</b><span>' + r[1] + '</span></span>'; }).join('') + '</span>';
+    });
     t = t.replace(/\^(-?\d+|[a-zA-Z])/g, '<sup>$1</sup>');
     t = t.replace(/\*\*([^*]+)\*\*/g, '<strong>$1</strong>');
     t = t.replace(/__([^_]+)__/g, '<u>$1</u>');
-    t = t.replace(/(^|[\s(¿¡«;=+\-−·×÷\/\d>])\*([^*\s][^*]*)\*/g, '$1<em>$2</em>');
+    t = t.replace(/(^|[\s(\[¿¡«“‘;=+\-−–—·×÷\/\d>])\*([^*\s][^*]*)\*/g, '$1<em>$2</em>');
     t = t.replace(/\n?\\\[\s*([\s\S]*?)\s*\\\]\n?/g, '<span class="ecu">$1</span>');
     t = t.replace(/\u0001/g, '_').replace(/\u0002/g, '{').replace(/\u0003/g, '}').replace(/\n/g, '<br>');
     return t;
@@ -588,7 +623,7 @@ window.LutiCore = (function () {
         sub: String(raw.subtema == null ? '' : raw.subtema).trim(),
         p: p, o: o, c: c,
         e: String(raw.explicacion == null ? '' : raw.explicacion).trim(),
-        texto: String(raw.texto == null ? '' : raw.texto).trim(),
+        texto: String(raw.texto == null ? '' : raw.texto).trim(), tt: !!raw.texto_tras, // tt: la lectura va después del enunciado («Lee el siguiente texto…»)
         grupo: String(raw.grupo == null ? '' : raw.grupo).trim(),
         img: IMG_OK.test(img) ? img : '', iw: ancho(raw.imagen_w),
         oi: oi, oiw: oi && Array.isArray(raw.opciones_img_w) ? raw.opciones_img_w.map(ancho) : null,
@@ -1080,7 +1115,7 @@ window.LutiAcceso = (function () {
     const SUP = { '0': '⁰', '1': '¹', '2': '²', '3': '³', '4': '⁴', '5': '⁵', '6': '⁶', '7': '⁷', '8': '⁸', '9': '⁹', '-': '⁻', '−': '⁻' };
     const sube = function (c) { return /^[\d\-−]+$/.test(c) ? c.replace(/./g, function (x) { return SUP[x]; }) : '^(' + c + ')'; };
     const par = function (c) { return /^[\w.²³]+$/.test(c) ? c : '(' + c + ')'; };
-    let s = String(t).replace(/\\\{/g, '\u0002').replace(/\\\}/g, '\u0003').replace(/\\[\[\]]/g, ' ').replace(/_{3,}/g, '\u0001').replace(/(\d)\\frac/g, '$1 \\frac'), antes;
+    let s = String(t).replace(/\\(?:cols\{[^{}]*\}\{[^{}]*\}|(?:tabla|indice|linea)\{[^{}]*\})/g, ' ').replace(/\\\{/g, '\u0002').replace(/\\\}/g, '\u0003').replace(/\\[\[\]]/g, ' ').replace(/_{3,}/g, '\u0001').replace(/(\d)\\frac/g, '$1 \\frac'), antes;
     do {
       antes = s;
       s = s.replace(/\\frac\{([^{}]*)\}\{([^{}]*)\}/g, function (m, a, b) { return par(a) + '/' + par(b); })
@@ -1093,6 +1128,10 @@ window.LutiAcceso = (function () {
       .replace(/\u0001/g, '___').replace(/\u0002/g, '{').replace(/\u0003/g, '}').replace(/\s+/g, ' ').trim();
     return s.length > n ? s.slice(0, n - 1) + '…' : s;
   }
+  /* Los temas van en el orden de la guía; el repaso de nexos, que no lleva número (★), va entre el 3.1 y el 3.2. */
+  function ordenTema(t) { return t.replace(/^★/, '3.1.5'); }
+  /* Recuadro con el texto que hay que leer. */
+  function lectura(q) { return q.texto ? '<div class="q-lectura" tabindex="0">' + fmt(q.texto) + '</div>' : ''; }
   /* Figura de la pregunta y de un inciso (las figuras traen su ancho en pantalla: se guardan al doble para verse nítidas). */
   function figP(q) { return q.img ? '<img class="q-img" src="' + esc(q.img) + '"' + (q.iw ? ' width="' + q.iw + '"' : '') + ' alt="Figura de la pregunta">' : ''; }
   function figO(q, i) { return q.oi && q.oi[i] ? '<img class="o-img" src="' + esc(q.oi[i]) + '"' + (q.oiw && q.oiw[i] ? ' width="' + q.oiw[i] + '"' : '') + ' alt="Figura ' + LETRAS[i] + '">' : ''; }
@@ -1304,7 +1343,7 @@ window.LutiAcceso = (function () {
     const lista = banco.byM[m.k] || [], nEx = Math.min(m.w, lista.length);
     let n = 0, ok = 0;
     lista.forEach(function (q) { const cr = C.credito(state.q[q.id]); if (cr === null) return; n++; if (cr === 1) ok++; });
-    const ts = C.temas(banco, state.q).filter(function (t) { return t.m === m.k; }).sort(function (a, b) { return a.tema.localeCompare(b.tema, 'es', { numeric: true }); });
+    const ts = C.temas(banco, state.q).filter(function (t) { return t.m === m.k; }).sort(function (a, b) { return ordenTema(a.tema).localeCompare(ordenTema(b.tema), 'es', { numeric: true }); });
     return '<div class="vista">' + volver('practicar', 'Materias') +
       '<div class="mat-cab"><span class="mat-ic grande">' + ic('m-' + m.k) + '</span><div class="bloque"><h1 class="t1">' + m.n + '</h1>' +
         '<p class="nota">Aporta ' + m.w + ' de las 128 preguntas del examen.' + (n ? ' Llevas ' + ok + ' de ' + n + ' bien.' : '') + '</p></div></div>' +
@@ -1347,8 +1386,7 @@ window.LutiAcceso = (function () {
   /* ---------- resultado de un examen o una ronda ---------- */
   function htmlRevision(q, d) {
     const elegida = d[1];
-    return '<div class="q">' + (q.texto ? '<div class="q-lectura" tabindex="0">' + fmt(q.texto) + '</div>' : '') +
-      '<div class="q-enun">' + fmt(q.p) + '</div>' + figP(q) +
+    return '<div class="q">' + (q.tt ? '' : lectura(q)) + '<div class="q-enun">' + fmt(q.p) + '</div>' + (q.tt ? lectura(q) : '') + figP(q) +
       '<div class="opts">' + q.o.map(function (t, i) {
         return '<div class="opt fija' + (i === q.c ? ' ok' : i === elegida ? ' mal' : '') + '"><span class="oval">' + LETRAS[i] + '</span><span class="opt-t">' + figO(q, i) + fmt(t) +
           (i === q.c ? ' <span class="sr">(correcta)</span>' : i === elegida ? ' <span class="sr">(tu respuesta)</span>' : '') + '</span></div>';
@@ -1980,11 +2018,11 @@ window.LutiAcceso = (function () {
   }
   function htmlPregunta(q, s, a, cal, ex) {
     /* En diagnóstico y simulacro no se dice el tema ni el nivel (serían pistas): igual que en el examen. */
-    return '<article class="q"><div class="q-cab"><span class="q-num">' + (s.i + 1) + '</span><span class="q-tag">' + MAT[q.m].n + (ex ? '' : ', ' + esc(q.tema) + (q.sub ? ' · ' + esc(q.sub) : '')) + '</span>' +
+    return '<article class="q"><div class="q-cab"><span class="q-num">' + (s.i + 1) + '</span><span class="q-tag">' + MAT[q.m].n + (ex ? '' : ', ' + esc(q.tema) + (q.sub ? '\u00a0·\u00a0' + esc(q.sub) : '')) + '</span>' +
       (ex ? '<button class="icbtn" data-act="marcar" aria-pressed="' + (a.f ? 'true' : 'false') + '" aria-label="Marcar para revisar después">' + ic('flag') + '</button>' : '') + '</div>' +
-      (q.texto ? '<div class="q-lectura" tabindex="0">' + fmt(q.texto) + '</div>' : '') +
+      (q.tt ? '' : lectura(q)) +
       (q.real && !ex ? '<p class="q-real">' + ic('check') + 'Pregunta real ECOEMS</p>' : '') +
-      '<div class="q-enun" id="q-enun">' + fmt(q.p) + '</div>' +
+      '<div class="q-enun" id="q-enun">' + fmt(q.p) + '</div>' + (q.tt ? lectura(q) : '') +
       figP(q) +
       '<fieldset class="opts" aria-labelledby="q-enun"' + (cal ? ' disabled' : '') + '>' + q.o.map(function (t, i) {
         const sel = a.c === i;
