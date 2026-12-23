@@ -3,7 +3,7 @@
    - Imágenes, íconos y fuentes: la copia guardada, y la red solo la primera vez.
    - reloj.txt y el video: siempre por la red.
    Solo toca sus propios cachés (prefijo lutimoca-ecoems-): en el mismo sitio puede haber otras apps. */
-const PREFIJO = 'lutimoca-ecoems-', CACHE = PREFIJO + 'c0b158d8616a';
+const PREFIJO = 'lutimoca-ecoems-', CACHE = PREFIJO + 'ef754af48fb0';
 const BASE = ['./', 'manifest.json', 'data/banco.json', 'img/marca.png', 'img/lobo-avatar.jpg', 'img/bienvenida.jpg', 'icons/icono-192.png'];
 const FUENTES = ['https://fonts.googleapis.com', 'https://fonts.gstatic.com'];
 

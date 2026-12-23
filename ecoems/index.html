@@ -192,7 +192,7 @@ a.btn{text-decoration:none}
 .campo.corto .inp{max-width:150px}
 #a-curp{text-transform:uppercase;letter-spacing:.04em}
 #a-curp::placeholder{text-transform:none;letter-spacing:0}
-textarea.inp.cod{min-height:132px;overflow-wrap:anywhere}
+textarea.inp.cod{min-height:132px;overflow-wrap:anywhere;resize:none}
 .card>.campo,.card>.codigo{align-self:stretch}
 #inst:empty{display:none}
 .enlace{display:inline-flex;align-items:center;gap:2px;padding:0;border:0;background:none;color:var(--green-ink);font-size:14px;font-weight:600;text-decoration:underline;text-underline-offset:3px}
@@ -1858,12 +1858,12 @@ window.LutiAcceso = (function () {
   function enlaceDueno() { return '<button class="enlace dueno" data-act="acc-dueno">Soy el propietario</button>'; }
   function vPropietario(sinMemoria) {
     return '<div class="vista"><button class="enlace volver" data-act="acc-alumno">' + ic('ant') + 'Volver</button>' +
-      '<div class="bloque"><h1 class="t1">Entrar como propietario</h1><p class="texto">Sin CURP, sin folio y sin código del mes. Solo tu panel puede autorizarlo.</p></div>' + sinMemoria +
-      (EN_CLAUDE ? '' : '<section class="card"><h2 class="t3">Si tu panel está instalado en este celular</h2><p class="texto">Ábrelo, escribe tu contraseña y toca <strong>Abrir app</strong>. Entras directo.</p></section>') +
+      '<div class="bloque"><h1 class="t1">Entrar como propietario</h1><p class="texto">Aquí no va ninguna contraseña. Tu panel te da el acceso.</p></div>' + sinMemoria +
+      (EN_CLAUDE ? '' : '<section class="card"><h2 class="t3">Si tu panel está en este celular</h2><p class="texto">Ábrelo, entra con tu contraseña y toca <strong>Abrir app</strong>. Entras directo.</p><a class="btn" href="' + PANEL + '" target="_blank" rel="noopener">Abrir mi panel</a></section>') +
       '<section class="card"><h2 class="t3">' + (EN_CLAUDE ? 'Con un código de tu panel' : 'Si no, con un código') + '</h2>' +
         '<p class="texto">1. Copia la clave de este teléfono.</p><p class="codigo">' + esc(acceso.clave) + '</p><button class="btn b2" data-act="acc-clave">Copiar clave</button>' +
-        '<p class="texto">2. En tu panel, pégala en la pestaña Solicitud. Te da tu código de propietario.</p>' +
-        '<div class="campo"><label for="a-pase">3. Pega aquí ese código</label><textarea class="inp cod" id="a-pase" data-acc="pase" rows="5" autocomplete="off" autocorrect="off" autocapitalize="characters" spellcheck="false" placeholder="LUTI-P-…">' + esc(acceso.pase) + '</textarea></div>' +
+        '<p class="texto">2. Abre tu panel, toca <strong>Solicitud</strong>, pega ahí la clave y toca <strong>Crear mi código</strong>.</p>' +
+        '<div class="campo"><label for="a-pase">3. Pega aquí el código que te dio</label><textarea class="inp cod" id="a-pase" data-acc="pase" rows="5" autocomplete="off" autocorrect="off" autocapitalize="characters" spellcheck="false" placeholder="LUTI-P-…">' + esc(acceso.pase) + '</textarea></div>' +
         htmlError() + '<button class="btn ancho" data-act="acc-pase">Entrar</button></section></div>';
   }
   function vCandado() {
@@ -1951,7 +1951,12 @@ window.LutiAcceso = (function () {
   function accPase() {
     const txt = String(acceso.pase || '').trim(), falla = function (t) { acceso.error = t; pintar(); enfocar('#a-pase'); };
     if (!txt) { falla('Pega el código que te dio tu panel.'); return; }
-    if (!A.paseCompleto(txt)) { falla('Ese texto no trae un código de propietario completo. Cópialo entero, desde LUTI-P hasta el final.'); return; }
+    if (!A.paseCompleto(txt)) {
+      falla(/LUTI\W*P/i.test(txt) ? 'Ese texto no trae un código de propietario completo. Cópialo entero, desde LUTI-P hasta el final.'
+        : /LUTI\W*D/i.test(txt) ? 'Esa es la clave de este teléfono. Pégala en tu panel, en Solicitud, y trae aquí el código que te dé.'
+          : 'Eso no es el código. Aquí no va tu contraseña: va el código que empieza con LUTI-P y que te da tu panel, en Solicitud.');
+      return;
+    }
     publica().then(function (pub) { return A.verificarPase(pub, txt, dispositivo()); }).then(function (v) {
       if (!v) { falla('Ese código no es para este teléfono. Crea uno en tu panel con la clave de arriba.'); return; }
       guardarPase(txt);
