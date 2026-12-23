@@ -12,9 +12,11 @@ Práctica oral del manual **Inglés A1 · Nivel básico** (LUTIMOCA): escucha, r
 
 - 8 unidades y un repaso final, cada una con niveles Fácil, Medio y Difícil.
 - **Pláticas en inglés:** 25 conversaciones cortas con un personaje, una por cada nivel de cada unidad y una entrevista final.
+- **Corrección palabra por palabra:** solo cuenta la frase bien dicha y completa. Si el teléfono entiende otra palabra o la frase queda a medias, la app dice cuál fue y cómo se pronuncia. Al terminar cada ejercicio sale la lista de correcciones.
+- **Voz natural en inglés:** las frases de la app están grabadas (carpeta `voz/`); lo demás lo dice la voz del teléfono.
 - Glosario con audio por unidad.
 
-Versión anterior (respaldo): https://nanoeskala-luti.github.io/ingles-a1/anterior/
+Versión de respaldo (octubre): https://nanoeskala-luti.github.io/ingles-a1/anterior/
 
 ---
 Para actualizar: la página se publica desde la rama `gh-pages`. Sube cada cambio a `main` y a `gh-pages`.
