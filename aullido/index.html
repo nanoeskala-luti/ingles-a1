@@ -72,6 +72,16 @@ button,input,select{font:inherit;color:inherit}
 <symbol id="m-derecho" viewBox="0 0 24 24"><path d="M12 4v16M8 20h8M5 7.500h14M5 7.500l-2.600 6a2.800 2.800 0 0 0 5.200 0zM19 7.500l-2.600 6a2.800 2.800 0 0 0 5.200 0z"/></symbol>
 <symbol id="m-filosofia" viewBox="0 0 24 24"><path d="M5 4.500h14M6.500 4.500v2.700h11V4.500M8 7.200v9.600M12 7.200v9.600M16 7.200v9.600M6.500 16.800h11v2.700M5 19.500h14M6.500 19.500v-2.700"/></symbol>
 <symbol id="m-psicologia" viewBox="0 0 24 24"><path d="M9 20.500v-3.200H7.300a1.800 1.800 0 0 1-1.800-1.800v-2.600L4 11.600l1.500-2.300a7 7 0 1 1 10 6.800v4.400"/><path d="M12.300 12.700a2.700 2.700 0 1 0-2.600-2.900M12.300 10a.9.9 0 1 0 .8.500"/></symbol>
+<symbol id="m-quimica" viewBox="0 0 24 24"><path d="M9.500 4h5M10.500 4v5.500L5.300 17.800A1.800 1.800 0 0 0 6.900 20.500h10.200a1.800 1.800 0 0 0 1.600-2.700L13.500 9.500V4M7.700 15h8.600"/></symbol>
+<symbol id="m-fisica" viewBox="0 0 24 24"><ellipse cx="12" cy="12" rx="9" ry="3.700"/><ellipse cx="12" cy="12" rx="9" ry="3.700" transform="rotate(60 12 12)"/><ellipse cx="12" cy="12" rx="9" ry="3.700" transform="rotate(120 12 12)"/><path d="M12 12h.01"/></symbol>
+<symbol id="m-mate" viewBox="0 0 24 24"><path d="M5 7.500h5M7.500 5v5M14.500 7.500h5M5.700 14.700l3.700 3.700M9.400 14.700l-3.700 3.700M14.500 15.200h5M14.500 18h5"/></symbol>
+<symbol id="m-lengua" viewBox="0 0 24 24"><path d="M12 6.500C10 5 7 4.700 4 5v13.500c3-.3 6 0 8 1.500 2-1.500 5-1.800 8-1.500V5c-3-.3-6 0-8 1.500zM12 6.500V20"/></symbol>
+<symbol id="m-economia" viewBox="0 0 24 24"><path d="M4.500 20h15M6.500 20v-6M11 20V9.500M15.500 20v-8M5 9.500l5.500-5 4 3.500L19.500 4M19.500 7.500V4H16"/></symbol>
+<symbol id="m-salud" viewBox="0 0 24 24"><path d="M12 20S4 15.300 4 9.700A4.200 4.200 0 0 1 12 7.900a4.200 4.200 0 0 1 8 1.800C20 15.300 12 20 12 20zM7.500 12h2.700l1.300-2.500 1.700 4.500 1.100-2h2.200"/></symbol>
+<symbol id="m-idiomas" viewBox="0 0 24 24"><path d="M4 5h10v8H9l-3 2.500V13H4zM16.500 9.500H20v8h-2V20l-3-2.500h-4.500V15"/></symbol>
+<symbol id="m-compu" viewBox="0 0 24 24"><path d="M4 5h16v11H4zM9 20h6M12 16v4M9.500 8.500L7.500 10.500l2 2M14.500 8.500l2 2-2 2"/></symbol>
+<symbol id="m-arte" viewBox="0 0 24 24"><path d="M12 4a8 8 0 1 0 0 16c1.600 0 2-1 1.600-2.100-.5-1.400.3-2.400 1.700-2.400H17a3 3 0 0 0 3-3C20 7.700 16.400 4 12 4zM8 12h.01M9.500 8.300h.01M14 7.800h.01"/></symbol>
+<symbol id="m-politica" viewBox="0 0 24 24"><path d="M6 20.500V4M6 5c4-2 7 2 12.500 0v8.500C13 15.500 10 11.500 6 13.500"/></symbol>
 <symbol id="m-otra" viewBox="0 0 24 24"><path d="M6 4h9l3 3v13H6zM9 10h6M9 13.500h6M9 17h3.500"/></symbol>
 </defs></svg>
 
@@ -311,13 +321,26 @@ input[type=range]{accent-color:var(--green);width:100%;height:28px;margin:0}
 .mat .open{all:unset;box-sizing:border-box;cursor:pointer;width:100%;min-height:138px;display:grid;grid-template-rows:auto 1fr auto;gap:8px;padding:14px 14px 16px}
 .mat .open:focus-visible{outline:2px solid var(--green);outline-offset:3px;border-radius:14px}
 .mat .ico{width:26px;height:26px}
-.mat b{align-self:end;font:800 19px/1.08 var(--f-ui);letter-spacing:-.01em;overflow-wrap:anywhere;display:-webkit-box;-webkit-box-orient:vertical;-webkit-line-clamp:3;overflow:hidden}
+.mat{container-type:inline-size}
+/* --w: lo ancho de la palabra más larga del nombre, en letras; si no cabe en la tarjeta, el nombre se achica en vez de partirse */
+.mat b{align-self:end;font:800 19px/1.08 var(--f-ui);font-size:clamp(10px,calc((100cqi - 30px)/var(--w,1)),19px);letter-spacing:-.01em;overflow-wrap:anywhere;display:-webkit-box;-webkit-box-orient:vertical;-webkit-line-clamp:3;overflow:hidden}
 .mat span{font:600 13px/1.3 var(--f-ui);opacity:.86;font-variant-numeric:tabular-nums}
 .mat .prog{position:absolute;left:0;right:0;bottom:0;height:5px;background:rgb(0 0 0/.2)}
 .mat .prog i{background:currentColor}
 .mat .more{position:absolute;top:4px;right:4px;color:inherit}
 [data-m="historia"]{--c-bg:#56562F;--c-fg:#F6F1DF}[data-m="geografia"]{--c-bg:#19694C;--c-fg:#FDFCFA}[data-m="biologia"]{--c-bg:#86CDA8;--c-fg:#0B3324}[data-m="derecho"]{--c-bg:#28382F;--c-fg:#E9E3CF}
-[data-m="filosofia"]{--c-bg:#EDE6D3;--c-fg:#17402F}[data-m="sociologia"]{--c-bg:#CFE3D6;--c-fg:#143A2A}[data-m="psicologia"]{--c-bg:#123A3D;--c-fg:#DDF1EA}[data-m="otra"]{--c-bg:#3C5A4B;--c-fg:#F5F3EA}
+[data-m="filosofia"]{--c-bg:#EDE6D3;--c-fg:#17402F}[data-m="sociologia"]{--c-bg:#CFE3D6;--c-fg:#143A2A}[data-m="psicologia"]{--c-bg:#123A3D;--c-fg:#DDF1EA}[data-m="otra"]{--c-bg:#3C5A4B;--c-fg:#F5F3EA}[data-m="otra"][data-c="1"]{--c-bg:#B9CBA6;--c-fg:#1D3A28}[data-m="otra"][data-c="2"]{--c-bg:#6D6A3A;--c-fg:#F8F3E0}[data-m="otra"][data-c="3"]{--c-bg:#0F5A5C;--c-fg:#E3F5F0}[data-m="otra"][data-c="4"]{--c-bg:#DDD5BA;--c-fg:#2C3A2E}
+[data-m="quimica"]{--c-bg:#0F5A5C;--c-fg:#E3F5F0}[data-m="fisica"]{--c-bg:#B9CBA6;--c-fg:#1D3A28}[data-m="matematicas"]{--c-bg:#6D6A3A;--c-fg:#F8F3E0}[data-m="lengua"]{--c-bg:#DDD5BA;--c-fg:#2C3A2E}[data-m="economia"]{--c-bg:#2B6B66;--c-fg:#EFFAF6}[data-m="salud"]{--c-bg:#1B4F42;--c-fg:#E6F4EC}[data-m="idiomas"]{--c-bg:#A8D3BC;--c-fg:#10382A}[data-m="compu"]{--c-bg:#24383C;--c-fg:#DDEBE6}[data-m="arte"]{--c-bg:#7C7440;--c-fg:#FBF6E2}[data-m="politica"]{--c-bg:#445B33;--c-fg:#F2F5E6}
+.mat.nueva{all:unset;box-sizing:border-box;cursor:pointer;min-height:138px;display:grid;grid-template-rows:auto 1fr;gap:8px;padding:14px 14px 16px;border-radius:14px;border:2px dashed var(--line);color:var(--green)}
+.mat.nueva:focus-visible{outline:2px solid var(--green);outline-offset:3px}
+.rep-acc{display:grid;grid-template-columns:repeat(2,minmax(0,300px));gap:10px;padding-top:12px}
+.rep-acc .btn{padding-inline:8px}
+.acc{display:grid;grid-template-columns:1fr 1fr;gap:8px}
+.acc .btn{padding-inline:6px}
+.acc #mtRec,.acc.vacia #mtMas{grid-column:1/-1}
+#dMat .df .btn{padding-inline:14px}
+#pgF1 .btn{padding-inline:6px}
+#repBase{padding-top:16px;gap:10px}
 .rplan{padding-top:30px;display:grid;gap:12px;justify-items:start}
 .rplan .caja{width:100%;max-width:640px;display:grid;gap:10px;padding:16px;border-radius:16px;border:1.5px solid var(--line)}
 .rplan .caja b{font:800 22px/1.15 var(--f-ui);letter-spacing:-.01em}
@@ -345,6 +368,7 @@ input[type=range]{accent-color:var(--green);width:100%;height:28px;margin:0}
 .ron-m{gap:8px}
 .ron-m .chip{display:inline-flex;align-items:center;gap:7px;min-height:42px}
 .ron-m .chip .ico{width:18px;height:18px}
+.ron-m .chip.solo{padding:0 12px;color:var(--moss)}
 #ronUna[aria-pressed="true"]{color:var(--green);background:var(--tint)}
 #ronUna{position:relative}
 #ronUna[aria-pressed="true"]::after{content:"1";position:absolute;right:6px;bottom:5px;width:15px;height:15px;border-radius:50%;background:var(--green);color:var(--paper);font:800 10.5px/15px var(--f-ui);text-align:center}
@@ -355,8 +379,10 @@ input[type=range]{accent-color:var(--green);width:100%;height:28px;margin:0}
     <p class="lede">Preguntas con su respuesta, en voz alta y en vuelta continua, hasta que se te queden. Tú decides cuántas.</p>
   </section>
   <section class="wrap resume" id="repSigue" hidden></section>
-  <section class="wrap lib-head"><h2>¿Qué quieres repasar?</h2><button class="btn pri" id="repAdd"><svg class="ico" aria-hidden="true"><use href="#i-plus"/></svg>Agregar mis preguntas</button></section>
+  <section class="wrap lib-head"><h2>¿Qué quieres repasar?</h2></section>
+  <div class="wrap rep-acc"><button class="btn" id="repMat">Agregar materia</button><button class="btn pri" id="repAdd">Agregar preguntas</button></div>
   <div class="wrap mats" id="repMats"></div>
+  <div class="wrap row" id="repBase"></div>
   <section class="wrap rplan" id="repPlan"></section>
   <div class="wrap avisos" data-solo="inst" style="padding-top:14px"></div>
 </main>
@@ -369,7 +395,7 @@ input[type=range]{accent-color:var(--green);width:100%;height:28px;margin:0}
     <ol class="ron-o" id="ronO" hidden></ol>
     <div class="think" aria-hidden="true"><i id="ronT"></i></div>
     <div class="ron-a" id="ronA" data-v="0"><p class="lbl">Respuesta</p><p id="ronAT"></p></div>
-    <div class="row ron-m"><button class="chip" id="ronDif" aria-pressed="false"><svg class="ico" aria-hidden="true"><use href="#i-star"/></svg><span>Me cuesta</span></button><button class="chip" id="ronSe"><svg class="ico" aria-hidden="true"><use href="#i-check"/></svg><span>Ya me la sé</span></button></div>
+    <div class="row ron-m"><button class="chip" id="ronDif" aria-pressed="false"><svg class="ico" aria-hidden="true"><use href="#i-star"/></svg><span>Me cuesta</span></button><button class="chip" id="ronSe"><svg class="ico" aria-hidden="true"><use href="#i-check"/></svg><span>Ya me la sé</span></button><button class="chip solo" id="ronDel" aria-label="Borrar esta pregunta" title="Borrar esta pregunta"><svg class="ico" aria-hidden="true"><use href="#i-trash"/></svg></button></div>
   </div></div>
   <div class="dock">
     <div class="seek"><input type="range" id="ronRange" min="1" max="1" step="1" value="1" aria-label="Ir a la pregunta"><output id="ronOut" for="ronRange"></output></div>
@@ -431,7 +457,10 @@ select,input[type=text],input[type=number]{min-height:44px;border:1.5px solid va
 .tnow b{font:800 34px/1 var(--f-ui);font-variant-numeric:tabular-nums;letter-spacing:-.01em}
 .bk{display:grid;grid-template-columns:96px minmax(0,1fr);gap:14px;align-items:start}
 .toasts{position:fixed;left:0;right:0;bottom:214px;display:grid;justify-items:center;gap:8px;pointer-events:none;z-index:25;padding:0 16px}
-.toast{background:var(--ink);color:var(--paper);font:600 14px/1.4 var(--f-ui);padding:10px 16px;border-radius:10px;max-width:520px;animation:pop .25s ease-out}
+.toast{display:flex;align-items:center;gap:14px;background:var(--ink);color:var(--paper);font:600 14px/1.4 var(--f-ui);padding:10px 16px;border-radius:10px;max-width:520px;animation:pop .25s ease-out}
+.toast button{all:unset;cursor:pointer;pointer-events:auto;flex:none;padding:8px 4px;margin:-6px 0;font-weight:800;text-decoration:underline;text-underline-offset:3px}
+.toast button:focus-visible{outline:2px solid currentColor}
+dialog .toasts{bottom:136px}
 @keyframes pop{from{transform:translateY(8px);opacity:0}}
 .gate{position:fixed;inset:0;z-index:30;background:var(--paper);color:var(--ink);overflow:auto;display:grid;grid-template-rows:1fr auto;justify-items:center;padding:28px 20px 20px}
 .gate-in{align-self:center;width:min(380px,100%);display:grid;gap:14px;justify-items:start}
@@ -565,7 +594,10 @@ select,input[type=text],input[type=number]{min-height:44px;border:1.5px solid va
 .big{margin:0;font:800 23px/1.2 var(--f-ui);letter-spacing:-.01em;text-wrap:balance}
 .resumen{all:unset;box-sizing:border-box;cursor:pointer;display:grid;grid-template-columns:minmax(0,1fr) auto;gap:10px;align-items:center;width:100%;padding:12px 14px;border:1.5px solid var(--line);border-radius:12px;font:600 14.5px/1.4 var(--f-ui)}
 .resumen:focus-visible{outline:2px solid var(--green)}
-.resumen span:last-child{color:var(--green);font-weight:800}
+.resumen span:last-child:not(:first-child){color:var(--green);font-weight:800}
+.resumen small{display:block;font:500 14px/1.4 var(--f-ui);color:var(--moss);padding-top:2px}
+#dBase .resumen{font-size:16px;font-weight:700}
+.btn.pri.bad{background:var(--bad);border-color:var(--bad);color:var(--paper)}
 textarea{width:100%;min-height:150px;resize:vertical;border:1.5px solid var(--line);border-radius:10px;background:var(--panel);color:var(--ink);padding:10px 12px;font:500 16px/1.45 var(--f-ui)}
 textarea.c{min-height:74px}
 .qlist{list-style:none;margin:0;padding:0}
@@ -624,17 +656,18 @@ textarea.c{min-height:74px}
 <dialog id="dMat" aria-labelledby="dMatH">
   <div class="dh"><h3 id="dMatH"></h3><button class="ib" data-close aria-label="Cerrar"><svg><use href="#i-x"/></svg></button></div>
   <div class="db" id="mtBox"><p class="note" id="mtNota"></p>
+    <div class="acc" id="mtAcc"><button class="btn sm" id="mtMas">Agregar preguntas</button><button class="btn sm" id="mtQuita">Borrar preguntas</button><button class="btn sm" id="mtNom">Cambiar nombre</button><button class="btn sm bad" id="mtBorra">Borrar materia</button><button class="btn sm" id="mtRec" hidden></button></div>
+    <div class="pad" id="mtSel" hidden><button class="chip" id="mtTodas"></button><button class="chip" id="mtVenian" hidden>Solo las que ya venían</button></div>
     <input type="text" id="mtBusca" placeholder="Buscar en las preguntas" aria-label="Buscar en las preguntas" autocomplete="off">
-    <div class="row"><button class="btn sm" id="mtElige">Elegir a mano</button><button class="btn sm" id="mtMas" hidden>Agregar una</button><button class="btn sm bad" id="mtBorra" hidden>Borrar guía</button></div>
     <ul class="qlist" id="mtList"></ul></div>
-  <div class="df"><button class="btn pri" id="mtGo" style="flex:1"></button></div>
+  <div class="df"><button class="btn" id="mtElige">Elegir a mano</button><button class="btn" id="mtNo" hidden>Cancelar</button><button class="btn pri" id="mtGo" style="flex:1"></button></div>
 </dialog>
 <dialog id="dPreg" aria-labelledby="dPregH">
   <div class="dh"><h3 id="dPregH"></h3><button class="ib" data-close aria-label="Cerrar"><svg><use href="#i-x"/></svg></button></div>
   <div class="db"><div id="pgVer" style="display:grid;gap:10px"><p class="big" id="pgQ" style="font:500 22px/1.3 var(--f-book)"></p><p id="pgA" style="margin:0;font:400 19px/1.45 var(--f-book);color:var(--moss)"></p></div>
-    <div id="pgEd" hidden style="display:grid;gap:12px"><label class="f">Pregunta<textarea class="c" id="pgEQ" maxlength="900"></textarea></label><label class="f">Respuesta<textarea class="c" id="pgEA" maxlength="2400"></textarea></label></div>
-    <div class="pad"><button class="chip" id="pgDif">Me cuesta</button><button class="chip" id="pgSe">Ya me la sé</button><button class="chip" id="pgEdit" hidden>Corregir</button><button class="chip" id="pgDel" hidden>Borrar</button></div></div>
-  <div class="df" id="pgF1"><button class="btn sm" id="pgDesde">Empezar desde aquí</button><button class="btn sm pri" id="pgUna">Repetir solo esta</button></div>
+    <div id="pgEd" hidden style="display:grid;gap:12px"><label class="f" id="pgMatL" hidden>Materia<select id="pgMat"></select></label><label class="f">Pregunta<textarea class="c" id="pgEQ" maxlength="900"></textarea></label><label class="f">Respuesta<textarea class="c" id="pgEA" maxlength="2400"></textarea></label></div>
+    <div class="pad"><button class="chip" id="pgDif">Me cuesta</button><button class="chip" id="pgSe">Ya me la sé</button><button class="chip" id="pgEdit">Corregir</button><button class="chip" id="pgDel" style="color:var(--bad)">Borrar</button></div></div>
+  <div class="df" id="pgF1"><button class="btn sm" id="pgDesde">Seguir desde aquí</button><button class="btn sm pri" id="pgUna">Repetir solo esta</button></div>
   <div class="df" id="pgF2" hidden><button class="btn sm" id="pgNo">Cancelar</button><button class="btn sm pri" id="pgOk">Guardar</button></div>
 </dialog>
 <dialog id="dAdd" aria-labelledby="dAddH">
@@ -642,18 +675,37 @@ textarea.c{min-height:74px}
   <div class="db" id="adUno">
     <p class="note">Pega tu guía con preguntas y respuestas, o abre el archivo. La puedes traer de otro chat, de Word, de Excel o de un PDF.</p>
     <textarea id="adTxt" placeholder="1. ¿En qué año inició la Independencia de México?&#10;Respuesta: En 1810." aria-label="Texto con preguntas y respuestas" spellcheck="false"></textarea>
-    <div class="row"><button class="btn sm" id="adPega">Pegar lo que copié</button><button class="btn sm" id="adFile">Abrir un archivo</button></div>
+    <div class="row"><button class="btn sm" id="adPega">Pegar lo que copié</button><button class="btn sm" id="adFile">Abrir un archivo</button><button class="btn sm" id="adUna">Escribir una</button></div>
     <details><summary class="note" style="cursor:pointer">¿Aún no las tienes?</summary><p class="note" style="margin:8px 0">Copia este mensaje, cambia lo que va entre corchetes y mándalo a un chat como Claude. Luego copia su respuesta y pégala aquí.</p><p class="note" id="adMsg" style="padding:10px 12px;border-radius:10px;background:var(--panel);white-space:pre-line"></p><div class="row" style="margin-top:8px"><button class="btn sm" id="adPide">Copiar el mensaje</button></div></details>
     <details><summary class="note" style="cursor:pointer">Formas que entiende</summary><p class="note" style="margin-top:8px">Preguntas numeradas con «Respuesta:» o «R:» debajo. La respuesta en el mismo renglón, después del signo de interrogación. Opción múltiple con la letra correcta o con una clave al final. Tablas de dos columnas. Listas de concepto y definición. Los títulos con el nombre de una materia separan las preguntas por materia.</p></details>
   </div>
   <div class="db" id="adDos" hidden>
     <p class="big" id="adCuantas"></p><p class="note" id="adOjo"></p>
-    <label class="f">Nombre de la guía<input type="text" id="adNom" maxlength="60" autocomplete="off"></label>
-    <label class="f" id="adMatL">Materia<select id="adMat"></select></label>
+    <div class="pad" id="adModo" hidden></div><p class="note" id="adVan" hidden></p>
+    <label class="f" id="adMatL">¿En qué materia van?<select id="adMat"></select></label>
+    <label class="f" id="adNomL">Nombre de la materia nueva<input type="text" id="adNom" maxlength="60" autocomplete="off" placeholder="Por ejemplo, Química"></label>
+    <label class="opt" id="adSoloL" hidden><input type="checkbox" id="adSolo"><span id="adSoloT"></span></label>
     <ul class="qlist" id="adList"></ul>
   </div>
   <div class="df" id="adF1"><button class="btn pri" id="adVer" style="flex:1">Revisar las preguntas</button></div>
   <div class="df" id="adF2" hidden><button class="btn sm" id="adAtras">Volver</button><button class="btn sm pri" id="adOk"></button></div>
+</dialog>
+<dialog id="dNueva" aria-labelledby="dNuevaH">
+  <div class="dh"><h3 id="dNuevaH">Materia nueva</h3><button class="ib" data-close aria-label="Cerrar"><svg><use href="#i-x"/></svg></button></div>
+  <div class="db"><label class="f">Nombre<input type="text" id="nvNom" maxlength="60" autocomplete="off" placeholder="Por ejemplo, Química" enterkeyhint="done"></label>
+    <div class="grp" id="nvSugB"><p class="lbl">O toca una de estas</p><div class="pad" id="nvSug"></div></div></div>
+  <div class="df"><button class="btn pri" id="nvOk" style="flex:1">Crear materia</button></div>
+</dialog>
+<dialog id="dBase" aria-labelledby="dBaseH">
+  <div class="dh"><h3 id="dBaseH">Lo que ya venía con la app</h3><button class="ib" data-close aria-label="Cerrar"><svg><use href="#i-x"/></svg></button></div>
+  <div class="db"><p class="note" id="bsTxt"></p>
+    <button class="resumen" id="bsPreg"><span>Borrar solo las preguntas<small>Las materias se quedan vacías, para que pongas las tuyas.</small></span></button>
+    <button class="resumen" id="bsTodo"><span>Borrar preguntas y materias<small>Queda nada más lo que tú agregues.</small></span></button></div>
+</dialog>
+<dialog id="dVuelve" aria-labelledby="dVuelveH">
+  <div class="dh"><h3 id="dVuelveH">Recuperar las que ya venían</h3><button class="ib" data-close aria-label="Cerrar"><svg><use href="#i-x"/></svg></button></div>
+  <div class="db"><p class="note">Elige de qué materias. Lo que tú agregaste no cambia.</p><div class="pad" id="vuMats"></div></div>
+  <div class="df"><button class="btn pri" id="vuOk" style="flex:1"></button></div>
 </dialog>
 <dialog id="dPlan" aria-labelledby="dPlanH">
   <div class="dh"><h3 id="dPlanH">Plan para el examen</h3><button class="ib" data-close aria-label="Cerrar"><svg><use href="#i-x"/></svg></button></div>
@@ -2782,11 +2834,20 @@ const fmtLeft = ms => { const sec = Math.max(0, Math.ceil(ms / 1000)); if (sec >
 function fillGenres(sel, value, first) { sel.textContent = ''; if (first) sel.append(el('option', { value: 'auto', text: first })); for (const [id, name] of GENRES) sel.append(el('option', { value: id, text: name })); sel.value = value; }
 const UI = {
   gfilter: 'all',
-  toast(msg, ms) { const t = el('div', { class: 'toast', text: msg }); $('#toasts').append(t); setTimeout(() => t.remove(), ms || 4200); },
-  open(id) { const d = $(id); if (!d.open) { try { d.showModal(); } catch (e) { d.setAttribute('open', ''); } } return d; },
+  /* Aviso breve; ac = { t, f } le pone un botón (Deshacer). Con una ventana abierta va dentro de ella: fuera quedaría tapado y sin poder tocarse. */
+  toast(msg, ms, ac) {
+    const t = el('div', { class: 'toast' }, el('span', { text: msg })), box = $('#toasts'); let h = 0; if (ac) t.append(el('button', { type: 'button', text: ac.t, onclick: () => { clearTimeout(h); t.remove(); ac.f(); } }));
+    this.encima().append(box); if (ac) box.textContent = ''; box.append(t); while (box.children.length > 3) box.firstChild.remove(); h = setTimeout(() => t.remove(), ms || 4200);
+  },
+  /* la ventana que está hasta arriba, o la página si no hay ninguna */
+  nd: 0, encima() { let r = null; for (const d of document.querySelectorAll('dialog[open]')) if (!r || (d.orden || 0) > (r.orden || 0)) r = d; return r || document.body; },
+  open(id) {
+    const d = $(id); if (d.open) return d; try { d.showModal(); } catch (e) { d.setAttribute('open', ''); } if (!d.orden) d.addEventListener('close', () => { const b = $('#toasts'); if (!d.open && d.contains(b)) this.encima().append(b); });
+    d.orden = ++this.nd; return d;
+  },
   shut(d) { if (!d) return; try { d.close(); } catch (e) { d.removeAttribute('open'); } },
   confirm(text, okLabel) {
-    return new Promise(res => { const d = this.open('#dConfirm'), ok = $('#confOk'); $('#confText').textContent = text; ok.textContent = okLabel || 'Sí'; let fin = false;
+    return new Promise(res => { const d = this.open('#dConfirm'), ok = $('#confOk'); $('#confText').textContent = text; ok.textContent = okLabel || 'Sí'; ok.classList.toggle('bad', /^Borrar/.test(okLabel || '')); let fin = false;
       const end = v => { if (fin) return; fin = true; ok.onclick = null; d.removeEventListener('close', no); if (d.open) this.shut(d); res(v); }, no = () => end(false);
       ok.onclick = () => end(true); d.addEventListener('close', no); });
   },
@@ -3342,10 +3403,14 @@ bentham=béntam, stuart=estíuart, mill=mil, jean-paul=yan pol, paul=pol, talcot
    Entiende lo que la gente de verdad tiene: listas numeradas, «P:/R:», incisos con respuesta correcta, claves al final, tablas, dos columnas y glosarios. */
 const GUIA = (() => {
   const NFD = s => String(s || '').normalize('NFD').replace(/[\u0300-\u036f]/g, '').toLowerCase();
-  const MATERIA = [['historia', /histori|independencia|porfiriato|revoluci[oó]n|conquista|virrey/i], ['geografia', /geograf/i], ['biologia', /biolog|c[eé]lula|gen[eé]tica|ecolog/i], ['derecho', /derecho|jur[ií]dic|leyes|constitucional|\bamparo\b|penal|civil\b|mercantil/i], ['filosofia', /filosof|[eé]tica|l[oó]gica|est[eé]tica/i], ['sociologia', /sociolog|ciencias sociales/i], ['psicologia', /psicolog|psicoan/i]];
-  const materia = t => { for (const [k, re] of MATERIA) if (re.test(String(t || ''))) return k; return ''; };
+  /* Se buscan en el texto sin acentos y en minúsculas; con \b para que «aritmética» no cuente como ética ni «geológica» como lógica. */
+  const MATERIA = [['historia', /histori|independencia|porfiriato|revolucion|conquista|virrey/], ['geografia', /geograf/], ['biologia', /biolog|celula|genetica|ecolog/], ['derecho', /derecho|juridic|\bleyes\b|constitucional|\bamparo\b|\bpenal|\bcivil\b|mercantil/], ['filosofia', /filosof|\betica|\blogica|\bestetica/], ['sociologia', /sociolog|ciencias sociales/], ['psicologia', /psicolog|psicoan/]];
+  const materia = t => { t = NFD(t); if (/ingenier/.test(t)) return ''; for (const [k, re] of MATERIA) if (re.test(t)) return k; return ''; };
+  /* Las materias que la persona ya tiene: un título o una columna con ese mismo nombre va a esa. */
+  let propias = new Map(); const suyas = n => { propias = new Map((n || []).map(x => [NFD(x).trim(), x])); };
+  const exacta = t => { const n = NFD(t).replace(/[:.]+$/, '').trim(), k = materia(n); return k === n ? k : propias.get(n) || ''; }, bonito = t => { t = limpia(t).replace(/[:.]+$/, ''); return t && t === t.toUpperCase() ? cap(t.toLowerCase()) : t; };
   /* Título corto que nombra una materia (no una pregunta que la mencione). */
-  const TITULO = /^(?:materia|asignatura|[aá]rea|unidad|tema|bloque|m[oó]dulo|secci[oó]n|parte|cap[ií]tulo)?\s*[\divxl]*\s*[.:)\-–—]*\s*(?:de\s+)?(historia|geograf[ií]a|biolog[ií]a|derecho|filosof[ií]a|sociolog[ií]a|psicolog[ií]a|qu[ií]mica|f[ií]sica|matem[aá]ticas?|espa[nñ]ol|literatura|econom[ií]a|pol[ií]tica|contabilidad|administraci[oó]n|antropolog[ií]a|pedagog[ií]a|anatom[ií]a|ingl[eé]s|comunicaci[oó]n|[eé]tica|l[oó]gica|arte|civismo|ciencias sociales|cultura general)\b[^?¿]{0,50}$/i;
+  const TITULO = /^(?:materia|asignatura|[aá]rea|unidad|tema|bloque|m[oó]dulo|secci[oó]n|parte|cap[ií]tulo)?\s*[\divxl]*\s*[.:)\-–—]*\s*(?:de\s+)?(historia|geograf[ií]a|biolog[ií]a|derecho|filosof[ií]a|sociolog[ií]a|psicolog[ií]a|qu[ií]mica|f[ií]sica|matem[aá]ticas?|espa[nñ]ol|literatura|econom[ií]a|pol[ií]tica|contabilidad|administraci[oó]n|antropolog[ií]a|pedagog[ií]a|anatom[ií]a|ingl[eé]s|comunicaci[oó]n|[eé]tica|l[oó]gica|arte|civismo|formaci[oó]n c[ií]vica|ciencias sociales|cultura general|criminolog[ií]a|medicina|enfermer[ií]a|fisiolog[ií]a|farmacolog[ií]a|nutrici[oó]n|estad[ií]stica|c[aá]lculo|[aá]lgebra|geometr[ií]a|astronom[ií]a|geolog[ií]a|ecolog[ií]a|gen[eé]tica|arqueolog[ií]a|ling[uü][ií]stica|mercadotecnia|finanzas|inform[aá]tica|computaci[oó]n|programaci[oó]n|m[uú]sica|arquitectura|periodismo|gram[aá]tica|redacci[oó]n|epistemolog[ií]a|metodolog[ií]a)\b[^?¿]{0,50}$/i;
   const cap = s => s ? s[0].toUpperCase() + s.slice(1) : s;
   const limpia = s => String(s || '').replace(/\*\*|__|`/g, '').replace(/(^|\s)[*_](?=\S)|(?<=\S)[*_](?=\s|$|[.,;:?!])/g, '$1').replace(/<br\s*\/?>/gi, ' ').replace(/<[^>]{1,40}>/g, '').replace(/&nbsp;/g, ' ').replace(/&amp;/g, '&').replace(/&lt;/g, '<').replace(/&gt;/g, '>').replace(/[\u00a0\u2000-\u200a\u202f]/g, ' ').replace(/[\u200b-\u200d\ufeff\u00ad]/g, '').replace(/\s+/g, ' ').trim();
   const LET = 'abcdefgh', OK = /\s*(?:\((?:respuesta\s+)?correct[ao]\)|\[(?:correct[ao]|x)\]|←\s*correct[ao]|✓|✔️?|✅|☑️?|\*{1,2})\s*$/i, OK0 = /^\s*(?:✓|✔️?|✅|☑️?|\*(?!\*)|\[x\])\s*/i;
@@ -3368,18 +3433,21 @@ const GUIA = (() => {
     const h = rows[0].map(NFD), hq = h.findIndex(x => /^(pregunta|reactivo|concepto|termino|question|planteamiento|enunciado)/.test(x)), ha = h.findIndex(x => /^(respuesta|definicion|answer|solucion|significado|explicacion|correcta)/.test(x));
     if (hq >= 0 && ha >= 0) { q = hq; a = ha; m = h.findIndex(x => /^(materia|asignatura|tema|area|unidad)/.test(x)); o = h.map((x, i) => [x, i]).filter(x => /^(opcion |inciso )?[a-e]\)?$/.test(x[0])).map(x => x[1]); rows = rows.slice(1); }
     else { const largo = Array.from({ length: W }, (_, i) => rows.reduce((s, r) => s + (r[i] || '').length, 0) / rows.length), idx = largo.map((l, i) => [l, i]).filter(x => x[0] > 0 && !rows.every(r => /^\d*[.)]?$/.test(r[x[1]] || ''))).sort((x, y) => y[0] - x[0]).slice(0, 2).map(x => x[1]).sort((x, y) => x - y); if (idx.length < 2) return []; [q, a] = idx; }
-    const out = []; for (const r of rows) { const p = (r[q] || '').replace(/^\d{1,4}\s*[.)\-]+\s*/, ''); if (!p || p.length < 2) continue; const it = { q: p, a: r[a] || '' }; if (o.length > 1) it.o = o.map(i => r[i] || '').filter(Boolean); if (m >= 0 && r[m]) it.s = materia(r[m]) || r[m]; out.push(it); }
+    const out = []; for (const r of rows) { const p = (r[q] || '').replace(/^\d{1,4}\s*[.)\-]+\s*/, ''); if (!p || p.length < 2) continue; const it = { q: p, a: r[a] || '' }; if (o.length > 1) it.o = o.map(i => r[i] || '').filter(Boolean); if (m >= 0 && r[m]) it.s = exacta(r[m]) || bonito(r[m]); out.push(it); }
     return out;
   }
 
   /* ---- texto corrido ---- */
-  function parse(raw) {
+  /* materias que no están en la lista, por su terminación: «CRIMINALÍSTICA», «Pedagogía» */
+  const DISC = /^(?!bio?graf|crono|biblio|termin|tri|orto|tema|problem|caracter|esta?d[ií]a|auto)\p{L}*(?:log[ií]a|nom[ií]a|graf[ií]a|metr[ií]a|gog[ií]a|[ií]stica|[aá]tica|tecnia|bilidad|sof[ií]a)(?:\s[^?¿:]{0,40})?$/iu;
+  function parse(raw, nombres) {
+    suyas(nombres);
     const text = String(raw || '').normalize('NFC').replace(/\r\n?/g, '\n'), L0 = text.split('\n');
     /* ¿tabla de markdown o columnas separadas por tabuladores? */
     const md = L0.filter(l => /^\s*\|.*\|\s*$/.test(l)); if (md.length >= 3 && md.length > L0.filter(l => l.trim()).length * .5) { const t = tabla(md.filter(l => !/^\s*\|[\s:|-]+\|\s*$/.test(l)).map(l => l.trim().replace(/^\||\|$/g, '').split('|'))); if (t.length) return fin(t, new Map()); }
     const llenas = L0.filter(l => l.trim()), tabs = llenas.filter(l => /\S\t+\S/.test(l)); if (tabs.length >= 2 && tabs.length >= llenas.length * .7) { const t = tabla(csv(llenas.join('\n'))); if (t.length) return fin(t, new Map()); }
 
-    const items = [], clave = new Map(); let cur = null, sec = '', secN = '', last = 0, gap = true, sub = 0, modoClave = false, tras = true;
+    const items = [], clave = new Map(); let cur = null, sec = '', secN = '', nivel = 0, last = 0, gap = true, sub = 0, modoClave = false, tras = true;
     const N = llenas.map(l => limpia(quitaBala(l.replace(/^#{1,6}\s*/, '')))), nR = N.filter(l => R_RE.test(l) || R_SOLO.test(l)).length, nQ = N.filter(l => /\?/.test(l)).length, nNum = N.filter(l => NUM.test(l)).length;
     const TD = /^([^:=?¿]{2,70}?)\s*(?::|=|\s[-–—]\s)\s*(\S.{5,})$/, glos = nR === 0 && nQ < N.length * .2 && N.filter(l => TD.test(l.replace(/^\d{1,4}\s*[.)\-]+\s*/, ''))).length >= Math.max(2, N.length * .5);
     const push = q => { cur = { q: q || '', a: '', o: [], ok: -1, n: 0, s: sec, sn: secN, m: '' }; items.push(cur); sub = 0; tras = false; };
@@ -3395,7 +3463,7 @@ const GUIA = (() => {
     for (let i = 0; i < L0.length; i++) {
       if (/^\s*\|.*\|\s*$/.test(L0[i]) && /^\s*\|.*\|\s*$/.test(L0[i + 1] || '')) { const f = []; while (i < L0.length && /^\s*\|.*\|\s*$/.test(L0[i])) f.push(L0[i++]); i--; for (const x of tabla(f.filter(l => !/^\s*\|[\s:|-]+\|\s*$/.test(l)).map(l => l.trim().replace(/^\||\|$/g, '').split('|')))) items.push(Object.assign({ s: sec }, x)); cur = null; last = 0; gap = tras = true; continue; }
       let s = L0[i].trim(); if (!s || /^[-–—_=*\s]{3,}$/.test(s)) { gap = true; continue; }
-      const hash = /^#{1,6}\s+/.test(s), negrita = /^\W{0,4}\*\*.*\*\*\W{0,2}$/.test(s); s = s.replace(/^#{1,6}\s*/, ''); const bala = /^\s*(?:[-–—•·▪◦●■►➤*+])\s+/.test(s) && !/^[-–—]\s*¿?/.test(s.replace(/^[-–—]\s+(?!¿)/, '')) || /^\s*[-*•·▪◦●■►➤+]\s+/.test(s); s = quitaBala(s);
+      const niv = (/^(#{1,6})\s/.exec(s) || ['', ''])[1].length, hash = niv > 0, negrita = /^\W{0,4}\*\*.*\*\*\W{0,2}$/.test(s); s = s.replace(/^#{1,6}\s*/, ''); const bala = /^\s*(?:[-–—•·▪◦●■►➤*+])\s+/.test(s) && !/^[-–—]\s*¿?/.test(s.replace(/^[-–—]\s+(?!¿)/, '')) || /^\s*[-*•·▪◦●■►➤+]\s+/.test(s); s = quitaBala(s);
       const marca = OK.test(s) && !negrita, c = limpia(s); if (!c) continue; let m;
       /* clave de respuestas al final */
       if (/^(?:clave(?:\s+de\s+respuestas)?|hoja\s+de\s+respuestas|respuestas(?:\s+correctas)?|soluciones|gabarito)\s*[.:]*$/i.test(c) && (items.length > 1 || nQ === 0) && (hash || negrita || gap || /respuestas|clave/i.test(c)) && items.filter(x => !x.a && x.ok < 0).length > items.length * .5) { modoClave = true; gap = false; continue; }
@@ -3404,10 +3472,15 @@ const GUIA = (() => {
         if ((m = NUM.exec(c)) && m[2]) { clave.set(+m[1], limpia(m[2])); gap = false; continue; }
       }
       /* títulos de sección */
+      /* «Historia» justo debajo de una pregunta sin contestar es su respuesta, no un título; salvo en listas donde ninguna trae respuesta */
+      const esR = cur && cur.q && !cur.a && !cur.o.length && !gap && !hash && !negrita && !/:$/.test(c) && !(/[A-ZÁÉÍÓÚÑ]{4}/.test(c) && c === c.toUpperCase()) && (items.length < 2 || items.some(x => x !== cur && x.a));
+      const mia = propias.get(NFD(c).replace(/[:.]+$/, '').trim()); if (mia && !NUM.test(c) && !esR) { sec = exacta(mia); secN = mia; nivel = niv; cur = null; last = 0; gap = tras = true; continue; }
       const solo = !/[?¿]/.test(c) && c.length < 80 && !R_RE.test(c), mayus = /[A-ZÁÉÍÓÚÑ]{4}/.test(c) && c === c.toUpperCase() && !NUM.test(c) && !OPT.test(c);
-      if (solo && !Q_SOLO.test(c) && (TITULO.test(c) && (hash || negrita || mayus || gap || /:$/.test(c) || !cur || (/^[A-ZÁÉÍÓÚ]/.test(c) && c.split(' ').length <= 4 && !/[.,;]/.test(c))) && !(NUM.test(c) && last && +NUM.exec(c)[1] === last + 1 && !hash) || ((hash || mayus) && !NUM.test(c) && !Q_RE.test(c)) || (negrita && !NUM.test(c) && /:$/.test(c) && (!cur || !!cur.a)))) {
+      if (solo && !esR && !Q_SOLO.test(c) && (TITULO.test(c) && (hash || negrita || mayus || gap || /:$/.test(c) || !cur || (/^[A-ZÁÉÍÓÚ]/.test(c) && c.split(' ').length <= 4 && !/[.,;]/.test(c))) && !(NUM.test(c) && last && +NUM.exec(c)[1] === last + 1 && !hash) || ((hash || mayus) && !NUM.test(c) && !Q_RE.test(c)) || (negrita && !NUM.test(c) && /:$/.test(c) && (!cur || !!cur.a)))) {
         if (R_SOLO.test(c)) { if (cur) { cur.espera = 1; gap = false; } continue; }
-        const tm = TITULO.exec(c); if (tm) { sec = materia(tm[1]) || cap(tm[1].toLowerCase()); secN = c.replace(/[:.]+$/, ''); } else secN = c.replace(/[:.]+$/, ''); cur = null; last = 0; gap = true; tras = true; continue;
+        const tm = TITULO.exec(c), nom = c.replace(/[:.]+$/, ''); if (tm) { sec = exacta(tm[1]) || cap(tm[1].toLowerCase()); secN = nom; nivel = niv; }
+        /* un título desconocido al mismo nivel que los de materia («## Derecho» … «## Criminalística») es otra materia */
+        else { if ((sec && niv && niv === nivel && nom.split(' ').length <= 4 || DISC.test(nom)) && !/\d|^(?:unidad|tema|bloque|m[oó]dulo|parte|secci[oó]n|preguntas|respuestas|repaso|gu[ií]a|examen)/i.test(nom)) sec = bonito(nom); secN = nom; } cur = null; last = 0; gap = true; tras = true; continue;
       }
       if (glos) { const g = TD.exec(c.replace(/^\d{1,4}\s*[.)\-]+\s*/, '')); if (g) { push(g[1].trim()); addA(g[2].trim()); gap = false; continue; } if (cur) { addA(c); gap = false; } continue; }
       if (cur && (m = R_RE.exec(c)) && !(/^r$/i.test(c.slice(0, 1)) && /^r\s*\d/i.test(c) && !/[.:)\-–=]/.test(c))) { addA(m[1]); cur.r = 1; if (!m[1]) cur.espera = 1; gap = false; sub = 0; continue; }
@@ -3486,15 +3559,17 @@ const GUIA = (() => {
       if (m[0].startsWith('<w:tbl>')) { for (const r of m[0].matchAll(/<w:tr\b[\s\S]*?<\/w:tr>/g)) out += '|' + [...r[0].matchAll(/<w:tc>[\s\S]*?<\/w:tc>|<w:tc\b[\s\S]*?<\/w:tc>/g)].map(c => [...c[0].matchAll(/<w:p\b[^>]*>[\s\S]*?<\/w:p>/g)].map(p => para(p[0]).replace(/\*\*/g, '')).join(' ').replace(/\s+/g, ' ')).join('|') + '|\n'; out += '\n'; } else out += (m[0].endsWith('/>') && !m[0].includes('</w:p>') ? '' : para(m[0])) + '\n';
     } return out;
   }
-  async function xlsx(buf) {
-    const z = await zip(buf), ss = [...(await z.txt('xl/sharedStrings.xml')).matchAll(/<si\b[^>]*>[\s\S]*?<\/si>|<si\/>/g)].map(m => [...m[0].matchAll(/<t\b[^>]*>([\s\S]*?)<\/t>/g)].map(t => xml(t[1])).join(''));
+  async function xlsx(buf, nombres) {
+    suyas(nombres); const z = await zip(buf), ss = [...(await z.txt('xl/sharedStrings.xml')).matchAll(/<si\b[^>]*>[\s\S]*?<\/si>|<si\/>/g)].map(m => [...m[0].matchAll(/<t\b[^>]*>([\s\S]*?)<\/t>/g)].map(t => xml(t[1])).join(''));
     const names = z.lista().filter(k => /^xl\/worksheets\/sheet\d+\.xml$/.test(k)).sort((a, b) => parseInt(a.match(/\d+/)[0], 10) - parseInt(b.match(/\d+/)[0], 10)); if (!names.length) throw { code: 'archivo' }; let all = [];
+    /* una hoja por materia: el nombre de la hoja dice cuál es */
+    const hojas = {}, rel = {}; for (const m of (await z.txt('xl/_rels/workbook.xml.rels')).matchAll(/<Relationship\b[^>]*>/g)) rel[attr(m[0], 'Id')] = attr(m[0], 'Target').replace(/^\/?(?:xl\/)?/, 'xl/'); for (const m of (await z.txt('xl/workbook.xml')).matchAll(/<sheet\b[^>]*>/g)) { const n = limpia(xml(attr(m[0], 'name'))); if (!/^(?:hoja|sheet|libro|tabla|datos?|data|preguntas?|respuestas?|reactivos?|gu[ií]a|examen|repaso|banco)(?![a-záéíóúñ])/i.test(n)) hojas[rel[attr(m[0], 'r:id')]] = n; }
     for (const k of names) {
       const rows = []; for (const r of (await z.txt(k)).matchAll(/<row\b[^>]*>[\s\S]*?<\/row>/g)) { const row = []; for (const c of r[0].matchAll(/<c\b([^>]*)(?:\/>|>([\s\S]*?)<\/c>)/g)) { const ref = attr(c[1], 'r'), t = attr(c[1], 't'); let col = 0; for (const ch of ref.replace(/\d+/g, '')) col = col * 26 + ch.charCodeAt(0) - 64; const v = (/<v>([\s\S]*?)<\/v>/.exec(c[2] || '') || [])[1], is = [...(c[2] || '').matchAll(/<t\b[^>]*>([\s\S]*?)<\/t>/g)].map(x => xml(x[1])).join(''); row[(col || row.length + 1) - 1] = t === 's' ? ss[+v] || '' : is || (v !== undefined ? xml(v) : ''); } for (let i = 0; i < row.length; i++) if (row[i] == null) row[i] = ''; rows.push(row); }
-      all = all.concat(tabla(rows));
+      const L = tabla(rows), h = hojas[k] || ''; if (h) for (const x of L) if (!x.s) x.s = exacta(h) || bonito(h); all = all.concat(L);
     } return fin(all, new Map());
   }
-  return { parse, tabla, csv: t => fin(tabla(csv(t)), new Map()), docx, xlsx, materia, limpia };
+  return { parse, tabla, csv: (t, nombres) => { suyas(nombres); return fin(tabla(csv(t)), new Map()); }, docx, xlsx, materia, limpia };
 })();
 /* ===== BANCO: preguntas de repaso que ya vienen con la app =====
    Nivel bachillerato y examen de admisión, con enfoque de México. Solo hechos y conceptos estables; nada de cifras o leyes que cambian cada año.
@@ -3979,18 +4054,46 @@ const Sesion = {
 MOD.sesion = Sesion;
 /* ===== REPASO: preguntas y respuestas en vuelta continua, para estudiar escuchando ===== */
 const Rep = MOD.rep = (() => {
-  const MAT = [['historia', 'Historia', 'g-historia'], ['geografia', 'Geografía', 'm-geografia'], ['biologia', 'Biología', 'm-biologia'], ['derecho', 'Derecho', 'm-derecho'], ['filosofia', 'Filosofía', 'm-filosofia'], ['sociologia', 'Sociología', 'i-people'], ['psicologia', 'Psicología', 'm-psicologia'], ['otra', 'Otra materia', 'm-otra']];
+  /* Dibujo y color de cada materia. La última columna reconoce las que la persona agregue por su nombre. */
+  const MAT = [['historia', 'Historia', 'g-historia'], ['geografia', 'Geografía', 'm-geografia'], ['biologia', 'Biología', 'm-biologia'], ['derecho', 'Derecho', 'm-derecho'], ['filosofia', 'Filosofía', 'm-filosofia'], ['sociologia', 'Sociología', 'i-people'], ['psicologia', 'Psicología', 'm-psicologia'],
+    ['quimica', 'Química', 'm-quimica', /qu[ií]mic/i], ['fisica', 'Física', 'm-fisica', /^f[ií]sica|mec[aá]nica|termodin/i], ['matematicas', 'Matemáticas', 'm-mate', /matem|[aá]lgebra|c[aá]lculo|geometr|trigonom|estad[ií]stic|aritm|probabil/i], ['lengua', 'Español', 'm-lengua', /espa[nñ]ol|lengua|literatur|gram[aá]tica|redacci|lectura|ortograf|ling[uü][ií]stic/i],
+    ['economia', 'Economía', 'm-economia', /econom|administra|contab|finanz|mercado|negocio|empresa/i], ['salud', 'Medicina', 'm-salud', /medic|anatom|enfermer|fisiolog|farmac|salud|nutric|odontolog|patolog/i], ['idiomas', 'Inglés', 'm-idiomas', /ingl[eé]s|franc[eé]s|alem[aá]n|italiano|idioma|portugu/i], ['compu', 'Informática', 'm-compu', /inform[aá]tic|comput|programa|sistemas|tecnolog/i],
+    ['arte', 'Arte', 'm-arte', /\barte|m[uú]sica|pintura|dise[nñ]o|arquitect|teatro|cine/i], ['politica', 'Ciencia política', 'm-politica', /pol[ií]tic|c[ií]vic|gobierno|relaciones internac/i], ['otra', 'Otra materia', 'm-otra']];
   const MN = Object.fromEntries(MAT.map(m => [m[0], m[1]])), MI = Object.fromEntries(MAT.map(m => [m[0], m[2]])), DIA = 86400000;
   const sets = new Map(), piezas = new Map(), enDisco = new Set(); let prog = {}, listo = false;
   const C = Object.assign({ n: 20, modo: 'sig', desde: 1, pensar: 4, tic: false, veces: 1, num: true, mezcla: false, inc: true, voz: 'mujer', tmr: 0, vel: 1, sel: ['b:historia'] }, LS.get('rep:cfg', {}));
   const saveC = () => LS.set('rep:cfg', C), hoy = () => { const d = new Date(); return d.getFullYear() + '-' + String(d.getMonth() + 1).padStart(2, '0') + '-' + String(d.getDate()).padStart(2, '0'); };
   const num = (n, s, p) => n + ' ' + (n === 1 ? s : p || s + 's'), nPreg = n => num(n, 'pregunta'), veloz = v => String(v).replace('.', ',') + '×';
+  const llano = t => String(t || '').normalize('NFD').replace(/[\u0300-\u036f]/g, '').toLowerCase().replace(/\s+/g, ' ').trim(), tipo = n => GUIA.materia(n) || (MAT.find(m => m[3] && m[3].test(n)) || ['otra'])[0];
 
   /* ---------- las preguntas ---------- */
+  /* Lo que ya viene con la app. En cuanto se toca una de esas materias (borrar, corregir, agregar), se guarda una copia propia y manda la copia. */
+  const original = k => ({ id: 'b:' + k, nombre: MN[k], mat: k, base: 1, q: BANCO[k].split('\n').map((l, i) => { const [q, a] = l.split('|'); return { i: i + 1, q, a }; }) });
+  const TRAE = Object.values(BANCO).reduce((a, t) => a + t.split('\n').length, 0), esOrig = q => typeof q.i === 'number' && !q.mia, trae = s => s.base ? s.q.filter(esOrig).length : 0;
+  const quedan = () => [...sets.values()].reduce((a, s) => a + trae(s), 0), estan = () => [...sets.values()].reduce((a, s) => a + (s.base ? s.q.filter(q => typeof q.i === 'number').length : 0), 0);
   function carga() {
-    for (const k in BANCO) sets.set('b:' + k, { id: 'b:' + k, nombre: MN[k], mat: k, base: 1, q: BANCO[k].split('\n').map((l, i) => { const [q, a] = l.split('|'); return { i: i + 1, q, a }; }) });
-    return IDB.keys('rep:set:').then(async ks => { for (const k of ks) { const s = await IDB.get(k); if (s && s.id && Array.isArray(s.q)) sets.set(s.id, s); } prog = (await IDB.get('rep:prog')) || {}; for (const k of await IDB.keys('clip:')) enDisco.add(k.slice(5)); listo = true; C.sel = C.sel.filter(k => sets.has(k)); if (!C.sel.length) C.sel = ['b:historia']; });
+    for (const k in BANCO) sets.set('b:' + k, original(k));
+    return IDB.keys('rep:set:').then(async ks => { for (const k of ks) { const s = await IDB.get(k); if (!s || !s.id || !Array.isArray(s.q)) continue; if (s.fuera) sets.delete(s.id); else sets.set(s.id, s); } prog = (await IDB.get('rep:prog')) || {}; for (const k of await IDB.keys('clip:')) enDisco.add(k.slice(5)); listo = true; selOk(); });
   }
+  /* La selección guardada puede apuntar a materias que ya se borraron o quedaron vacías. */
+  function selOk() { C.sel = C.sel.filter(k => sets.has(k) && sets.get(k).q.length); if (!C.sel.length) { const s = [...sets.values()].find(x => x.q.length); C.sel = s ? [s.id] : []; } }
+  const titulo = t => { t = TXT.clean(t).slice(0, 60).trim(); return t ? t[0].toUpperCase() + t.slice(1) : ''; };
+  let cont = 0; const porNombre = n => [...sets.values()].find(s => llano(s.nombre) === llano(n));
+  async function crea(nombre) { const m = tipo(nombre), s = { id: 'g:' + now().toString(36) + (cont++).toString(36), nombre, mat: m, created: now() + cont, q: [] }; if (m === 'otra') s.c = [...sets.values()].filter(x => !x.base && x.mat === 'otra').length % 5; sets.set(s.id, s); const ok = await guardaSet(s); return { s, ok }; }
+  /* Número propio para cada pregunta nueva: nunca se reutiliza, para que el avance de una borrada no pase a otra. */
+  const sigI = s => { if (!s.sig) s.sig = s.q.reduce((m, q) => Math.max(m, +String(q.i).replace('u', '') || 0), 0); s.sig++; return s.base ? 'u' + s.sig : s.sig; };
+  const acomoda = s => s.q.sort((a, b) => String(a.i).replace('u', '') - String(b.i).replace('u', ''));
+  /* Quita preguntas y devuelve cómo ponerlas otra vez en su lugar, con su avance. */
+  async function quitaP(s, ids) {
+    const K = new Set(ids), van = s.q.filter(q => K.has(qid(s, q))).map(q => [q, prog[qid(s, q)]]); if (!s.sig) sigI(s); s.q = s.q.filter(q => !K.has(qid(s, q))); for (const id of ids) delete prog[id]; await guardaSet(s); guardaProg(true); selOk();
+    return async () => { for (const [q, p] of van) { if (!s.q.some(x => x.i === q.i)) s.q.push(q); if (p) prog[qid(s, q)] = p; } acomoda(s); sets.set(s.id, s); await guardaSet(s); guardaProg(true); selOk(); };
+  }
+  async function quitaM(s) {
+    const p0 = {}; for (const k in prog) if (k.startsWith(s.id + '#')) { p0[k] = prog[k]; delete prog[k]; } sets.delete(s.id); if (s.base) await IDB.set('rep:set:' + s.id, { id: s.id, nombre: s.nombre, mat: s.mat, base: 1, fuera: 1, q: [] }); else await IDB.del('rep:set:' + s.id); guardaProg(true); selOk();
+    return async () => { sets.set(s.id, s); Object.assign(prog, p0); await guardaSet(s); guardaProg(true); selOk(); };
+  }
+  /* Regresa las que ya venían y falten; lo que la persona agregó o corrigió se respeta. */
+  async function recupera(ks) { let n = 0; for (const k of ks) { const o = original(k), s = sets.get(o.id); if (!s) { n += o.q.length; if (porNombre(o.nombre)) { o.nombre += ' (ejemplo)'; await guardaSet(o); } else await IDB.del('rep:set:' + o.id); sets.set(o.id, o); continue; } const hay = new Set(s.q.map(q => q.i)); for (const q of o.q) if (!hay.has(q.i)) { s.q.push(q); n++; } acomoda(s); await guardaSet(s); } selOk(); return n; }
   const guardaSet = s => IDB.set('rep:set:' + s.id, clone(s)); let pT = null; const guardaProg = ya => { clearTimeout(pT); if (ya) IDB.set('rep:prog', prog); else pT = setTimeout(() => IDB.set('rep:prog', prog), 4000); };
   const qid = (s, q) => s.id + '#' + q.i, busca = id => { const k = id.lastIndexOf('#'), s = sets.get(id.slice(0, k)); if (!s) return null; const n = s.q.findIndex(q => String(q.i) === id.slice(k + 1)); return n < 0 ? null : { s, q: s.q[n], n: n + 1, id }; };
   const P_ = id => prog[id] || [0, 0, 0], marca = (id, f) => { const p = P_(id).slice(); p[2] = p[2] === f ? 0 : f; prog[id] = p; guardaProg(); return p[2]; };
@@ -4146,24 +4249,27 @@ const Rep = MOD.rep = (() => {
   }
 
   /* ---------- inicio de la sección ---------- */
-  const tile = s => { const n = s.q.length, h = oidas(s); return el('div', { class: 'mat', dataset: { m: MN[s.mat] ? s.mat : 'otra', id: s.id } }, el('button', { class: 'open', 'aria-label': 'Repasar ' + s.nombre, onclick: () => { C.sel = [s.id]; if (C.modo === 'mano') C.modo = 'sig'; C.desde = 1; ronda(); } }, svgUse(MI[s.mat] || 'm-otra', 'ico'), el('b', { text: s.nombre }), el('span', { text: h ? h + ' de ' + n + ' repasadas' : nPreg(n) })), el('span', { class: 'prog' }, el('i', { style: 'width:' + (n ? h / n * 100 : 0) + '%' })), el('button', { class: 'ib more', 'aria-label': 'Ver las preguntas de ' + s.nombre, onclick: () => materia(s.id) }, icon('more'))); };
+  const ancho = t => Math.max(1, ...t.split(/\s+/).map(w => [...w].reduce((a, c) => a + (/[mwMWÑQOG]/.test(c) ? .86 : /[A-ZÁÉÍÓÚ]/.test(c) ? .72 : /[iljtfrí.,:()-]/.test(c) ? .38 : .63), 0)));
+  const tile = s => { const n = s.q.length, h = oidas(s); return el('div', { class: 'mat', style: '--w:' + ancho(s.nombre).toFixed(2), dataset: { m: MN[s.mat] ? s.mat : 'otra', c: s.c || 0, id: s.id } }, el('button', { class: 'open', 'aria-label': (n ? 'Repasar ' : 'Abrir ') + s.nombre, onclick: () => { if (!s.q.length) return materia(s.id); C.sel = [s.id]; if (C.modo === 'mano') C.modo = 'sig'; C.desde = 1; ronda(); } }, svgUse(MI[s.mat] || 'm-otra', 'ico'), el('b', { text: s.nombre }), el('span', { text: !n ? 'Sin preguntas' : h ? h + ' de ' + n + ' repasadas' : nPreg(n) })), el('span', { class: 'prog' }, el('i', { style: 'width:' + (n ? h / n * 100 : 0) + '%' })), el('button', { class: 'ib more', 'aria-label': 'Administrar ' + s.nombre + ': ver, agregar o borrar preguntas', onclick: () => materia(s.id) }, icon('more'))); };
+  const orden = s => MAT.findIndex(m => m[0] === s.mat);
   function casa() {
-    if (!listo) return; const box = $('#repMats'); box.textContent = ''; const mias = [...sets.values()].filter(s => !s.base).sort((a, b) => b.created - a.created || (a.orden || 0) - (b.orden || 0)), base = [...sets.values()].filter(s => s.base);
-    if (mias.length) { box.append(el('h3', { text: 'Tus guías' })); for (const s of mias) box.append(tile(s)); box.append(el('h3', { text: 'Ya incluidas' })); } for (const s of base) box.append(tile(s));
+    if (!listo) return; const box = $('#repMats'); box.textContent = ''; const L = [...sets.values()], mias = L.filter(s => !s.base).sort((a, b) => b.created - a.created || (a.orden || 0) - (b.orden || 0)), base = L.filter(s => s.base).sort((a, b) => orden(a) - orden(b));
+    for (const s of mias.concat(base)) box.append(tile(s)); box.append(el('button', { class: 'mat nueva', id: 'repNueva', onclick: () => nombra() }, svgUse('i-plus', 'ico'), el('b', { text: 'Agregar materia' })));
+    const z = $('#repBase'), q = quedan(); z.textContent = ''; if (q || base.some(s => !s.q.length)) z.append(el('button', { class: 'btn sm', id: 'baseQuita', text: q ? 'Borrar las preguntas que ya venían' : 'Quitar las materias vacías que ya venían', onclick: () => q ? baseAbre() : baseQuita(true) })); if (estan() < TRAE) z.append(el('button', { class: 'btn sm', id: 'baseVuelve', text: 'Recuperar las que ya venían', onclick: vuelve }));
     const u = LS.get('rep:ronda', null), sg = $('#repSigue'), ok = u && Array.isArray(u.ids) && u.ids.filter(busca).length > 0; sg.hidden = !ok; sg.textContent = '';
-    if (ok) { const ids = u.ids.filter(busca), i = clamp(u.i | 0, 0, ids.length - 1), s = sets.get(u.sel[0]) || busca(ids[0]).s; sg.append(el('h2', { text: 'Sigue tu ronda' }), el('div', { class: 'rcard r' }, el('span', { class: 'rc-m' }, svgUse(MI[s.mat] || 'm-otra', 'ico')), el('div', { class: 'rc-t' }, el('b', { text: nombres(u.sel) }), el('span', { text: 'Pregunta ' + (i + 1) + ' de ' + ids.length + ', vuelta ' + (u.vuelta || 1) }), el('span', { class: 'prog' }, el('i', { style: 'width:' + ((i + 1) / ids.length * 100) + '%' }))), el('button', { class: 'play-btn', id: 'repPlay', 'aria-label': 'Seguir la ronda', onclick: () => empieza({ ids, i, vuelta: u.vuelta || 1, sel: u.sel }) }, svgUse('i-play')))); }
+    if (ok) { const ids = u.ids.filter(busca), i = clamp(u.i | 0, 0, ids.length - 1), s = sets.get(u.sel[0]) || busca(ids[0]).s; sg.append(el('h2', { text: 'Sigue tu ronda' }), el('div', { class: 'rcard r' }, el('span', { class: 'rc-m' }, svgUse(MI[s.mat] || 'm-otra', 'ico')), el('div', { class: 'rc-t' }, el('b', { text: nombres(u.sel) || s.nombre }), el('span', { text: 'Pregunta ' + (i + 1) + ' de ' + ids.length + ', vuelta ' + (u.vuelta || 1) }), el('span', { class: 'prog' }, el('i', { style: 'width:' + ((i + 1) / ids.length * 100) + '%' }))), el('button', { class: 'play-btn', id: 'repPlay', 'aria-label': 'Seguir la ronda', onclick: () => empieza({ ids, i, vuelta: u.vuelta || 1, sel: u.sel }) }, svgUse('i-play')))); }
     planCasa();
   }
   /* ---------- armar la ronda ---------- */
   const seg = (box, L, v, f) => { box.textContent = ''; for (const [x, t] of L) box.append(el('button', { class: 'chip', type: 'button', text: t, dataset: { on: x === v ? 1 : 0, v: x }, 'aria-pressed': x === v ? 'true' : 'false', onclick: () => { f(x); } })); };
-  const chipsMat = (box, sel, f) => { box.textContent = ''; for (const s of [...sets.values()].sort((a, b) => (a.base || 0) - (b.base || 0))) { const on = sel.includes(s.id); box.append(el('button', { class: 'chip', text: s.nombre, dataset: { on: on ? 1 : 0, id: s.id }, 'aria-pressed': on ? 'true' : 'false', onclick: () => { const k = on ? sel.filter(x => x !== s.id) : sel.concat(s.id); if (k.length) f(k); } })); } };
+  const chipsMat = (box, sel, f) => { box.textContent = ''; for (const s of [...sets.values()].filter(x => x.q.length).sort((a, b) => (a.base || 0) - (b.base || 0) || orden(a) - orden(b))) { const on = sel.includes(s.id); box.append(el('button', { class: 'chip', text: s.nombre, dataset: { on: on ? 1 : 0, id: s.id }, 'aria-pressed': on ? 'true' : 'false', onclick: () => { const k = on ? sel.filter(x => x !== s.id) : sel.concat(s.id); if (k.length) f(k); } })); } };
   /* cuánto dura una vuelta, a ojo: letras entre ritmo de lectura, más las pausas */
   const dura = ids => { let t = 0; for (const id of ids) { const x = busca(id); if (!x) continue; const l = x.q.q.length + (x.q.o && C.inc ? x.q.o.join(' ').length + 6 : 0), a = x.q.a.length; t += (C.num ? 1.5 : 0) + C.veces * (l / 14.6 + C.pensar * C.vel + a / 14.6 + .6) + 1.2; } return t / C.vel; };
   const mins = s => s < 90 ? 'menos de 2 min' : s < 3600 ? 'cerca de ' + Math.round(s / 60) + ' min' : 'cerca de ' + (Math.round(s / 360) / 10).toString().replace('.', ',') + ' horas';
   let tmr = null, rdIds = null, prT = null;
   /* Mientras se elige, ya se va generando la primera pregunta: así la ronda arranca casi al instante. */
   function previa() { clearTimeout(prT); prT = setTimeout(async () => { if (!$('#dRonda').open || !Voz.soporta || voces(C).some(v => !Voz.has[v]) || !rdIds || !rdIds.length) return; const x = busca(rdIds[0]); if (!x) return; try { for (const t of Object.values(textos(x, C, C.sel.length > 1))) if (!enDisco.has(llave(t))) await pieza(t, 3); } catch (e) {} }, 500); }
-  function ronda() { UI.open('#dRonda'); if (tmr === null) tmr = C.tmr; rdPinta(true); }
+  function ronda() { selOk(); if (!C.sel.length) return UI.toast('Todavía no hay preguntas. Agrega las tuyas o recupera las que ya venían.', 5000); UI.open('#dRonda'); if (tmr === null) tmr = C.tmr; rdPinta(true); }
   function rdPinta(todo) {
     const c = C, uno = c.sel.length === 1; if (c.modo === 'desde' && !uno) c.modo = 'sig'; if (c.modo === 'mano') c.modo = 'sig'; const T = total(c), n = clamp(c.n, 1, Math.max(1, T));
     if (todo) chipsMat($('#rdMats'), c.sel, k => { c.sel = k; rdPinta(true); });
@@ -4191,59 +4297,114 @@ const Rep = MOD.rep = (() => {
     $('#cmVozN').textContent = C.voz === 'dos' ? 'Una voz pregunta y la otra responde.' : 'La misma voz pregunta y responde.';
     for (const [id, k] of [['#cmTic', 'tic'], ['#cmMezcla', 'mezcla'], ['#cmNum', 'num'], ['#cmInc', 'inc']]) { const e = $(id); e.checked = !!C[k]; e.onchange = () => { C[k] = e.checked; re(); }; }
   }
-  /* ---------- preguntas de una materia ---------- */
-  let mt = null, eligiendo = false, mano = new Set();
-  function materia(id) { mt = sets.get(id); if (!mt) return; eligiendo = false; mano = new Set(); $('#mtBusca').value = ''; UI.open('#dMat'); mtPinta(); $('#mtBox').scrollTop = 0; }
+  /* ---------- una materia: sus preguntas, elegir, borrar, cambiarle el nombre ---------- */
+  let mt = null, modoL = '', mano = new Set(), visibles = [];
+  function materia(id) { mt = sets.get(id); if (!mt) return; modoL = ''; mano = new Set(); $('#mtBusca').value = ''; UI.open('#dMat'); mtPinta(); $('#mtBox').scrollTop = 0; }
   const fila = (x, n, f) => { const p = P_(x.id), e = el('span', { class: 'e' }); if (p[2] === 1) e.append(svgUse('i-star', 'ico')); if (p[2] === 2) e.append(svgUse('i-check', 'ico')); return el('li', {}, el('button', { dataset: { id: x.id }, onclick: f }, el('span', { class: 'n', text: String(n) }), el('span', { class: 'q', text: x.q.q }), e, el('span', { class: 'a' + (x.q.a ? '' : ' falta'), text: x.q.a || 'Sin respuesta' }))); };
   function mtPinta() {
-    const llano = t => String(t).normalize('NFD').replace(/[\u0300-\u036f]/g, '').toLowerCase().trim(), f = llano($('#mtBusca').value), L = lista([mt.id])[0], ul = $('#mtList'), V = f ? L.filter(x => llano(x.q.q + ' ' + x.q.a).includes(f) || String(x.n) === f) : L; $('#dMatH').textContent = mt.nombre; ul.textContent = '';
-    $('#mtNota').textContent = eligiendo ? 'Toca las que quieres repasar.' : nPreg(L.length) + '. Toca una para repetirla sola, empezar desde ahí o marcarla.'; $('#mtBox').classList.toggle('sel', eligiendo); $('#mtElige').textContent = eligiendo ? 'Dejar de elegir' : 'Elegir a mano'; $('#mtMas').hidden = $('#mtBorra').hidden = !!mt.base || eligiendo;
-    for (const x of V) ul.append(fila(x, x.n, e => { if (!eligiendo) return ficha(x.id); const b = e.currentTarget; if (mano.has(x.id)) { mano.delete(x.id); b.dataset.on = 0; } else { mano.add(x.id); b.dataset.on = 1; } mtGo(); })); if (eligiendo) for (const b of ul.querySelectorAll('button')) b.dataset.on = mano.has(b.dataset.id) ? 1 : 0;
-    if (!V.length) ul.append(el('li', {}, el('p', { class: 'note', text: 'Ninguna pregunta con eso.' }))); mtGo();
+    const f = llano($('#mtBusca').value), L = lista([mt.id])[0], ul = $('#mtList'), n = L.length, V = visibles = f ? L.filter(x => llano(x.q.q + ' ' + x.q.a).includes(f) || String(x.n) === f) : L, sel = !!modoL; $('#dMatH').textContent = mt.nombre; ul.textContent = '';
+    $('#mtNota').textContent = modoL === 'borra' ? 'Toca las preguntas que quieres borrar.' : modoL === 'repasa' ? 'Toca las preguntas que quieres repasar.' : n ? nPreg(n) + '. Toca una para repetirla, corregirla o borrarla.' : 'Aquí no hay preguntas todavía. Agrega las tuyas pegándolas, desde un archivo o escribiéndolas.';
+    $('#mtBox').classList.toggle('sel', sel); $('#mtAcc').hidden = sel; $('#mtSel').hidden = $('#mtNo').hidden = !sel; $('#mtBusca').hidden = $('#mtQuita').hidden = !n; $('#mtElige').hidden = sel || n < 2; $('#mtMas').classList.toggle('pri', !n); $('#mtAcc').classList.toggle('vacia', !n);
+    const faltan = mt.base ? faltanDe(mt.id.slice(2)) : 0; $('#mtRec').hidden = !faltan; $('#mtRec').textContent = 'Recuperar ' + (faltan === 1 ? 'la que ya venía' : 'las ' + faltan + ' que ya venían');
+    if (sel) { const todas = V.length > 0 && V.every(x => mano.has(x.id)), t = trae(mt); $('#mtTodas').textContent = todas ? 'Quitar la selección' : f ? 'Elegir estas ' + V.length : 'Elegir todas'; $('#mtVenian').hidden = modoL !== 'borra' || !t || t === n; }
+    for (const x of V) ul.append(fila(x, x.n, e => { if (!modoL) return ficha(x.id); const b = e.currentTarget; if (mano.has(x.id)) mano.delete(x.id); else mano.add(x.id); b.dataset.on = mano.has(x.id) ? 1 : 0; b.setAttribute('aria-pressed', mano.has(x.id)); mtGo(); })); if (sel) for (const b of ul.querySelectorAll('button')) { const on = mano.has(b.dataset.id); b.dataset.on = on ? 1 : 0; b.setAttribute('aria-pressed', on); }
+    if (n && !V.length) ul.append(el('li', {}, el('p', { class: 'note', text: 'Ninguna pregunta con eso.' }))); mtGo();
   }
-  function mtGo() { const b = $('#mtGo'); if (eligiendo) { b.textContent = mano.size ? 'Repasar ' + nPreg(mano.size) : 'Elige al menos una'; b.disabled = !mano.size; } else { b.textContent = 'Armar una ronda con ' + mt.nombre; b.disabled = !mt.q.length; } }
+  function mtGo() { const b = $('#mtGo'), k = mano.size; b.classList.toggle('bad', modoL === 'borra'); if (modoL) { b.textContent = !k ? 'Elige al menos una' : (modoL === 'borra' ? 'Borrar ' : 'Repasar ') + nPreg(k); b.disabled = !k; if (visibles.length) $('#mtTodas').textContent = visibles.every(x => mano.has(x.id)) ? 'Quitar la selección' : $('#mtBusca').value.trim() ? 'Elegir estas ' + visibles.length : 'Elegir todas'; } else { b.textContent = 'Armar una ronda'; b.disabled = !mt.q.length; } }
+  const modo = m => { modoL = m; mano = new Set(); mtPinta(); }, refresca = () => { if ($('#dMat').open && mt) { if (sets.has(mt.id)) mtPinta(); else UI.shut($('#dMat')); } casa(); };
+  const deshacer = f => ({ t: 'Deshacer', f: async () => { await f(); refresca(); } });
+  async function borraVarias() {
+    const s = mt, ids = [...mano], n = ids.length, mias = s.q.filter(q => mano.has(qid(s, q)) && !esOrig(q)).length; if (!n) return;
+    if (mias > 4 && !(await UI.confirm('¿Borrar ' + nPreg(n) + ' de ' + s.nombre + '?', 'Borrar'))) return;
+    const f = await quitaP(s, ids); modoL = ''; mano = new Set(); refresca(); UI.toast(n === 1 ? 'Pregunta borrada.' : 'Borré ' + nPreg(n) + '.', 9000, deshacer(f));
+  }
+  async function borraMateria() {
+    const s = mt, n = s.q.length, t = trae(s), m = n - t;
+    if (n && !(await UI.confirm('¿Borrar ' + s.nombre + (n === 1 ? ' y su pregunta?' : ' y sus ' + n + ' preguntas?') + (!s.base ? '' : m ? (m === 1 ? ' La que tú agregaste o corregiste no se podrá recuperar.' : ' Las ' + m + ' que tú agregaste o corregiste no se podrán recuperar.') : ' La puedes recuperar cuando quieras.'), 'Borrar'))) return;
+    const f = await quitaM(s); UI.shut($('#dMat')); casa(); UI.toast('Borré ' + s.nombre + '.', 9000, deshacer(f));
+  }
+  /* Lo que ya venía con la app: solo las preguntas, o también las materias de ejemplo. */
+  function baseAbre() { const n = quedan(), m = [...sets.values()].filter(s => s.base).length; $('#bsTxt').textContent = (n === 1 ? 'Queda 1 pregunta' : 'Son ' + n + ' preguntas') + ' en ' + num(m, 'materia') + ' de ejemplo. Lo que tú agregaste se queda, y estas las puedes recuperar cuando quieras.'; UI.open('#dBase'); }
+  async function baseQuita(todo) {
+    const D = []; let n = 0; for (const s of [...sets.values()].filter(x => x.base)) { const ids = s.q.filter(esOrig).map(q => qid(s, q)); n += ids.length; if (ids.length) D.push(await quitaP(s, ids)); if (todo && !s.q.length) D.push(await quitaM(s)); }
+    UI.shut($('#dBase')); casa(); UI.toast(n ? 'Borré las ' + n + ' que ya venían.' : 'Quité las materias que ya venían.', 9000, deshacer(async () => { for (const f of D.reverse()) await f(); }));
+  }
+  /* Traerlas de regreso: de todas las materias o solo de algunas. */
+  const faltanDe = k => { const s = sets.get('b:' + k), hay = new Set(s ? s.q.map(q => q.i) : []); return original(k).q.filter(q => !hay.has(q.i)).length; }; let vu = [];
+  function vuelve() { vu = Object.keys(BANCO).filter(faltanDe); if (vu.length < 2) return vuelveYa(); UI.open('#dVuelve'); vuPinta(); }
+  function vuPinta() { const box = $('#vuMats'), t = vu.reduce((a, k) => a + faltanDe(k), 0); box.textContent = ''; for (const k of Object.keys(BANCO)) { const n = faltanDe(k), on = vu.includes(k); if (n) box.append(el('button', { class: 'chip', text: (sets.get('b:' + k) || { nombre: MN[k] }).nombre + ' (' + n + ')', dataset: { on: on ? 1 : 0, k }, 'aria-pressed': on ? 'true' : 'false', onclick: () => { vu = on ? vu.filter(x => x !== k) : vu.concat(k); vuPinta(); } })); } $('#vuOk').textContent = t ? 'Recuperar ' + nPreg(t) : 'Elige al menos una'; $('#vuOk').disabled = !t; }
+  async function vuelveYa() { const n = await recupera(vu); UI.shut($('#dVuelve')); casa(); UI.toast('Recuperé ' + nPreg(n) + '.', 3500); }
+  /* ---------- materia nueva, o cambiarle el nombre ---------- */
+  let nv = null; const SUG = ['Química', 'Física', 'Matemáticas', 'Literatura', 'Español', 'Economía', 'Ciencia política', 'Administración', 'Contabilidad', 'Antropología', 'Pedagogía', 'Anatomía', 'Ética', 'Inglés'];
+  function nombra(s) {
+    if (!Gate.pass()) return; nv = s || null; UI.open('#dNueva'); $('#dNuevaH').textContent = s ? 'Cambiar nombre' : 'Materia nueva'; $('#nvOk').textContent = s ? 'Guardar' : 'Crear materia'; const i = $('#nvNom'); i.value = s ? s.nombre : ''; $('#nvSugB').hidden = !!s; const box = $('#nvSug'); box.textContent = '';
+    if (!s) for (const t of SUG) if (!porNombre(t)) box.append(el('button', { class: 'chip', text: t, onclick: () => { i.value = t; nvPinta(); } })); nvPinta(); if (s) { i.focus(); i.select(); }
+  }
+  function nvPinta() { const v = llano($('#nvNom').value); $('#nvOk').disabled = !v; for (const c of $('#nvSug').children) c.dataset.on = llano(c.textContent) === v ? 1 : 0; }
+  async function nvGuarda() {
+    const n = titulo($('#nvNom').value); if (!n) return; const otra = porNombre(n);
+    if (nv) { if (otra && otra !== nv) { UI.toast('Ya tienes una materia con ese nombre.', 3500); return; } nv.nombre = n; if (!nv.base) { nv.mat = tipo(n); if (nv.mat === 'otra' && nv.c == null) nv.c = [...sets.values()].filter(x => !x.base && x.mat === 'otra' && x !== nv).length % 5; } await guardaSet(nv); UI.shut($('#dNueva')); refresca(); return; }
+    if (otra) { UI.shut($('#dNueva')); materia(otra.id); UI.toast('Ya tienes esa materia; aquí está.', 3000); return; }
+    $('#nvOk').disabled = true; const { s, ok } = await crea(n); UI.shut($('#dNueva')); casa(); materia(s.id); if (!ok) UI.toast('Este navegador no deja guardar. La materia estará solo hasta que cierres la app.', 7000);
+  }
   /* ---------- una pregunta ---------- */
   let ph = null, nueva = false;
   function ficha(id, ed) {
-    const x = busca(id); if (!x) return; ph = id; nueva = false; UI.open('#dPreg'); $('#dPregH').textContent = x.s.nombre + ', pregunta ' + x.n; $('#pgQ').textContent = x.q.q; $('#pgA').textContent = x.q.a || 'Sin respuesta'; const f = P_(id)[2]; $('#pgDif').dataset.on = f === 1 ? 1 : 0; $('#pgSe').dataset.on = f === 2 ? 1 : 0; $('#pgEdit').hidden = $('#pgDel').hidden = !!x.s.base; edita(!!ed, x.q.q, x.q.a);
+    const x = busca(id); if (!x) return; ph = id; nueva = false; UI.open('#dPreg'); $('#dPregH').textContent = x.s.nombre + ', pregunta ' + x.n; $('#pgQ').textContent = x.q.q; $('#pgA').textContent = x.q.a || 'Sin respuesta'; const f = P_(id)[2]; $('#pgDif').dataset.on = f === 1 ? 1 : 0; $('#pgSe').dataset.on = f === 2 ? 1 : 0; edita(!!ed, x.q.q, x.q.a);
   }
-  function edita(on, q, a) { $('#pgVer').hidden = on; $('#pgEd').hidden = !on; $('#pgF1').hidden = on; $('#pgF2').hidden = !on; for (const k of ['#pgDif', '#pgSe', '#pgEdit', '#pgDel']) $(k).parentElement.hidden = on; if (on) { $('#pgEQ').value = q || ''; $('#pgEA').value = a || ''; } }
+  /* Escribir una pregunta desde cero, en la materia que se elija. */
+  function escribe(id) { const L = [...sets.values()], d = sets.get(id) || sets.get(C.sel[0]) || L[0]; if (!d) return nombra(); ph = null; nueva = true; UI.open('#dPreg'); $('#dPregH').textContent = 'Pregunta nueva'; const m = $('#pgMat'); m.textContent = ''; for (const s of L.sort((a, b) => (a.base || 0) - (b.base || 0) || orden(a) - orden(b))) m.append(el('option', { value: s.id, text: s.nombre })); m.value = d.id; edita(true); $('#pgEQ').focus(); }
+  function edita(on, q, a) { $('#pgMatL').hidden = !nueva; $('#pgVer').hidden = on; $('#pgEd').hidden = !on; $('#pgF1').hidden = on; $('#pgF2').hidden = !on; for (const k of ['#pgDif', '#pgSe', '#pgEdit', '#pgDel']) $(k).parentElement.hidden = on; if (on) { $('#pgEQ').value = q || ''; $('#pgEA').value = a || ''; } }
   /* ---------- agregar preguntas ---------- */
-  let ley = null; const PIDE = 'Hazme 50 preguntas de repaso para un examen de [materia y temas], nivel [bachillerato]. Numéralas y pon debajo de cada una su respuesta corta, en una o dos frases, así:\n\n1. ¿Pregunta?\nRespuesta: …\n\nSi son de varias materias, pon el nombre de cada materia como título antes de sus preguntas.';
-  function agrega() { ley = null; UI.open('#dAdd'); $('#adUno').hidden = $('#adF1').hidden = false; $('#adDos').hidden = $('#adF2').hidden = true; $('#adMsg').textContent = PIDE; }
+  let ley = null, meta = null, junta = false; const pide = m => 'Hazme 50 preguntas de repaso para un examen de ' + (m || '[materia y temas]') + ', nivel [bachillerato]. Numéralas y pon debajo de cada una su respuesta corta, en una o dos frases, así:\n\n1. ¿Pregunta?\nRespuesta: …' + (m ? '' : '\n\nSi son de varias materias, pon el nombre de cada materia como título antes de sus preguntas.');
+  /* id: materia a la que van, cuando se abre desde ella. */
+  function agrega(id) { ley = null; meta = sets.get(id) || null; UI.open('#dAdd'); $('#dAddH').textContent = meta ? 'Agregar a ' + meta.nombre : 'Agregar mis preguntas'; $('#adUno').hidden = $('#adF1').hidden = false; $('#adDos').hidden = $('#adF2').hidden = true; $('#adMsg').textContent = pide(meta && meta.nombre); }
+  const misNombres = () => [...sets.values()].map(s => s.nombre), leeTxt = t => GUIA.parse(t, misNombres());
   async function deArchivo(f) {
     const n = f.name || '', ext = (/\.([a-z0-9]+)$/i.exec(n) || [])[1] || '', e = ext.toLowerCase(), base = n.replace(/\.[^.]+$/, '').replace(/[_-]+/g, ' ').trim().slice(0, 60); UI.toast('Leyendo el archivo…', 1800);
-    if (e === 'xlsx') return revisa(await GUIA.xlsx(await f.arrayBuffer()), base); if (e === 'docx') return revisa(GUIA.parse(await GUIA.docx(await f.arrayBuffer())), base);
+    if (e === 'xlsx') return revisa(await GUIA.xlsx(await f.arrayBuffer(), misNombres()), base); if (e === 'docx') return revisa(leeTxt(await GUIA.docx(await f.arrayBuffer())), base);
     if (e === 'pdf' || /pdf/.test(f.type)) {
       const doc = await Pdf.open(f), cnt = new Map(); let t = ''; for (let p = 1; p <= Math.min(doc.numPages, 400); p++) { const pg = await doc.getPage(p), v = pg.view || [0, 0, 612, 792], L = TXT.stripMargins(TXT.itemsToLines((await pg.getTextContent()).items), v[1], v[3] - v[1], cnt); const gs = []; for (let i = 1; i < L.length; i++) { const d = L[i - 1].y - L[i].y; if (d > 0) gs.push(d); } gs.sort((a, b) => a - b); const m = gs[gs.length >> 1] || 14; L.forEach((l, i) => { if (i && L[i - 1].y - l.y > m * 1.5) t += '\n'; t += l.s + '\n'; }); }
-      try { doc.destroy(); } catch (x) {} if (t.replace(/\s/g, '').length < 40) throw { code: 'fotos' }; return revisa(GUIA.parse(t), base);
+      try { doc.destroy(); } catch (x) {} if (t.replace(/\s/g, '').length < 40) throw { code: 'fotos' }; return revisa(leeTxt(t), base);
     }
-    const t = await f.text(); return revisa(e === 'csv' || e === 'tsv' ? GUIA.csv(t) : GUIA.parse(t), base);
+    const t = await f.text(); return revisa(e === 'csv' || e === 'tsv' ? GUIA.csv(t, misNombres()) : leeTxt(t), base);
   }
+  const cual = k => porNombre(MN[k] || k) || sets.get('b:' + k) || null, enNombre = n => { const t = ' ' + llano(n) + ' '; return n ? [...sets.values()].find(s => !s.base && t.includes(' ' + llano(s.nombre) + ' ')) : null; }, huellaQ = q => llano(q.q).replace(/[^a-z0-9]/g, '') + '|' + llano(q.a).replace(/[^a-z0-9]/g, '').slice(0, 60);
   function revisa(r, nombre) {
-    if (!r.items.length) { UI.toast('No encontré preguntas ahí. Revisa que cada una tenga su respuesta, como en las formas que entiende.', 6500); return; } ley = r; UI.open('#dAdd');
-    $('#adUno').hidden = $('#adF1').hidden = true; $('#adDos').hidden = $('#adF2').hidden = false; const n = r.items.length, ms = [...new Set(r.items.map(x => x.s).filter(Boolean))], varias = ms.length > 1;
-    $('#adCuantas').textContent = 'Encontré ' + nPreg(n) + (varias ? ' de ' + ms.length + ' materias' : '') + '.'; $('#adOjo').textContent = (r.falta ? (r.falta === n ? 'Ninguna trae respuesta: la app solo leerá las preguntas.' : r.falta === 1 ? 'Una no trae respuesta: de esa solo se oirá la pregunta.' : r.falta + ' no traen respuesta: de esas solo se oirá la pregunta.') + ' ' : '') + (varias ? 'Se guardan como una guía por materia: ' + ms.map(m => MN[m] || m).join(', ') + '.' : 'Da un vistazo antes de guardarlas.');
-    const sel = $('#adMat'); sel.textContent = ''; for (const [k, t] of MAT) sel.append(el('option', { value: k, text: t })); $('#adMatL').hidden = varias; const g = ms.length === 1 ? (MN[ms[0]] ? ms[0] : 'otra') : GUIA.materia(nombre + ' ' + r.items.slice(0, 12).map(x => x.q).join(' ')) || 'otra'; sel.value = g; $('#adNom').value = nombre || (ms.length === 1 && !MN[ms[0]] ? ms[0] : varias ? 'Mi examen' : g !== 'otra' ? 'Mi guía de ' + MN[g] : 'Mi guía');
-    const ul = $('#adList'); ul.textContent = ''; r.items.slice(0, 30).forEach((q, i) => ul.append(fila({ id: '', q }, i + 1, () => {}))); if (n > 30) ul.append(el('li', {}, el('p', { class: 'note', style: 'padding-top:12px', text: 'Y ' + (n - 30) + ' más.' }))); $('#adOk').textContent = 'Guardar ' + nPreg(n); $('#adDos').scrollTop = 0;
+    if (!r.items.length) { UI.toast('No encontré preguntas ahí. Revisa que cada una tenga su respuesta, como en las formas que entiende.', 6500); return; } ley = r; junta = !!meta; UI.open('#dAdd');
+    $('#adUno').hidden = $('#adF1').hidden = true; $('#adDos').hidden = $('#adF2').hidden = false; const n = r.items.length, ms = r.ms = [...new Set(r.items.map(x => x.s).filter(Boolean))];
+    $('#adCuantas').textContent = 'Encontré ' + nPreg(n) + (ms.length > 1 ? ' de ' + ms.length + ' materias' : '') + '.'; $('#adOjo').textContent = r.falta ? (r.falta === n ? 'Ninguna trae respuesta: la app solo leerá las preguntas.' : r.falta === 1 ? 'Una no trae respuesta: de esa solo se oirá la pregunta.' : r.falta + ' no traen respuesta: de esas solo se oirá la pregunta.') : 'Da un vistazo antes de guardarlas.';
+    /* materia sugerida: la que se abrió, la que diga el título, o la que se note por las preguntas */
+    const sel = $('#adMat'), txt = llano(nombre + ' ' + r.items.slice(0, 12).map(x => x.q).join(' ')), g = ms.length === 1 ? ms[0] : ms.length ? '' : GUIA.materia(txt), mia = ms.length ? null : [...sets.values()].find(s => !s.base && ((g && s.mat === g) || txt.includes(llano(s.nombre)))), d = meta || enNombre(nombre) || mia || (g && cual(g)); $('#adSolo').checked = false; sel.textContent = ''; for (const s of [...sets.values()].sort((a, b) => (a.base || 0) - (b.base || 0) || orden(a) - orden(b))) sel.append(el('option', { value: s.id, text: s.nombre })); sel.append(el('option', { value: '+', text: 'Una materia nueva…' })); sel.value = d ? d.id : '+';
+    $('#adNom').value = (ms.length === 1 ? MN[g] || g : nombre || (g ? MN[g] || g : ms.length ? 'Mi examen' : '')).slice(0, 60); const ul = $('#adList'); ul.textContent = ''; r.items.slice(0, 30).forEach((q, i) => ul.append(fila({ id: '', q }, i + 1, () => {}))); if (n > 30) ul.append(el('li', {}, el('p', { class: 'note', style: 'padding-top:12px', text: 'Y ' + (n - 30) + ' más.' }))); $('#adOk').textContent = 'Guardar ' + nPreg(n); $('#adDos').scrollTop = 0; adPinta();
+  }
+  /* A dónde va cada pregunta: todas a una materia, o cada una a la suya según los títulos del texto. */
+  function grupos() {
+    if (ley.ms.length < 2 || junta) { const v = $('#adMat').value; return [{ s: v === '+' ? null : sets.get(v), nombre: titulo($('#adNom').value), L: ley.items }]; }
+    const by = new Map(); let ult = ley.ms[0]; for (const x of ley.items) { ult = x.s || ult; if (!by.has(ult)) by.set(ult, []); by.get(ult).push(x); } return [...by].map(([k, L]) => ({ s: cual(k), nombre: MN[k] || k, L }));
+  }
+  function adPinta() {
+    if (!ley) return; const v = ley.ms.length > 1; $('#adModo').hidden = !v; if (v) seg($('#adModo'), [[false, 'Cada una en su materia'], [true, 'Todas en una sola']], junta, x => { junta = x; adPinta(); }); const uno = !v || junta; $('#adMatL').hidden = !uno; $('#adNomL').hidden = !uno || $('#adMat').value !== '+'; $('#adVan').hidden = uno; if (!uno) $('#adVan').textContent = 'Van así: ' + grupos().map(g => (g.s ? g.s.nombre : g.nombre + ' (nueva)') + ', ' + g.L.length).join('; ') + '.';
+    /* si caen junto a las de ejemplo, se puede quedar solo con las propias */
+    const con = grupos().filter(g => g.s && trae(g.s)), t = con.reduce((a, g) => a + trae(g.s), 0); $('#adSoloL').hidden = !t; $('#adSoloT').textContent = 'Borrar ' + (t === 1 ? 'la que ya venía' : 'las ' + t + ' que ya venían') + ' en ' + (con.length === 1 ? con[0].s.nombre : 'esas materias') + ' y dejar solo las mías';
   }
   async function guarda() {
-    if (!ley) return; const nom = TXT.clean($('#adNom').value).slice(0, 60) || 'Mi guía', by = new Map(), ms = new Set(ley.items.map(x => x.s).filter(Boolean)), varias = ms.size > 1; let ult = '';
-    for (const x of ley.items) { if (varias && x.s) ult = x.s; const k = varias ? x.s || ult || 'otra' : $('#adMat').value; if (!by.has(k)) by.set(k, []); by.get(k).push(x); }
-    const ids = [], c0 = now(); let ok = true, c = c0; for (const [k, L] of by) { const s = { id: 'g:' + (c++).toString(36), orden: ids.length, nombre: (varias ? nom + ': ' + (MN[k] || k) : nom).slice(0, 70), mat: MN[k] ? k : 'otra', created: c0, q: L.map((x, i) => { const q = { i: i + 1, q: x.q, a: x.a }; if (x.o) q.o = x.o; if (x.k) q.k = x.k; return q; }) }; sets.set(s.id, s); ok = (await guardaSet(s)) && ok; ids.push(s.id); }
-    ley = null; $('#adTxt').value = ''; UI.shut($('#dAdd')); casa(); UI.toast(ok ? 'Guardé tu guía en este teléfono.' : 'Este navegador no deja guardar. Tu guía estará solo hasta que cierres la app.', ok ? 3000 : 7000); C.sel = ids; C.modo = 'sig'; C.desde = 1; ronda();
+    if (!ley) return; const G = grupos(), ids = [], de = meta; let ok = true, n = 0, ya = 0; if (G.some(g => !g.s && !g.nombre)) { UI.toast('Ponle nombre a la materia.', 3000); $('#adNom').focus(); return; } ley = null;
+    for (const g of G) { let s = g.s || porNombre(g.nombre); if (!s) { const c = await crea(g.nombre); s = c.s; } if ($('#adSolo').checked && trae(s)) await quitaP(s, s.q.filter(esOrig).map(q => qid(s, q))); const hay = new Set(s.q.map(huellaQ)); for (const x of g.L) { const h = huellaQ(x); if (hay.has(h)) { ya++; continue; } hay.add(h); const q = { i: sigI(s), q: x.q, a: x.a }; if (x.o) q.o = x.o; if (x.k) q.k = x.k; s.q.push(q); n++; } ok = (await guardaSet(s)) && ok; ids.push(s.id); }
+    meta = null; $('#adTxt').value = ''; UI.shut($('#dAdd')); refresca(); if (!de && n) { C.sel = ids; C.modo = 'sig'; C.desde = 1; ronda(); }
+    UI.toast(!ok ? 'Este navegador no deja guardar. Tus preguntas estarán solo hasta que cierres la app.' : !n ? 'Esas preguntas ya las tenías.' : 'Agregué ' + nPreg(n) + (ids.length === 1 ? ' a ' + sets.get(ids[0]).nombre : '') + '.' + (ya ? ' ' + (ya === 1 ? 'Otra ya estaba.' : 'Otras ' + ya + ' ya estaban.') : ''), ok ? 4200 : 7000);
   }
   /* ---------- plan ---------- */
   let pl = null; const dias = f => { const [y, m, d] = f.split('-').map(Number), a = new Date(); return Math.max(1, Math.round((new Date(y, m - 1, d) - new Date(a.getFullYear(), a.getMonth(), a.getDate())) / DIA)); };
   function cuentas(p) { const L = vivas(lista(p.sel)).flat(), pend = L.filter(x => !P_(x.id)[0]).length, d = LS.get('rep:dia', {}), h = d.d === hoy() ? d.nv || 0 : 0, ds = dias(p.fin), por = Math.ceil((pend + h) / ds); return { tot: L.length, pend, hoy: h, dias: ds, por, falta: Math.max(0, Math.min(pend, por - h)) }; }
   function planCasa() {
-    const box = $('#repPlan'), p = LS.get('rep:plan', null); box.textContent = ''; box.append(el('h2', { text: 'Plan para el examen' })); if (p) p.sel = p.sel.filter(k => sets.has(k));
+    const box = $('#repPlan'), p = LS.get('rep:plan', null); box.textContent = ''; box.append(el('h2', { text: 'Plan para el examen' })); if (p) p.sel = p.sel.filter(k => sets.has(k) && sets.get(k).q.length); box.hidden = !C.sel.length; if (!C.sel.length) return;
     if (!p || !p.sel.length) { box.append(el('p', { class: 'empty', style: 'padding-top:0', text: 'Dime qué entra y cuándo es, y te digo cuántas preguntas te tocan cada día.' }), el('button', { class: 'btn', text: 'Hacer un plan', onclick: plan })); return; }
     const c = cuentas(p), pas = dias(p.fin) === 1 && p.fin <= hoy(); box.append(el('div', { class: 'caja' }, el('b', { text: pas ? 'Es hoy. ¡Que te vaya muy bien!' : !c.pend ? 'Ya oíste todas. Ahora repásalas otra vez.' : c.falta ? 'Hoy te tocan ' + c.falta + (c.hoy ? ' más' : '') : 'Listo por hoy' }), el('p', { class: 'note', text: nombres(p.sel) + '. ' + (c.dias === 1 ? 'Queda 1 día' : 'Quedan ' + c.dias + ' días') + ' y te ' + (c.pend === 1 ? 'falta 1 pregunta' : 'faltan ' + c.pend + ' preguntas') + ' por oír, de ' + c.tot + '.' }), el('span', { class: 'prog' }, el('i', { style: 'width:' + (c.tot ? (c.tot - c.pend) / c.tot * 100 : 0) + '%' })),
       el('div', { class: 'row' }, el('button', { class: 'btn sm pri', id: 'plGo', text: c.falta ? 'Repasar lo de hoy' : 'Repasar', onclick: () => { C.sel = p.sel.slice(); C.modo = 'sig'; C.n = c.falta || Math.min(c.por || 20, c.tot); ronda(); } }), el('button', { class: 'btn sm', text: 'Cambiar', onclick: plan }))));
   }
   const masDias = n => { const d = new Date(); d.setDate(d.getDate() + n); return d.getFullYear() + '-' + String(d.getMonth() + 1).padStart(2, '0') + '-' + String(d.getDate()).padStart(2, '0'); };
-  function plan() { const v = LS.get('rep:plan', null); pl = v ? clone(v) : { sel: C.sel.slice(), fin: masDias(7) }; $('#plNo').hidden = !v; UI.open('#dPlan'); plPinta(); }
+  function plan() { const v = LS.get('rep:plan', null); pl = v ? clone(v) : { sel: C.sel.slice(), fin: masDias(7) }; pl.sel = pl.sel.filter(k => sets.has(k) && sets.get(k).q.length); if (!pl.sel.length) pl.sel = C.sel.slice(); $('#plNo').hidden = !v; UI.open('#dPlan'); plPinta(); }
   function plPinta() { chipsMat($('#plMats'), pl.sel, k => { pl.sel = k; plPinta(); }); seg($('#plDias'), [3, 7, 14, 30].map(n => [masDias(n), n === 7 ? 'En 1 semana' : n === 14 ? 'En 2 semanas' : n === 30 ? 'En 1 mes' : 'En ' + n + ' días']), pl.fin, x => { pl.fin = x; plPinta(); }); const f = $('#plFecha'); f.min = masDias(1); f.value = pl.fin; const c = cuentas(pl); $('#plTxt').textContent = c.pend ? 'Son ' + nPreg(c.por) + ' por día' : 'Ya oíste todas estas preguntas'; $('#plSub').textContent = c.pend ? 'Te faltan ' + c.pend + ' de ' + c.tot + ' y quedan ' + num(c.dias, 'día') + '. ' + (c.por > 12 ? 'Puedes partirlas en rondas cortas: ' + Math.ceil(c.por / 10) + ' rondas de unas 10.' : 'En una sola ronda alcanzas.') : 'Puedes repasarlas otra vez las que quieras.'; }
 
   /* ---------- guardar el audio ---------- */
@@ -4259,26 +4420,34 @@ const Rep = MOD.rep = (() => {
   function ata() {
     $('#repAdd').onclick = () => { if (Gate.pass()) agrega(); }; $('#rdGo').onclick = () => { C.n = clamp(parseInt($('#rdN').value, 10) || C.n, 1, Math.max(1, total(C))); C.tmr = tmr; saveC(); rdPinta(); empieza({ tmr, ids: rdIds, sel: C.sel.slice() }); }; $('#rdComo').onclick = como;
     $('#rdN').oninput = e => { const v = parseInt(e.target.value, 10); if (v >= 1) { C.n = Math.min(v, Math.max(1, total(C))); rdPinta(); } }; $('#rdN').onblur = () => rdPinta(); const paso = d => { C.n = clamp(clamp(C.n, 1, total(C)) + d, 1, Math.max(1, total(C))); $('#rdN').value = C.n; rdPinta(); }; $('#rdMenos').onclick = () => paso(-1); $('#rdMas').onclick = () => paso(1);
-    $('#mtBusca').oninput = mtPinta; $('#mtElige').onclick = () => { eligiendo = !eligiendo; mano = new Set(); mtPinta(); }; $('#mtGo').onclick = () => { if (eligiendo) empieza({ ids: [...lista([mt.id])[0].map(x => x.id).filter(x => mano.has(x))], sel: [mt.id] }); else { C.sel = [mt.id]; UI.shut($('#dMat')); ronda(); } };
-    $('#mtMas').onclick = () => { ph = null; nueva = true; UI.open('#dPreg'); $('#dPregH').textContent = 'Pregunta nueva'; edita(true); }; $('#mtBorra').onclick = async () => { const s = mt; if (await UI.confirm('¿Borrar la guía «' + s.nombre + '» con sus ' + nPreg(s.q.length) + '? No se puede deshacer.', 'Borrar')) { sets.delete(s.id); IDB.del('rep:set:' + s.id); for (const k in prog) if (k.startsWith(s.id + '#')) delete prog[k]; guardaProg(true); C.sel = C.sel.filter(k => k !== s.id); if (!C.sel.length) C.sel = ['b:historia']; saveC(); UI.shut($('#dMat')); casa(); } };
+    $('#repMat').onclick = () => nombra(); $('#mtBusca').oninput = mtPinta; $('#mtElige').onclick = () => modo('repasa'); $('#mtQuita').onclick = () => modo('borra'); $('#mtNo').onclick = () => modo(''); $('#mtTodas').onclick = () => { const t = visibles.length && visibles.every(x => mano.has(x.id)); for (const x of visibles) if (t) mano.delete(x.id); else mano.add(x.id); mtPinta(); }; $('#mtVenian').onclick = () => { mano = new Set(mt.q.filter(esOrig).map(q => qid(mt, q))); mtPinta(); };
+    $('#mtNom').onclick = () => nombra(mt); $('#mtBorra').onclick = borraMateria; $('#mtMas').onclick = () => { if (Gate.pass()) agrega(mt.id); }; $('#mtRec').onclick = async () => { const n = await recupera([mt.id.slice(2)]); refresca(); UI.toast('Recuperé ' + nPreg(n) + '.', 3000); }; $('#nvNom').oninput = nvPinta; $('#nvNom').onkeydown = e => { if (e.key === 'Enter') { e.preventDefault(); nvGuarda(); } }; $('#nvOk').onclick = nvGuarda; $('#bsPreg').onclick = () => baseQuita(false); $('#bsTodo').onclick = () => baseQuita(true); $('#adUna').onclick = () => { const id = meta && meta.id; UI.shut($('#dAdd')); escribe(id); }; $('#adMat').onchange = adPinta; $('#vuOk').onclick = vuelveYa;
+    /* «atrás» o Escape mientras se eligen preguntas: primero se sale de elegir, no de la materia */
+    $('#dMat').addEventListener('cancel', e => { if (e.target === e.currentTarget && modoL) { e.preventDefault(); modo(''); } });
+    $('#mtGo').onclick = () => { if (modoL === 'borra') borraVarias(); else if (modoL) empieza({ ids: [...lista([mt.id])[0].map(x => x.id).filter(x => mano.has(x))], sel: [mt.id] }); else { C.sel = [mt.id]; UI.shut($('#dMat')); ronda(); } };
     $('#pgDif').onclick = () => { marca(ph, 1); ficha(ph); if ($('#dMat').open) mtPinta(); if (R) pinta(); }; $('#pgSe').onclick = () => { marca(ph, 2); ficha(ph); if ($('#dMat').open) mtPinta(); if (R) pinta(); }; $('#pgEdit').onclick = () => ficha(ph, true);
-    $('#pgDel').onclick = async () => { const x = busca(ph); if (!x || x.s.base) return; if (await UI.confirm('¿Borrar esta pregunta?', 'Borrar')) { x.s.q = x.s.q.filter(q => q !== x.q); delete prog[x.id]; await guardaSet(x.s); UI.shut($('#dPreg')); if ($('#dMat').open) mtPinta(); casa(); } };
-    $('#pgNo').onclick = () => { if (nueva) UI.shut($('#dPreg')); else ficha(ph); }; $('#pgOk').onclick = async () => { const q = TXT.clean($('#pgEQ').value), a = TXT.clean($('#pgEA').value); if (!q) { UI.toast('Escribe la pregunta.'); return; } if (nueva) { const s = mt, i = s.q.reduce((m, y) => Math.max(m, +y.i || 0), 0) + 1; s.q.push({ i, q, a }); await guardaSet(s); UI.shut($('#dPreg')); mtPinta(); } else { const x = busca(ph); x.q.q = q; x.q.a = a; if (x.q.k && x.q.o && !x.q.o.includes(a)) delete x.q.k; await guardaSet(x.s); ficha(ph); if ($('#dMat').open) mtPinta(); } casa(); };
+    $('#pgDel').onclick = async () => { const x = busca(ph); if (!x) return; const f = await quitaP(x.s, [x.id]); UI.shut($('#dPreg')); refresca(); UI.toast('Pregunta borrada.', 9000, deshacer(f)); };
+    $('#pgNo').onclick = () => { if (nueva) UI.shut($('#dPreg')); else ficha(ph); }; $('#pgOk').onclick = async () => { const q = TXT.clean($('#pgEQ').value), a = TXT.clean($('#pgEA').value); if (!q) { UI.toast('Escribe la pregunta.'); return; } if (nueva) { const s = sets.get($('#pgMat').value); if (!s) return; s.q.push({ i: sigI(s), q, a }); await guardaSet(s); UI.shut($('#dPreg')); refresca(); UI.toast('Agregada a ' + s.nombre + '.', 6000, { t: 'Escribir otra', f: () => escribe(s.id) }); return; } else { const x = busca(ph); x.q.q = q; x.q.a = a; if (typeof x.q.i === 'number' && x.s.base) x.q.mia = 1; if (x.q.k && x.q.o && !x.q.o.includes(a)) delete x.q.k; await guardaSet(x.s); ficha(ph); if ($('#dMat').open) mtPinta(); } casa(); };
     $('#pgUna').onclick = () => { const x = busca(ph); empieza({ ids: [ph], sel: [x.s.id], una: true }); }; $('#pgDesde').onclick = () => { const x = busca(ph); C.sel = [x.s.id]; C.modo = 'desde'; C.desde = x.n; C.n = Math.min(C.n, x.s.q.length - x.n + 1); UI.shut($('#dPreg')); UI.shut($('#dMat')); ronda(); };
-    $('#adVer').onclick = () => { const t = $('#adTxt').value; if (t.trim().length < 6) { UI.toast('Pega primero tus preguntas o abre un archivo.'); return; } revisa(GUIA.parse(t), ''); }; $('#adAtras').onclick = agrega; $('#adOk').onclick = guarda; $('#adFile').onclick = () => { const f = $('#fileGuia'); f.value = ''; f.click(); };
-    $('#adPide').onclick = async () => { try { await navigator.clipboard.writeText(PIDE); UI.toast('Mensaje copiado.', 2200); } catch (e) { UI.toast('Mantén el dedo sobre el mensaje para copiarlo.', 4000); } };
+    $('#adVer').onclick = () => { const t = $('#adTxt').value; if (t.trim().length < 6) { UI.toast('Pega primero tus preguntas o abre un archivo.'); return; } revisa(leeTxt(t), ''); }; $('#adAtras').onclick = () => agrega(meta && meta.id); $('#adOk').onclick = guarda; $('#adFile').onclick = () => { const f = $('#fileGuia'); f.value = ''; f.click(); };
+    $('#adPide').onclick = async () => { try { await navigator.clipboard.writeText(pide(meta && meta.nombre)); UI.toast('Mensaje copiado.', 2200); } catch (e) { UI.toast('Mantén el dedo sobre el mensaje para copiarlo.', 4000); } };
     $('#adPega').onclick = async () => { try { const t = await navigator.clipboard.readText(); if (!t.trim()) throw 0; $('#adTxt').value = t; $('#adVer').click(); } catch (e) { $('#adTxt').focus(); UI.toast('Mantén el dedo en el cuadro y elige «Pegar».', 5000); } };
     $('#fileGuia').onchange = e => { const f = e.target.files && e.target.files[0]; if (!f) return; deArchivo(f).catch(x => { const c = x && x.code; UI.toast(c === 'fotos' ? 'Ese PDF son fotos del texto y no lo puedo leer. Prueba con el archivo original o pega el texto.' : c === 'pdf_pass' ? 'Ese PDF está protegido con contraseña.' : c === 'pdf_lib' ? 'No pude cargar el lector de PDF. Revisa tu conexión.' : 'No pude leer ese archivo. Prueba a copiar el texto y pegarlo aquí.', 6500); }); };
     $('#plFecha').onchange = e => { if (e.target.value && e.target.value > hoy()) { pl.fin = e.target.value; plPinta(); } }; $('#plOk').onclick = () => { LS.set('rep:plan', pl); UI.shut($('#dPlan')); casa(); UI.toast('Plan guardado.', 2200); }; $('#plNo').onclick = () => { LS.set('rep:plan', null); UI.shut($('#dPlan')); casa(); };
     $('#ronPlay').onclick = play; $('#ronNext').onclick = () => salta(1); $('#ronPrev').onclick = () => salta(-1); $('#ronUna').onclick = () => { R.una = !R.una; prox = null; pinta(); UI.toast(R.una ? 'Repite solo esta pregunta.' : 'Vuelve a la ronda completa.', 2200); if (!R.una) adelanta(gen); };
     $('#ronDif').onclick = () => { const f = marca(R.ids[R.i], 1); pinta(); UI.toast(f ? 'Marcada. La encuentras en «Las que me cuestan».' : 'Marca quitada.', 2600); };
     $('#ronSe').onclick = () => { const id = R.ids[R.i]; if (P_(id)[2] === 2) { marca(id, 2); pinta(); return; } marca(id, 2); if (R.ids.length < 2) { pinta(); UI.toast('Anotado: ya te la sabes.', 2600); return; } const en = quiere; R.ids.splice(R.i, 1); prox = null; if (R.i >= R.ids.length) R.i = 0; ir(R.i, en); UI.toast('Sale de la ronda y ya no entra en las siguientes. ' + (R.ids.length === 1 ? 'Queda 1.' : 'Quedan ' + R.ids.length + '.'), 3200); };
+    /* Borrar la que está sonando, sin salir de la ronda. */
+    $('#ronDel').onclick = async () => {
+      const x = actual(); if (!x) return; const id = x.id, i = R.i, en = quiere, mia = R, f = quitaP(x.s, [id]), des = { t: 'Deshacer', f: async () => { await (await f)(); if (R === mia) { R.ids.splice(Math.min(i, R.ids.length), 0, id); prox = null; ir(Math.min(i, R.ids.length - 1), quiere); } else refresca(); } };
+      R.ids = R.ids.filter(k => k !== id); prox = null; if (!R.ids.length) { cierra(); UI.toast('Pregunta borrada. Era la última de la ronda.', 8000, des); return; } R.una = false; ir(R.i >= R.ids.length ? 0 : R.i, en); UI.toast('Pregunta borrada.', 8000, des);
+    };
     const r = $('#ronRange'); r.oninput = () => { $('#ronOut').textContent = 'pregunta ' + r.value + ' de ' + r.max; }; r.onchange = () => { ir(+r.value - 1, quiere); r.blur(); };
     $('#ronA').onclick = () => { if ($('#ronA').dataset.v === '0') ve(true); }; $('#ronSpeed').onclick = () => UI.speed({ get: () => C.vel, set: v => { C.vel = clamp(Math.round(v * 20) / 20, .75, 1.5); saveC(); prox = null; if (cl) Fondo.ritmo(C.vel); pinta(); }, nota: 'Se cambia al momento.' });
     $('#ronTimer').onclick = () => UI.timer(); $('#ronComo').onclick = como; $('#ronMp3').onclick = mp3Abre; $('#mpOk').onclick = mp3; $('#ronLista').onclick = () => { UI.open('#dRonL'); const ul = $('#rlList'); ul.textContent = ''; R.ids.forEach((id, i) => { const x = busca(id); if (!x) return; const l = fila(x, i + 1, () => { UI.shut($('#dRonL')); ir(i, true); }); l.firstChild.dataset.on = i === R.i ? 1 : 0; ul.append(l); }); const on = ul.querySelector('[data-on="1"]'); if (on) on.scrollIntoView({ block: 'center' }); };
     document.addEventListener('visibilitychange', () => { if (document.hidden) { guardaProg(true); saveR(); if (R && R.tel && quiere) pausa(); } else if (R) pinta(); }); addEventListener('pagehide', () => { guardaProg(true); saveR(); });
   }
-  return { get activa() { return !!R; }, get st() { return st; }, get R() { return R; }, C, sets, elige, carga, casa, ata, empieza, cierra, pausa, play, tiempo, salta, ronda, materia, agrega, cuentas, listas, busca, get cl() { return cl; }, get prog() { return prog; }, revisa, arma,
+  return { get activa() { return !!R; }, get st() { return st; }, get R() { return R; }, C, sets, elige, carga, casa, ata, empieza, cierra, pausa, play, tiempo, salta, ronda, materia, agrega, nombra, escribe, recupera, quedan, cuentas, listas, busca, get cl() { return cl; }, get prog() { return prog; }, revisa, arma,
     para() { if (R) { alto(); cierra(); } }, async borraAudios() { for (const k of [...enDisco]) await IDB.del('clip:' + k); enDisco.clear(); piezas.clear(); LS.set('rep:kb', 0); }, get mb() { return LS.get('rep:kb', 0) / 1024; } };
 })();
 
@@ -4329,7 +4498,7 @@ function bind() {
   /* El botón Atrás del teléfono: cierra lo que esté encima (una ventana, la pantalla oscura) y, si no hay nada, vuelve a la biblioteca en vez de cerrar la app. */
   if (SOLO) addEventListener('popstate', () => {
     if (P.eat) { P.eat = false; return; }
-    const again = () => { try { history.pushState({ v: 'play' }, ''); } catch (e) {} }, dlg = [...document.querySelectorAll('dialog[open]')].pop();
+    const again = () => { try { history.pushState({ v: 'play' }, ''); } catch (e) {} }, dlg = UI.encima() === document.body ? null : UI.encima();
     const rep = !!MOD.rep && MOD.rep.activa; if ($('#vPlay').hidden && !rep) return;
     if (dlg) { UI.shut(dlg); again(); } else if (!$('#night').hidden) { UI.night(false); again(); } else { P.popping = true; if (rep) MOD.rep.cierra(); else Player.close(); P.popping = false; }
   });

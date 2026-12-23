@@ -3,7 +3,7 @@
 Dos cosas en una app que se instala en el teléfono o la computadora:
 
 - **Libros:** tus PDF leídos en voz alta como radionovela, con un tono para cada personaje, efectos, ambiente y música.
-- **Repaso para exámenes:** preguntas con su respuesta en vuelta continua. Tú eliges la materia, cuántas y cuáles; trae 280 y puedes agregar tus guías.
+- **Repaso para exámenes:** preguntas con su respuesta en vuelta continua. Tú eliges la materia, cuántas y cuáles. Trae 280 de ejemplo en siete materias, que se pueden borrar, y se agregan las materias y preguntas que hagan falta.
 
 **Abrir la app:** https://nanoeskala-luti.github.io/ingles-a1/aullido/
 

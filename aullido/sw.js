@@ -1,5 +1,5 @@
 /* Aullido: guarda la app en el dispositivo para que abra sin conexión y recibe sola las versiones nuevas. */
-const V = 'aullido-349691054a';
+const V = 'aullido-a4dc181837';
 const SHELL = ['./', './index.html', './manifest.webmanifest', './icons/icon-192.png', './icons/icon-512.png', './icons/maskable-512.png', './icons/apple-touch-icon.png', './voz/motor.js?v=136eb750', './voz/ort.js', './voz/lame.js', './lib/pdf.min.js', './lib/pdf.worker.min.js'];
 const OUTSIDE = /^https:\/\/(fonts\.googleapis\.com|fonts\.gstatic\.com)\//;          /* solo las tipografías vienen de fuera */
 
