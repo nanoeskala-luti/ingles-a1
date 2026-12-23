@@ -1,0 +1,9 @@
+Voz de Aullido: piezas libres y sus licencias
+
+- Voz de hombre: "es_MX-ald-medium" para Piper, entrenada por rmcpantoja con su propio conjunto Ald_Mexican_Spanish_speech_dataset. Dominio publico (Unlicense).
+- Voz de mujer: "es_MX-claude-high" para Piper, de HirCoir. Licencia Apache 2.0. https://www.apache.org/licenses/LICENSE-2.0
+- ort.js y motor-*.bin: ONNX Runtime Web, de Microsoft. Licencia MIT. https://github.com/microsoft/onnxruntime
+- lame.js: lamejs (LAME en JavaScript), rama @breezystack/lamejs 1.2.7. Licencia LGPL 3.0. https://github.com/breezystack/lamejs
+  Es un archivo aparte: se puede sustituir por otra version sin tocar el resto de la app.
+
+Las dos voces se guardaron con los pesos a media precision para que pesen la mitad; suenan igual que las originales.
