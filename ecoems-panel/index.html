@@ -1,0 +1,1358 @@
+<!DOCTYPE html>
+<html lang="es-MX" class="celular">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Panel Lutimoca</title>
+<meta name="color-scheme" content="light">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'self' 'unsafe-inline'; style-src 'unsafe-inline' https://fonts.googleapis.com; font-src https://fonts.gstatic.com; img-src 'self' data:; connect-src 'self'; manifest-src 'self'; worker-src 'self'; form-action 'none'; base-uri 'none'">
+<meta name="robots" content="noindex">
+<meta name="referrer" content="no-referrer">
+<meta name="theme-color" content="#FFFFFF">
+<meta name="description" content="Panel privado de Lutimoca. Se abre con contraseña.">
+<link rel="manifest" href="manifest.json">
+<link rel="icon" href="icons/icono-192.png">
+<link rel="apple-touch-icon" href="icons/icono-apple.png">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-title" content="Panel Luti">
+<style>
+/* Plan: el mismo mundo de la app (crema, blanco, verde Lutimoca). Es una herramienta de trabajo: listas claras, un botón principal por pantalla y los códigos en caja punteada, como boleto para recortar. */
+:root{--paper:#F7F4EC;--card:#FFFFFF;--ink:#15231C;--ink2:#5A655E;--line:#E8E3D6;--line2:#D2CCBD;--ctl:#878D84;--green:#19694C;--green-ink:#145840;--on-green:#FDFCFA;--tint:#E4F0E9;--tint2:#CFE4D8;--warn:#7A5200;--warn-tint:#FFF1CF;--bad:#A8321F;--bad-fill:#C8432F;--bad-tint:#FBE8E4;--velo:rgba(12,24,18,.5);--f-ui:"Lexend",system-ui,-apple-system,"Segoe UI",Roboto,sans-serif;--mono:ui-monospace,Menlo,Consolas,monospace}
+*,*::before,*::after{box-sizing:border-box}
+html,body{height:100%;margin:0}
+body{background:var(--paper);color:var(--ink);font:400 16px/1.5 var(--f-ui);-webkit-text-size-adjust:100%;overflow:hidden}
+h1,h2,h3,p,ul,ol{margin:0}
+h1,h2,h3{text-wrap:balance;line-height:1.2}
+button,input,select,textarea{font:inherit;color:inherit}
+button{cursor:pointer;-webkit-tap-highlight-color:transparent}
+[hidden]{display:none!important}
+:focus-visible{outline:3px solid var(--green);outline-offset:2px}
+@media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
+</style>
+<script>
+/* Las fuentes de Google se piden sin detener el primer pintado. */
+(function () {
+  var l = document.createElement('link');
+  l.rel = 'stylesheet';
+  l.href = 'https://fonts.googleapis.com/css2?family=Lexend:wght@400;500;600;700&display=swap';
+  document.head.appendChild(l);
+})();
+</script>
+</head>
+<body>
+
+<!-- Iconos (trazo de 1.8, heredan el color del texto) -->
+<svg width="0" height="0" style="position:absolute" aria-hidden="true">
+  <symbol id="i-alumnos" viewBox="0 0 24 24"><circle cx="9" cy="8.5" r="3.2"/><path d="M3.5 19.5c.4-3.300 2.600-5.300 5.500-5.300s5.100 2 5.500 5.300M15.500 5.700a3.200 3.200 0 0 1 0 5.600M17.300 14.600c1.800.7 2.900 2.400 3.200 4.900"/></symbol>
+  <symbol id="i-solicitud" viewBox="0 0 24 24"><path d="M4.500 6.500h15v11h-15z"/><path d="m5 7 7 6 7-6"/></symbol>
+  <symbol id="i-llave" viewBox="0 0 24 24"><circle cx="8.200" cy="15.800" r="4.200"/><path d="M11.200 12.800 19.500 4.500M16.300 7.700l2.500 2.500M13.600 10.400l1.900 1.900"/></symbol>
+  <symbol id="i-ayuda" viewBox="0 0 24 24"><circle cx="12" cy="12" r="8.200"/><path d="M9.700 9.600a2.400 2.400 0 1 1 3.500 2.100c-.8.500-1.200 1-1.200 1.900M12 16.700v.2"/></symbol>
+  <symbol id="i-banco" viewBox="0 0 24 24"><path d="m12 4.500 8 4-8 4-8-4z"/><path d="m4 12.500 8 4 8-4"/><path d="m4 16.500 8 4 8-4"/></symbol>
+  <symbol id="i-sig" viewBox="0 0 24 24"><path d="m9.500 6 6 6-6 6"/></symbol>
+  <symbol id="i-x" viewBox="0 0 24 24"><path d="M6.500 6.500l11 11M17.500 6.500l-11 11"/></symbol>
+  <symbol id="i-alerta" viewBox="0 0 24 24"><circle cx="12" cy="12" r="8.200"/><path d="M12 7.800v5M12 16v.2"/></symbol>
+  <symbol id="i-check" viewBox="0 0 24 24"><path d="m5 12.500 4.500 4.500L19 7.500"/></symbol>
+  <symbol id="i-candado" viewBox="0 0 24 24"><rect x="5.500" y="10.500" width="13" height="9.500" rx="2"/><path d="M8.500 10.500V8a3.500 3.500 0 0 1 7 0v2.500"/></symbol>
+  <symbol id="i-mas" viewBox="0 0 24 24"><path d="M12 5.500v13M5.500 12h13"/></symbol>
+</svg>
+
+<style>
+/* ---------- armazón ---------- */
+.app{height:100%;display:flex;flex-direction:column}
+.top{display:flex;align-items:center;gap:9px;padding:9px 16px;border-bottom:1px solid var(--line);background:var(--card);flex:none}
+.marca{width:30px;height:30px;flex:none;background:var(--green);-webkit-mask:url(img/marca.png) center/contain no-repeat;mask:url(img/marca.png) center/contain no-repeat}
+.wordmark{font-weight:700;letter-spacing:.06em;color:var(--green);font-size:16px}
+.top-sub{font-size:13px;color:var(--ink2);margin-left:2px}
+.top-tools{margin-left:auto;display:flex;align-items:center;gap:6px}
+.main{flex:1;min-height:0;overflow-y:auto;-webkit-overflow-scrolling:touch}
+.vista{display:flex;flex-direction:column;gap:18px;max-width:640px;margin:0 auto;padding:22px 16px 40px}
+#res:empty{display:none}
+.tabs{flex:none;display:flex;border-top:1px solid var(--line);background:var(--card);padding:6px 6px calc(6px + env(safe-area-inset-bottom,0px))}
+.tab{flex:1;display:flex;flex-direction:column;align-items:center;gap:3px;padding:7px 2px;border:0;border-radius:12px;background:none;color:var(--ink2);font-size:12px;font-weight:500}
+.tab[aria-current="page"]{color:var(--green-ink);font-weight:700}
+.ic{width:20px;height:20px;flex:none;fill:none;stroke:currentColor;stroke-width:1.8;stroke-linecap:round;stroke-linejoin:round}
+.tab .ic{width:22px;height:22px}
+.tab[aria-current="page"] .ic{stroke-width:2.3}
+/* ---------- texto ---------- */
+.t1{font-size:26px;font-weight:700;letter-spacing:-.012em}
+.t2{font-size:19px;font-weight:600}
+.t3{font-size:16px;font-weight:600}
+.texto{font-size:15.5px;line-height:1.5}
+.nota{font-size:13px;line-height:1.45;color:var(--ink2)}
+.bloque{display:flex;flex-direction:column;gap:8px}
+.error{display:flex;align-items:flex-start;gap:8px;font-size:14px;font-weight:500;color:var(--bad)}
+.error .ic{width:18px;height:18px;margin-top:1px}
+.aviso{display:flex;align-items:flex-start;gap:10px;padding:12px 14px;border-radius:12px;background:var(--warn-tint);font-size:14px;line-height:1.45}
+.aviso .ic{color:var(--warn);margin-top:1px}
+.aviso.ok{background:var(--tint)}.aviso.ok .ic{color:var(--green-ink)}
+.aviso.mal{background:var(--bad-tint)}.aviso.mal .ic{color:var(--bad)}
+.pasos{padding-left:22px;display:flex;flex-direction:column;gap:8px;font-size:15px}
+.pasos li::marker{font-weight:700;color:var(--green-ink)}
+.puntos{padding-left:20px;display:flex;flex-direction:column;gap:6px;font-size:14.5px}
+/* ---------- controles ---------- */
+.btn{display:inline-flex;align-items:center;justify-content:center;gap:8px;min-height:48px;padding:0 22px;border:1.5px solid transparent;border-radius:14px;background:var(--green);color:var(--on-green);font-weight:600;font-size:16px;text-align:center;text-decoration:none}
+.btn:active{transform:translateY(1px)}
+.btn.b2{background:transparent;border-color:var(--ctl);color:var(--green-ink)}
+.btn.rojo{background:transparent;border-color:var(--bad-fill);color:var(--bad)}
+.btn.ancho{width:100%}
+.btn.chico{min-height:40px;padding:0 14px;font-size:14.5px;border-radius:12px}
+.btn[disabled]{opacity:.45;cursor:not-allowed}
+.botones{display:flex;flex-wrap:wrap;gap:10px}
+.cifras{align-self:stretch;display:grid;grid-template-columns:repeat(3,1fr);gap:8px}
+.cifra{display:flex;flex-direction:column;gap:2px;padding:10px 10px 11px;border-radius:12px;background:var(--tint)}
+.cifra b{font-size:26px;font-weight:700;line-height:1.1;font-variant-numeric:tabular-nums;color:var(--green-ink)}
+.cifra span{font-size:12.5px;line-height:1.25;color:var(--ink2)}
+details.mat{border-top:1px solid var(--line)}details.mat:first-child{border-top:0}
+details.mat>summary{list-style:none;cursor:pointer;border-top:0}details.mat>summary::-webkit-details-marker{display:none}
+details.mat>summary .fila-t,details.mat>summary .fila-s,.lista>.fila .fila-s{white-space:normal}
+details.mat>summary>.ic{color:var(--ink2);transition:transform .15s}details.mat[open]>summary>.ic{transform:rotate(90deg)}
+.temas{list-style:none;margin:0;padding:0 14px 12px;display:flex;flex-direction:column}
+.temas li{display:flex;justify-content:space-between;align-items:baseline;gap:12px;padding:7px 0;border-top:1px dashed var(--line);font-size:14px;line-height:1.35}
+.temas .cuenta{flex:none;font-size:12.5px;color:var(--ink2);text-align:right}
+.temas .cuenta{font-variant-numeric:tabular-nums;white-space:nowrap}
+.temas li.ley{border-top:0;padding:2px 0 4px;font-size:12px;color:var(--ink2)}
+.pend{align-self:stretch;display:flex;flex-direction:column;gap:3px}
+details.mas>summary{cursor:pointer;font-size:14px;font-weight:600;color:var(--green-ink);padding:4px 0}
+details.mas .puntos{margin-top:6px}
+.enlace{display:inline-flex;align-items:center;gap:2px;padding:0;border:0;background:none;color:var(--green-ink);font-size:14px;font-weight:600;text-decoration:underline;text-underline-offset:3px;min-height:32px}
+.campo{display:flex;flex-direction:column;gap:6px}
+.campo label{font-size:14.5px;font-weight:600}
+.campo .nota{margin-top:-2px}
+.inp{width:100%;min-height:48px;padding:0 14px;border:1.5px solid var(--ctl);border-radius:12px;background:var(--card)}
+textarea.inp{min-height:104px;padding:12px 14px;font:400 13.500px/1.45 var(--mono);resize:vertical;overflow-wrap:anywhere}
+.inp.corto{max-width:150px}
+select.inp{-webkit-appearance:none;appearance:none;padding-right:44px;background-image:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='%235A655E' stroke-width='2' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='m6 9.5 6 6 6-6'/%3E%3C/svg%3E");background-repeat:no-repeat;background-position:right 12px center;background-size:20px;font-weight:500}
+.mayus{text-transform:uppercase;letter-spacing:.04em}
+.mayus::placeholder{text-transform:none;letter-spacing:0}
+.seg{display:flex;flex-wrap:wrap;gap:8px}
+.chip{min-height:40px;padding:0 14px;border:1.5px solid var(--ctl);border-radius:999px;background:var(--card);font-size:14.5px;font-weight:500}
+.chip[aria-pressed="true"]{background:var(--green);border-color:var(--green);color:var(--on-green);font-weight:600}
+/* ---------- tarjetas y listas ---------- */
+.card{background:var(--card);border:1px solid var(--line);border-radius:18px;padding:16px;display:flex;flex-direction:column;gap:12px;align-items:flex-start}
+.card>.campo,.card>.codigo,.card>.seg,.card>.aviso{align-self:stretch}
+.lista{background:var(--card);border:1px solid var(--line);border-radius:18px;overflow:hidden}
+.fila{display:flex;align-items:center;gap:12px;width:100%;padding:12px 14px;border:0;border-top:1px solid var(--line);background:none;text-align:left}
+.fila:first-child{border-top:0}
+button.fila>.ic{color:var(--ink2)}
+.folio{flex:none;min-width:46px;padding:5px 0;border-radius:10px;background:var(--tint);color:var(--green-ink);font:600 15px/1.2 var(--mono);text-align:center}
+.fila-c{flex:1;min-width:0;display:flex;flex-direction:column;gap:1px}
+.fila-t{font-weight:600;font-size:15.5px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.fila-s{font-size:13px;color:var(--ink2)}
+.fila-s.ok{color:var(--green-ink);font-weight:500}
+.fila-s.mal{color:var(--bad);font-weight:500}
+.fila-b{display:flex;gap:6px;flex:none}
+@media (max-width:519px){.fila.lote{flex-wrap:wrap}.fila.lote .fila-b{flex:1 1 100%;padding-left:58px}}
+.codigo{padding:12px 14px;border:1.5px dashed var(--line2);border-radius:12px;background:var(--paper);font:500 13.500px/1.6 var(--mono);letter-spacing:.02em;overflow-wrap:anywhere;-webkit-user-select:all;user-select:all;max-height:132px;overflow-y:auto}
+.vacio{padding:22px 16px;border:1.5px dashed var(--line2);border-radius:18px;text-align:center;color:var(--ink2);font-size:15px;display:flex;flex-direction:column;align-items:center;gap:12px}
+.resumen{display:flex;flex-wrap:wrap;gap:6px 18px;font-size:14.5px;color:var(--ink2)}
+.resumen strong{color:var(--ink)}
+dl.ficha{margin:0;display:grid;grid-template-columns:auto 1fr;gap:6px 14px;font-size:14.5px;align-self:stretch}
+dl.ficha dt{color:var(--ink2)}dl.ficha dd{margin:0;font-weight:500;overflow-wrap:anywhere}
+/* ---------- hojas y avisos flotantes ---------- */
+.velo{position:fixed;inset:0;z-index:30;background:var(--velo);display:flex;align-items:flex-end;justify-content:center}
+.panel{width:100%;max-width:560px;max-height:92%;display:flex;flex-direction:column;background:var(--paper);border-radius:22px 22px 0 0;overflow:hidden}
+.panel-h{display:flex;align-items:center;gap:10px;padding:14px 16px 6px}
+.panel-h .t2{flex:1}
+.panel-c{padding:10px 16px 16px;overflow-y:auto;display:flex;flex-direction:column;gap:14px}
+.panel-p{padding:10px 16px calc(16px + env(safe-area-inset-bottom,0px));display:flex;flex-direction:column;gap:10px;border-top:1px solid var(--line)}
+.icbtn{width:40px;height:40px;display:grid;place-items:center;border:1.5px solid var(--ctl);border-radius:12px;background:var(--card)}
+@media (min-width:640px){.velo{align-items:center}.panel{border-radius:22px}}
+#toast{position:fixed;left:50%;bottom:86px;z-index:40;transform:translate(-50%,12px);max-width:min(88vw,420px);padding:10px 18px;border-radius:999px;background:#12211A;color:#fff;font-size:14.5px;font-weight:500;text-align:center;opacity:0;pointer-events:none;transition:opacity .18s,transform .18s}
+#toast.ver{opacity:1;transform:translate(-50%,0)}
+#hoja:not(:empty)~#toast{bottom:auto;top:66px}
+.puerta{max-width:440px}
+.clave{position:relative}
+.clave .inp{padding-right:96px}
+.clave .ver{position:absolute;right:6px;top:6px;min-width:82px;height:36px;padding:0 10px;border:0;border-radius:9px;background:var(--tint);color:var(--green-ink);font-size:13.5px;font-weight:600}
+.oculto{position:absolute;width:1px;height:1px;padding:0;border:0;opacity:0;pointer-events:none}
+.inp.arch{padding:10px 12px;font-size:14px}
+#inst:empty{display:none}
+.top .btn{white-space:nowrap}
+#cerrar{width:44px;padding:0}
+#abrir-app{padding:0 14px}
+@media (max-width:350px){.top-sub{display:none}}
+.puerta .sello{width:56px;height:56px;border-radius:18px;background:var(--tint);color:var(--green-ink);display:grid;place-items:center}
+.puerta .sello .ic{width:28px;height:28px}
+</style>
+
+<div class="app" id="app">
+  <header class="top">
+    <span class="marca" aria-hidden="true"></span>
+    <span class="wordmark">LUTIMOCA</span>
+    <span class="top-sub">Panel</span>
+    <div class="top-tools"><a class="btn chico" id="abrir-app" data-act="abrir-app" href="../ecoems/" target="_blank" rel="noopener" hidden>Abrir app</a><button class="btn b2 chico" id="cerrar" data-act="cerrar" aria-label="Bloquear el panel" hidden><svg class="ic" aria-hidden="true"><use href="#i-candado"/></svg></button></div>
+  </header>
+  <main class="main" id="main" tabindex="-1">
+    <div class="vista puerta"><p class="nota" role="status">Abriendo tu panel…</p></div>
+  </main>
+  <nav class="tabs" id="tabs" aria-label="Secciones" hidden>
+    <button class="tab" data-act="tab" data-v="alumnos"><svg class="ic" aria-hidden="true"><use href="#i-alumnos"/></svg>Alumnos</button>
+    <button class="tab" data-act="tab" data-v="solicitud"><svg class="ic" aria-hidden="true"><use href="#i-solicitud"/></svg>Solicitud</button>
+    <button class="tab" data-act="tab" data-v="codigos"><svg class="ic" aria-hidden="true"><use href="#i-llave"/></svg>Códigos</button>
+    <button class="tab" data-act="tab" data-v="banco"><svg class="ic" aria-hidden="true"><use href="#i-banco"/></svg>Banco</button>
+    <button class="tab" data-act="tab" data-v="ayuda"><svg class="ic" aria-hidden="true"><use href="#i-ayuda"/></svg>Ayuda</button>
+  </nav>
+</div>
+<div id="hoja"></div>
+<div id="toast" role="status" aria-live="polite"></div>
+
+<script>
+/* Llaves PUBLICAS de la app: el panel comprueba con ellas que sus codigos van a abrir. No son secretas. */
+window.LUTI_LLAVES = {"firma":{"kty":"EC","crv":"P-256","x":"MuDMAf0TYb53GBOHHA89A0pNEycxW6Ax8Vf6hrOzeXg","y":"PSoxKSPSe6nFn3q64Z4ibdW28Iy4RB0qarrhF6x_TBc"},"banco":{"kty":"EC","crv":"P-256","x":"ZQaobccDgmZPKxCOxoq13plzbWki1-cx20CfLD7AW8E","y":"Ngin75HB3CYK11vBBrkRlI4Zs8upzSYrYNEz83502Ho"}};
+</script>
+
+<script>
+/* ============================================================
+   Acceso de Lutimoca: CURP, solicitud del teléfono, código firmado
+   y banco de preguntas cifrado. La misma pieza se usa en la app del
+   alumno (verifica y abre) y en el panel privado (firma).
+   No guarda nada por sí misma.
+
+   Cómo funciona:
+   - El teléfono del alumno genera un identificador al azar.
+   - La SOLICITUD lleva folio + huella de la CURP + ese identificador.
+   - El CÓDIGO lo firma el panel con una llave privada. La app solo trae
+     la llave pública: puede comprobar un código, no fabricarlo.
+     Cada código vale para un folio, una CURP y un teléfono, hasta la
+     fecha que indica, y trae (enmascarada) la llave que abre el banco.
+   - El PASE de propietario lo firma el mismo panel para un teléfono: abre
+     todo, sin folio, sin CURP y sin vencimiento.
+   - El BANCO se cifra con una llave pública; para publicar preguntas
+     nuevas no hace falta ningún secreto.
+   ============================================================ */
+window.LutiAcceso = (function () {
+  'use strict';
+
+  const B32 = '0123456789ABCDEFGHJKMNPQRSTVWXYZ';                 // sin I, L, O, U: no se confunden al copiarlos
+  const N_SOLICITUD = 21, N_CODIGO = 99;                            // bytes
+  const C_SOLICITUD = Math.ceil(N_SOLICITUD * 8 / 5), C_CODIGO = Math.ceil(N_CODIGO * 8 / 5); // caracteres
+  const enc = new TextEncoder();
+  const PREFIJO_FIRMA = enc.encode('LUTIMOCA-ACCESO-2|');
+  const PREFIJO_MASCARA = enc.encode('LUTIMOCA-LLAVE-2|');
+  const PREFIJO_BANCO = enc.encode('LUTIMOCA-BANCO-2|');
+  const PREFIJO_PASE = enc.encode('LUTIMOCA-PROPIETARIO-1|'), PREFIJO_MASCARA_PASE = enc.encode('LUTIMOCA-LLAVE-PROPIETARIO-1|');
+  const N_TELEFONO = 13, N_PASE = 97, C_TELEFONO = Math.ceil(N_TELEFONO * 8 / 5), C_PASE = Math.ceil(N_PASE * 8 / 5);
+  const EC_FIRMA = { name: 'ECDSA', namedCurve: 'P-256' }, EC_BANCO = { name: 'ECDH', namedCurve: 'P-256' };
+
+  /* ---------- texto <-> bytes ---------- */
+  function aB32(bytes) {
+    let bits = 0, val = 0, out = '';
+    for (let i = 0; i < bytes.length; i++) {
+      val = (val << 8) | bytes[i]; bits += 8;
+      while (bits >= 5) { bits -= 5; out += B32[(val >>> bits) & 31]; }
+      val &= (1 << bits) - 1;
+    }
+    if (bits) out += B32[(val << (5 - bits)) & 31];
+    return out;
+  }
+  function deB32(txt, nBytes) {
+    const s = String(txt).toUpperCase().replace(/[IL]/g, '1').replace(/O/g, '0').replace(/[^0-9A-Z]/g, '');
+    let bits = 0, val = 0; const out = [];
+    for (let i = 0; i < s.length; i++) {
+      const k = B32.indexOf(s[i]); if (k < 0) return null;
+      val = (val << 5) | k; bits += 5;
+      if (bits >= 8) { bits -= 8; out.push((val >>> bits) & 255); val &= (1 << bits) - 1; }
+    }
+    return out.length === nBytes ? new Uint8Array(out) : null;
+  }
+  function grupos(s) { return s.replace(/(.{5})(?=.)/g, '$1-'); }
+  /* Saca del texto pegado los `n` caracteres del cuerpo, después de LUTI-S- o LUTI-C-.
+     Tolera espacios, guiones, saltos de línea y texto antes o después (por ejemplo, el mensaje completo de WhatsApp). */
+  function cuerpo(txt, tipo, n) {
+    const t = String(txt || '').toUpperCase(), m = t.match(new RegExp('LUT[I1][\\s-]*' + tipo + '[\\s-]+'));
+    if (!m) { const s = t.replace(/[\s-]/g, ''); return /^[0-9A-Z]+$/.test(s) && s.length === n ? s : null; }
+    let out = '';
+    for (let i = m.index + m[0].length; i < t.length && out.length < n; i++) {
+      const ch = t[i];
+      if (/[0-9A-Z]/.test(ch)) out += ch; else if (!/[\s-]/.test(ch)) break;
+    }
+    return out.length === n ? out : null;
+  }
+  function aHex(bytes) { let h = ''; for (let i = 0; i < bytes.length; i++) h += (bytes[i] < 16 ? '0' : '') + bytes[i].toString(16); return h; }
+  function deHex(h) { const b = new Uint8Array(h.length / 2); for (let i = 0; i < b.length; i++) b[i] = parseInt(h.substr(i * 2, 2), 16); return b; }
+  function deB64(s) { const t = atob(String(s).replace(/-/g, '+').replace(/_/g, '/')), b = new Uint8Array(t.length); for (let i = 0; i < t.length; i++) b[i] = t.charCodeAt(i); return b; }
+  function aB64(bytes) { let t = ''; for (let i = 0; i < bytes.length; i += 0x8000) t += String.fromCharCode.apply(null, bytes.subarray(i, i + 0x8000)); return btoa(t); }
+  function aB64url(bytes) { return aB64(bytes).replace(/\+/g, '-').replace(/\//g, '_').replace(/=+$/, ''); }
+  function une() { let n = 0, p = 0; for (let i = 0; i < arguments.length; i++) n += arguments[i].length; const b = new Uint8Array(n); for (let i = 0; i < arguments.length; i++) { b.set(arguments[i], p); p += arguments[i].length; } return b; }
+  function iguales(a, b) { if (!a || !b || a.length !== b.length) return false; let d = 0; for (let i = 0; i < a.length; i++) d |= a[i] ^ b[i]; return d === 0; }
+  async function sha256(bytes) { return new Uint8Array(await crypto.subtle.digest('SHA-256', bytes)); }
+
+  /* ---------- CURP y folio ---------- */
+  const RE_CURP = /^[A-Z][AEIOUX][A-Z]{2}\d{2}(0[1-9]|1[0-2])(0[1-9]|[12]\d|3[01])[HMX](AS|BC|BS|CC|CL|CM|CS|CH|DF|DG|GT|GR|HG|JC|MC|MN|MS|NT|NL|OC|PL|QT|QR|SP|SL|SR|TC|TS|TL|VZ|YN|ZS|NE)[B-DF-HJ-NP-TV-Z]{3}[A-Z\d]\d$/;
+  function limpiaCurp(c) { return String(c || '').toUpperCase().replace(/[^A-Z0-9Ñ]/g, ''); }
+  /* Formato oficial de 18 caracteres y dígito verificador. */
+  function curpValida(c) {
+    c = limpiaCurp(c);
+    if (!RE_CURP.test(c)) return false;
+    const dic = '0123456789ABCDEFGHIJKLMNÑOPQRSTUVWXYZ'; let s = 0;
+    for (let i = 0; i < 17; i++) s += dic.indexOf(c[i]) * (18 - i);
+    return (10 - s % 10) % 10 === +c[17];
+  }
+  function curpOculta(c) { c = limpiaCurp(c); return c.slice(0, 4) + '••••••••••••' + c.slice(16); }
+  function folioValido(f) { return /^\d{3}$/.test(String(f || '').trim()); }
+  /* Huella de la CURP: 6 bytes de un SHA-256. Sirve para comprobar que la solicitud
+     viene de esa CURP sin guardar ni enviar la CURP completa. */
+  async function huellaCurp(c) { return (await sha256(enc.encode('LUTIMOCA|CURP|' + limpiaCurp(c)))).slice(0, 6); }
+
+  /* ---------- teléfono ---------- */
+  function nuevoDispositivo() { const b = new Uint8Array(10); crypto.getRandomValues(b); return b; }
+
+  /* ---------- solicitud ---------- */
+  async function crearSolicitud(folio, huella, disp) {
+    const b = new Uint8Array(N_SOLICITUD);
+    b[0] = 1; b[1] = (+folio >> 8) & 255; b[2] = +folio & 255; b.set(huella, 3); b.set(disp, 9);
+    const h = await sha256(b.slice(0, 19)); b[19] = h[0]; b[20] = h[1];
+    return 'LUTI-S-' + grupos(aB32(b));
+  }
+  async function leerSolicitud(txt) {
+    const c = cuerpo(txt, 'S', C_SOLICITUD); if (!c) return null;
+    const b = deB32(c, N_SOLICITUD); if (!b || b[0] !== 1) return null;
+    const h = await sha256(b.slice(0, 19)); if (h[0] !== b[19] || h[1] !== b[20]) return null;
+    const folio = (b[1] << 8) | b[2]; if (folio > 999) return null;
+    return { folio: ('00' + folio).slice(-3), huella: b.slice(3, 9), disp: b.slice(9, 19) };
+  }
+
+  /* ---------- código de acceso ---------- */
+  function datosDe(folio, huella, disp, hasta) { // 20 bytes: a quién y hasta cuándo
+    const b = new Uint8Array(20);
+    b[0] = (+folio >> 8) & 255; b[1] = +folio & 255; b.set(huella, 2); b.set(disp, 8); b[18] = (hasta >> 8) & 255; b[19] = hasta & 255;
+    return b;
+  }
+  /* La llave del banco viaja enmascarada con los datos del teléfono: un código reenviado no la deja a la vista. */
+  async function mascara(datos) { return sha256(une(PREFIJO_MASCARA, datos)); }
+  function xor(a, b) { const o = new Uint8Array(a.length); for (let i = 0; i < a.length; i++) o[i] = a[i] ^ b[i]; return o; }
+  function importarPublica(jwk) { return crypto.subtle.importKey('jwk', jwk, EC_FIRMA, false, ['verify']); }
+  function importarPrivada(jwk) { return crypto.subtle.importKey('jwk', jwk, EC_FIRMA, false, ['sign']); }
+  /* Solo el panel: firma un código válido hasta el día `hasta` (número de día, como LutiCore.diaNum). `d` es la llave del banco (32 bytes). */
+  async function firmarCodigo(privada, folio, huella, disp, hasta, d) {
+    const datos = datosDe(folio, huella, disp, hasta), dm = xor(d, await mascara(datos));
+    const firma = new Uint8Array(await crypto.subtle.sign({ name: 'ECDSA', hash: 'SHA-256' }, privada, une(PREFIJO_FIRMA, datos, dm)));
+    const b = new Uint8Array(N_CODIGO);
+    b[0] = 2; b[1] = (hasta >> 8) & 255; b[2] = hasta & 255; b.set(dm, 3); b.set(firma, 35);
+    return 'LUTI-C-' + grupos(aB32(b));
+  }
+  /* ¿El texto trae un código entero? (no dice si es válido) */
+  function codigoCompleto(txt) { const c = cuerpo(txt, 'C', C_CODIGO), b = c && deB32(c, N_CODIGO); return !!(b && b[0] === 2); }
+  /* La app: devuelve {hasta, d} si el código fue firmado para este folio, CURP y teléfono; si no, null. */
+  async function verificarCodigo(publica, txt, folio, huella, disp) {
+    const c = cuerpo(txt, 'C', C_CODIGO); if (!c) return null;
+    const b = deB32(c, N_CODIGO); if (!b || b[0] !== 2) return null;
+    const hasta = (b[1] << 8) | b[2], dm = b.slice(3, 35), firma = b.slice(35), datos = datosDe(folio, huella, disp, hasta);
+    const ok = await crypto.subtle.verify({ name: 'ECDSA', hash: 'SHA-256' }, publica, firma, une(PREFIJO_FIRMA, datos, dm));
+    return ok ? { hasta: hasta, d: xor(dm, await mascara(datos)) } : null;
+  }
+
+  /* ---------- propietario ----------
+     La CLAVE DEL TELÉFONO (LUTI-D-…) es solo el identificador al azar de ese teléfono, con dos bytes de control.
+     El PASE (LUTI-P-…) se firma con otro prefijo: un código de alumno no sirve como pase, ni al revés. */
+  async function claveTelefono(disp) {
+    const b = new Uint8Array(N_TELEFONO); b[0] = 1; b.set(disp, 1);
+    const h = await sha256(b.slice(0, 11)); b[11] = h[0]; b[12] = h[1];
+    return 'LUTI-D-' + grupos(aB32(b));
+  }
+  async function leerTelefono(txt) {
+    const c = cuerpo(txt, 'D', C_TELEFONO), b = c && deB32(c, N_TELEFONO); if (!b || b[0] !== 1) return null;
+    const h = await sha256(b.slice(0, 11)); return h[0] === b[11] && h[1] === b[12] ? b.slice(1, 11) : null;
+  }
+  /* Solo el panel. `d` es la llave del banco (32 bytes); viaja enmascarada con el identificador del teléfono. */
+  async function firmarPase(privada, disp, d) {
+    const dm = xor(d, await sha256(une(PREFIJO_MASCARA_PASE, disp)));
+    const firma = new Uint8Array(await crypto.subtle.sign({ name: 'ECDSA', hash: 'SHA-256' }, privada, une(PREFIJO_PASE, disp, dm)));
+    const b = new Uint8Array(N_PASE); b[0] = 3; b.set(dm, 1); b.set(firma, 33);
+    return 'LUTI-P-' + grupos(aB32(b));
+  }
+  function paseCompleto(txt) { const c = cuerpo(txt, 'P', C_PASE), b = c && deB32(c, N_PASE); return !!(b && b[0] === 3); }
+  /* La app: {d} si el pase fue firmado para este teléfono; si no, null. */
+  async function verificarPase(publica, txt, disp) {
+    const c = cuerpo(txt, 'P', C_PASE), b = c && deB32(c, N_PASE); if (!b || b[0] !== 3) return null;
+    const dm = b.slice(1, 33), firma = b.slice(33);
+    const ok = await crypto.subtle.verify({ name: 'ECDSA', hash: 'SHA-256' }, publica, firma, une(PREFIJO_PASE, disp, dm));
+    return ok ? { d: xor(dm, await sha256(une(PREFIJO_MASCARA_PASE, disp))) } : null;
+  }
+
+  /* ---------- banco cifrado ---------- */
+  async function llaveSobre(compartido, epk) {
+    return crypto.subtle.importKey('raw', await sha256(une(PREFIJO_BANCO, compartido, epk)), 'AES-GCM', false, ['encrypt', 'decrypt']);
+  }
+  /* Cifra `bytes` para quien tenga la llave privada del banco. Solo usa la llave PÚBLICA. Devuelve {v, epk, iv, datos}. */
+  async function cerrarSobre(bytes, pubBanco) {
+    const pub = await crypto.subtle.importKey('jwk', { kty: 'EC', crv: 'P-256', x: pubBanco.x, y: pubBanco.y }, EC_BANCO, false, []);
+    const efimera = await crypto.subtle.generateKey(EC_BANCO, true, ['deriveBits']);
+    const epk = new Uint8Array(await crypto.subtle.exportKey('raw', efimera.publicKey));
+    const compartido = new Uint8Array(await crypto.subtle.deriveBits({ name: 'ECDH', public: pub }, efimera.privateKey, 256));
+    const iv = crypto.getRandomValues(new Uint8Array(12));
+    const cifrado = new Uint8Array(await crypto.subtle.encrypt({ name: 'AES-GCM', iv: iv }, await llaveSobre(compartido, epk), bytes));
+    return { v: 2, epk: aB64(epk), iv: aB64(iv), datos: aB64(cifrado) };
+  }
+  /* Abre el sobre con la llave `d` que trae el código. Devuelve el texto. Falla si la llave no es la del banco. */
+  async function abrirSobre(sobre, d, pubBanco) {
+    const priv = await crypto.subtle.importKey('jwk', { kty: 'EC', crv: 'P-256', x: pubBanco.x, y: pubBanco.y, d: aB64url(d), ext: true }, EC_BANCO, false, ['deriveBits']);
+    const epk = deB64(sobre.epk);
+    const pub = await crypto.subtle.importKey('raw', epk, EC_BANCO, false, []);
+    const compartido = new Uint8Array(await crypto.subtle.deriveBits({ name: 'ECDH', public: pub }, priv, 256));
+    const claro = await crypto.subtle.decrypt({ name: 'AES-GCM', iv: deB64(sobre.iv) }, await llaveSobre(compartido, epk), deB64(sobre.datos));
+    return new TextDecoder().decode(claro);
+  }
+
+  return {
+    aB32: aB32, deB32: deB32, cuerpo: cuerpo, grupos: grupos, aHex: aHex, deHex: deHex, deB64: deB64, aB64: aB64, aB64url: aB64url, iguales: iguales,
+    limpiaCurp: limpiaCurp, curpValida: curpValida, curpOculta: curpOculta, folioValido: folioValido, huellaCurp: huellaCurp,
+    nuevoDispositivo: nuevoDispositivo, crearSolicitud: crearSolicitud, leerSolicitud: leerSolicitud,
+    importarPublica: importarPublica, importarPrivada: importarPrivada, firmarCodigo: firmarCodigo, verificarCodigo: verificarCodigo, codigoCompleto: codigoCompleto,
+    claveTelefono: claveTelefono, leerTelefono: leerTelefono, firmarPase: firmarPase, paseCompleto: paseCompleto, verificarPase: verificarPase,
+    cerrarSobre: cerrarSobre, abrirSobre: abrirSobre
+  };
+})();
+</script>
+
+<script>
+/* ============================================================
+   Cofre del panel: guarda las llaves cifradas con una contraseña.
+   En la base de datos solo queda el cofre cerrado; sin la contraseña
+   (o la clave de recuperación) no sirve de nada.
+   ============================================================ */
+window.LutiCofre = (function () {
+  'use strict';
+  const A = window.LutiAcceso, enc = new TextEncoder();
+  const VUELTAS = 600000, SELLO = enc.encode('LUTIMOCA-COFRE-1');
+  /* La clave de recuperación se escribe LUTI-R-XXXXX-XXXXX-XXXXX-XXXXX; se acepta con texto alrededor. */
+  function recuperacion(txt) { return A.cuerpo(txt, 'R', 20); }
+  async function llave(clave, sal, vueltas) {
+    const base = await crypto.subtle.importKey('raw', enc.encode(String(clave).normalize('NFC')), 'PBKDF2', false, ['deriveKey']);
+    return crypto.subtle.deriveKey({ name: 'PBKDF2', hash: 'SHA-256', salt: sal, iterations: vueltas }, base, { name: 'AES-GCM', length: 256 }, false, ['encrypt', 'decrypt']);
+  }
+  async function cerrar(objeto, clave) {
+    const sal = crypto.getRandomValues(new Uint8Array(16)), iv = crypto.getRandomValues(new Uint8Array(12));
+    const datos = new Uint8Array(await crypto.subtle.encrypt({ name: 'AES-GCM', iv: iv, additionalData: SELLO }, await llave(clave, sal, VUELTAS), enc.encode(JSON.stringify(objeto))));
+    return { v: 1, kdf: 'PBKDF2-SHA256', vueltas: VUELTAS, sal: A.aB64(sal), iv: A.aB64(iv), datos: A.aB64(datos) };
+  }
+  /* Devuelve el objeto guardado o null si la clave no es la correcta. */
+  async function abrir(cofre, clave) {
+    if (!cofre || cofre.v !== 1 || !cofre.sal || !cofre.iv || !cofre.datos) return null;
+    const vueltas = +cofre.vueltas; if (!(vueltas >= 100000 && vueltas <= 5000000)) return null;
+    try {
+      const claro = await crypto.subtle.decrypt({ name: 'AES-GCM', iv: A.deB64(cofre.iv), additionalData: SELLO }, await llave(clave, A.deB64(cofre.sal), vueltas), A.deB64(cofre.datos));
+      return JSON.parse(new TextDecoder().decode(claro));
+    } catch (e) { return null; }
+  }
+  /* Llave para guardar la lista de alumnos fuera de Claude (en el celular o en un respaldo). Sale de la llave privada
+     del panel: solo se obtiene con el cofre abierto, y no cambia si cambia la contraseña. */
+  async function llaveDatos(objeto) {
+    const semilla = new Uint8Array(await crypto.subtle.digest('SHA-256', enc.encode('LUTIMOCA-PANEL-DATOS-1|' + objeto.firma.d)));
+    return crypto.subtle.importKey('raw', semilla, 'AES-GCM', false, ['encrypt', 'decrypt']);
+  }
+  return { recuperacion: recuperacion, cerrar: cerrar, abrir: abrir, llaveDatos: llaveDatos };
+})();
+</script>
+
+<script>
+/* ============================================================
+   Paquete: el panel completo en un texto, para llevarlo al celular
+   o guardarlo como respaldo. Trae las llaves dentro de su cofre (se
+   abren con la contraseña del panel) y la lista de alumnos cifrada.
+   Sin la contraseña no se puede leer nada.
+     1.vueltas.sal.iv.cofre.iv.lista      (base64url)
+   ============================================================ */
+window.LutiPaquete = (function () {
+  'use strict';
+  const A = window.LutiAcceso, Cofre = window.LutiCofre, SELLO = new TextEncoder().encode('LUTIMOCA-PAQUETE-1');
+  const RE = /(?:^|[^\w.-])1\.(\d{6,7})\.([\w-]{22})\.([\w-]{16})\.([\w-]{80,8000})\.([\w-]{16})\.([\w-]{24,})/;
+  function url(b64) { return String(b64).replace(/\+/g, '-').replace(/\//g, '_').replace(/=+$/, ''); }
+  function b64(u) { const t = String(u).replace(/-/g, '+').replace(/_/g, '/'); return t + '==='.slice((t.length + 3) % 4); }
+  /* La CURP ya viene oculta (4 letras y 2 al final): se guardan solo esas 6. */
+  function aFila(a) { return [a.folio, a.nombre || '', a.ch || '', a.cm ? a.cm.slice(0, 4) + a.cm.slice(-2) : '', a.disp || '', a.dispDia || 0, a.cambios || 0, a.hasta || 0, a.creado || 0, a.emitido || 0]; }
+  function deFila(f) {
+    if (!Array.isArray(f) || !A.folioValido(f[0])) return null;
+    const hex = function (x, n) { return new RegExp('^[0-9a-f]{' + n + '}$').test(x || '') ? x : ''; }, num = function (x) { return +x > 0 ? Math.round(+x) : 0; }, cm = String(f[3] || '');
+    const a = { folio: String(f[0]), nombre: String(f[1] || '').slice(0, 40), ch: hex(f[2], 12), cm: cm.length === 6 ? cm.slice(0, 4) + '••••••••••••' + cm.slice(4) : '', disp: hex(f[4], 20), dispDia: num(f[5]), cambios: num(f[6]), hasta: num(f[7]), creado: num(f[8]) };
+    if (num(f[9])) a.emitido = num(f[9]);
+    return a;
+  }
+  async function crear(cofre, objeto, alumnos, enlace) {
+    const iv = crypto.getRandomValues(new Uint8Array(12)), claro = JSON.stringify({ t: Date.now(), u: enlace || '', a: alumnos.map(aFila) });
+    const c = new Uint8Array(await crypto.subtle.encrypt({ name: 'AES-GCM', iv: iv, additionalData: SELLO }, await Cofre.llaveDatos(objeto), new TextEncoder().encode(claro)));
+    return ['1', cofre.vueltas, url(cofre.sal), url(cofre.iv), url(cofre.datos), url(A.aB64(iv)), url(A.aB64(c))].join('.');
+  }
+  /* Encuentra el paquete dentro de un enlace, de un archivo o de un mensaje. */
+  function leer(txt) {
+    const m = RE.exec(String(txt || '')); if (!m) return null;
+    return { cofre: { v: 1, kdf: 'PBKDF2-SHA256', vueltas: +m[1], sal: b64(m[2]), iv: b64(m[3]), datos: b64(m[4]) }, iv: b64(m[5]), lista: b64(m[6]) };
+  }
+  /* {obj, alumnos, url, t} con la contraseña correcta; {error: 'clave' | 'roto'} si no. */
+  async function abrir(paq, clave) {
+    const obj = await Cofre.abrir(paq.cofre, clave); if (!obj || !obj.firma) return { error: 'clave' };
+    try {
+      const claro = await crypto.subtle.decrypt({ name: 'AES-GCM', iv: A.deB64(paq.iv), additionalData: SELLO }, await Cofre.llaveDatos(obj), A.deB64(paq.lista));
+      const x = JSON.parse(new TextDecoder().decode(claro));
+      return { obj: obj, alumnos: (x.a || []).map(deFila).filter(Boolean), url: /^https:\/\/\S+$/.test(x.u || '') ? x.u : '', t: +x.t || 0 };
+    } catch (e) { return { error: 'roto' }; }
+  }
+  return { crear: crear, leer: leer, abrir: abrir };
+})();
+</script>
+
+<script>
+/* ============================================================
+   El panel en el celular: aquí viven sus datos, en este teléfono.
+   - El cofre con las llaves se abre con la contraseña, igual que en Claude.
+   - La lista de alumnos se guarda cifrada: sin la contraseña no se lee.
+   - Ofrece lo mismo que la base de Claude (doc, get, set, delete, collection)
+     para que el resto del panel no note la diferencia.
+   Solo se incluye en la versión para el celular.
+   ============================================================ */
+window.LutiLocal = (function () {
+  'use strict';
+  const A = window.LutiAcceso, Cofre = window.LutiCofre, LS = 'lutimoca.panel.v1', SELLO = new TextEncoder().encode('LUTIMOCA-LOCAL-1');
+  const LS_DISP = 'lutimoca.dispositivo', LS_PASE = 'lutimoca.propietario';   // los lee la app del examen, que vive en el mismo sitio
+  let clave = null, cola = Promise.resolve();
+
+  function caja() { try { const c = JSON.parse(localStorage.getItem(LS) || 'null'); return c && c.v === 1 && c.cofre ? c : null; } catch (e) { return null; } }
+  function guardar(c) { localStorage.setItem(LS, JSON.stringify(c)); }
+  async function cifrar(docs) {
+    const iv = crypto.getRandomValues(new Uint8Array(12));
+    return { iv: A.aB64(iv), datos: A.aB64(new Uint8Array(await crypto.subtle.encrypt({ name: 'AES-GCM', iv: iv, additionalData: SELLO }, clave, new TextEncoder().encode(JSON.stringify(docs))))) };
+  }
+  async function descifrar(c) {
+    if (!c.lista) return {};
+    return JSON.parse(new TextDecoder().decode(await crypto.subtle.decrypt({ name: 'AES-GCM', iv: A.deB64(c.lista.iv), additionalData: SELLO }, clave, A.deB64(c.lista.datos))));
+  }
+  /* Cada cambio lee lo último guardado, lo modifica y lo vuelve a guardar, uno por uno (por si el panel está abierto dos veces). */
+  function cambiar(fn) {
+    const paso = cola.then(async function () {
+      if (!clave) throw new Error('panel cerrado');
+      const c = caja(); if (!c) throw new Error('sin panel');
+      const docs = await descifrar(c); fn(docs);
+      const lista = await cifrar(docs), u = caja() || c;
+      u.lista = lista; u.sin = (u.sin || 0) + 1; guardar(u);
+    });
+    cola = paso.catch(function () { /* el siguiente cambio no se detiene */ });
+    return paso;
+  }
+  function foto(ruta, d) { return { id: ruta.split('/').pop(), exists: d !== undefined && d !== null, metadata: { fromCache: false }, data: function () { return d === undefined || d === null ? undefined : JSON.parse(JSON.stringify(d)); } }; }
+  const db = {
+    doc: function (ruta) {
+      return {
+        get: async function () {
+          const c = caja();
+          if (ruta === 'admin/llaves') return foto(ruta, c && c.cofre);
+          await cola; const u = caja(); return foto(ruta, u ? (await descifrar(u))[ruta] : null);
+        },
+        set: function (o) {
+          if (ruta === 'admin/llaves') return Promise.resolve().then(function () { const c = caja(); if (!c) throw new Error('sin panel'); c.cofre = o; guardar(c); });
+          return cambiar(function (docs) { docs[ruta] = o; });
+        },
+        delete: function () { return cambiar(function (docs) { delete docs[ruta]; }); }
+      };
+    },
+    collection: function (nombre) {
+      return { get: async function () {
+        await cola; const c = caja(), docs = c ? await descifrar(c) : {};
+        return { metadata: { fromCache: false }, docs: Object.keys(docs).filter(function (r) { return r.indexOf(nombre + '/') === 0; }).sort().map(function (r) { return foto(r, docs[r]); }) };
+      } };
+    }
+  };
+  /* Con el cofre abierto: prepara la llave de la lista y comprueba que se pueda leer. */
+  async function abrir(objeto) {
+    clave = await Cofre.llaveDatos(objeto);
+    try { const c = caja(); if (c) await descifrar(c); return true; } catch (e) { clave = null; return false; }
+  }
+  function cerrar() { clave = null; }
+  /* Guarda en este celular el panel que llegó en un paquete (reemplaza al que hubiera). */
+  async function instalar(cofre, objeto, alumnos, url) {
+    clave = await Cofre.llaveDatos(objeto);
+    const docs = {}; alumnos.forEach(function (a) { docs['alumnos/' + a.folio] = a; }); if (url) docs['admin/ajustes'] = { url: url };
+    guardar({ v: 1, cofre: cofre, lista: await cifrar(docs), sin: 0, resp: 0 });
+    try { if (navigator.storage && navigator.storage.persist) navigator.storage.persist().catch(function () { /* el navegador decide */ }); } catch (e) { /* el navegador decide */ }
+  }
+  /* ---------- respaldo: cuántos cambios hay desde el último y qué día fue ---------- */
+  function respaldo() { const c = caja() || {}; return { sin: c.sin || 0, dia: c.resp || 0 }; }
+  function respaldado(dia) { const c = caja(); if (c) { c.sin = 0; c.resp = dia; try { guardar(c); } catch (e) { /* se vuelve a ofrecer */ } } }
+  /* ---------- la app del examen en este mismo celular ---------- */
+  function telefono() { // el identificador que ya usa la app; si aún no existe, uno nuevo
+    let b = null; try { b = A.deB32(localStorage.getItem(LS_DISP) || '', 10); } catch (e) { b = null; }
+    return b || A.nuevoDispositivo();
+  }
+  function ponerPase(disp, pase) { localStorage.setItem(LS_DISP, A.aB32(disp)); localStorage.setItem(LS_PASE, pase); }
+
+  return { db: db, cofre: function () { const c = caja(); return c ? c.cofre : null; }, abrir: abrir, cerrar: cerrar, instalar: instalar, respaldo: respaldo, respaldado: respaldado, telefono: telefono, ponerPase: ponerPase };
+})();
+</script>
+
+<script>
+/* ============================================================
+   Panel de acceso de Lutimoca. Solo para su dueño.
+   - Las llaves viven cifradas en la base del panel (admin/llaves) y se abren con la contraseña.
+   - La lista de alumnos (alumnos/<folio>) solo la lee y la escribe el dueño.
+   - Aquí se firman los códigos; la app del alumno solo los comprueba.
+   El mismo archivo sirve dentro de Claude (datos en la base privada del panel) y como app en el
+   celular (datos en el teléfono, con LutiLocal). LOCAL dice cuál de las dos es.
+   ============================================================ */
+(function () {
+  'use strict';
+  const A = window.LutiAcceso, Cofre = window.LutiCofre, Paq = window.LutiPaquete, LL = window.LUTI_LLAVES;
+  const LOCAL = window.LutiLocal || null;
+  const PANEL_WEB = 'https://nanoeskala-luti.github.io/ingles-a1/ecoems-panel/', APP_WEB = 'https://nanoeskala-luti.github.io/ingles-a1/ecoems/';
+  const SIN_GUARDAR = LOCAL ? 'No se pudo guardar en este celular. Revisa que tenga espacio y que no estés en modo incógnito.' : 'No se pudo guardar. Revisa tu conexión e inténtalo de nuevo.';
+  const FUERA_MAX = 15 * 60000;   // en el celular: tras este tiempo sin verlo, el panel se bloquea solo
+  const $ = function (s, r) { return (r || document).querySelector(s); };
+  const esc = function (s) { return String(s == null ? '' : s).replace(/[&<>"']/g, function (c) { return { '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]; }); };
+  const ic = function (n) { return '<svg class="ic" aria-hidden="true"><use href="#i-' + n + '"/></svg>'; };
+  const TABS = ['alumnos', 'solicitud', 'codigos', 'banco', 'ayuda'];
+
+  const st = {
+    fase: 'cargando',          // cargando | sin-db | ajeno | instalar | bloqueado | abierto
+    olvido: false,
+    tab: 'alumnos', alumnos: {}, cargados: false, falloLista: false,
+    sol: { texto: '', res: null },
+    mes: 0, lote: {}, loteHasta: 0,
+    hoja: null,                // hoja abierta: {tipo: 'alumno' | 'form' | 'codigo' | 'confirmar' | 'clave' | 'copia', ...}
+    url: '', urlBorrador: null,
+    banco: { estado: 'no', d: null },  // no | cargando | listo | vacio | error
+    enlace: '', movido: 0,     // enlace que lleva el panel completo al celular, y qué día se usó
+    paq: null, trae: null,     // en el celular: el panel que llegó en el enlace, y el ya abierto que espera elegir lista
+    pase: '', telefono: null   // en el celular: tu acceso de propietario a la app del examen
+  };
+  let db = null, cofre = null, llaves = null, tToast = 0, focoPrevio = null, instalador = null;
+
+  /* ---------- fechas (números de día, igual que la app) ---------- */
+  function diaNum(ts) { const d = new Date(ts); return Math.round(Date.UTC(d.getFullYear(), d.getMonth(), d.getDate()) / 864e5); }
+  function hoy() { return diaNum(Date.now()); }
+  function finMes(delta) { const d = new Date(); return Math.round(Date.UTC(d.getFullYear(), d.getMonth() + delta + 1, 0) / 864e5); }
+  function fmt(n, o) {
+    const d = new Date(n * 864e5);
+    try { return new Intl.DateTimeFormat('es-MX', Object.assign({ timeZone: 'UTC' }, o)).format(d); }
+    catch (e) { return d.getUTCDate() + '/' + (d.getUTCMonth() + 1) + '/' + d.getUTCFullYear(); }
+  }
+  function lejos(n) { return Math.abs(n - hoy()) > 300; }
+  function fechaLarga(n) { return fmt(n, lejos(n) ? { day: 'numeric', month: 'long', year: 'numeric' } : { day: 'numeric', month: 'long' }); }
+  function fechaCorta(n) { return fmt(n, lejos(n) ? { day: 'numeric', month: 'short', year: 'numeric' } : { day: 'numeric', month: 'short' }).replace(/\./g, ''); }
+  function nombreMes(delta) { const t = fmt(finMes(delta), { month: 'long', year: 'numeric' }); return t.charAt(0).toUpperCase() + t.slice(1); }
+  /* Meses para los que se dan códigos: del actual a diciembre del año siguiente. */
+  function cuantosMeses() { return 12 - new Date().getMonth() + 12; }
+  function opcionesMes(elegido, extra) {
+    let o = '';
+    for (let m = 0, n = cuantosMeses(); m < n; m++) o += '<option value="' + m + '"' + (String(elegido) === String(m) ? ' selected' : '') + '>' + nombreMes(m) + '</option>';
+    return o + (extra || '');
+  }
+  function fechaISO(n) { return new Date(n * 864e5).toISOString().slice(0, 10); }
+
+  /* ---------- alumnos ---------- */
+  function ordenados() { return Object.keys(st.alumnos).sort().map(function (f) { return st.alumnos[f]; }); }
+  function estado(a) {
+    if (!a.disp) return { t: a.hasta >= hoy() ? 'Sin teléfono · su código vale hasta el ' + fechaCorta(a.hasta) : 'Sin teléfono registrado', c: '' };
+    if (!a.hasta) return { t: 'Con teléfono, sin código enviado', c: '' };
+    if (a.hasta < hoy()) return { t: 'Venció el ' + fechaCorta(a.hasta), c: 'mal' };
+    return { t: 'Acceso hasta el ' + fechaCorta(a.hasta), c: 'ok' };
+  }
+  function folioLibre() {
+    const usados = Object.keys(st.alumnos).map(Number).sort(function (a, b) { return a - b; });
+    const n = usados.length ? usados[usados.length - 1] + 1 : 1;
+    return n <= 999 ? ('00' + n).slice(-3) : '';
+  }
+  function msgCodigo(a, hasta, codigo) {
+    return 'Hola' + (a.nombre ? ', ' + a.nombre : '') + '. Tu código de acceso a Lutimoca, vigente hasta el ' + fechaLarga(hasta) + ':\n\n' + codigo +
+      '\n\nCópialo completo y pégalo en la app. Solo funciona en tu teléfono.';
+  }
+  function msgInvitacion(a) {
+    return 'Hola' + (a.nombre ? ', ' + a.nombre : '') + '. Tu folio de Lutimoca es ' + a.folio + '.\n\n' +
+      '1. Abre ' + (st.url || APP_WEB) + ' en Chrome (Android) o Safari (iPhone) e instálala.\n' +
+      '2. Ábrela desde su ícono y regístrate con tu CURP y tu folio.\n' +
+      '3. Mándame la solicitud que te aparece y te respondo con tu código.';
+  }
+  function enlaceWA(texto) { return 'https://wa.me/?text=' + encodeURIComponent(texto); }
+  function firmar(a, hasta) { return A.firmarCodigo(llaves.priv, a.folio, A.deHex(a.ch), A.deHex(a.disp), hasta, llaves.d); }
+
+  /* ---------- base de datos ---------- */
+  function espera(ms) { return new Promise(function (r) { setTimeout(r, ms); }); }
+  /* Un "no existe" sacado de la copia local no prueba que no haya nada guardado: se vuelve a preguntar. */
+  async function leer(ruta) {
+    for (let i = 0; ; i++) {
+      const snap = await db.doc(ruta).get();
+      if (snap.exists || !(snap.metadata && snap.metadata.fromCache) || i >= 3) return snap;
+      await espera(2000);
+    }
+  }
+  async function leerLista() {
+    for (let i = 0; ; i++) {
+      const snap = await db.collection('alumnos').get();
+      if (!(snap.metadata && snap.metadata.fromCache) || i >= 2) return snap;
+      await espera(2000);
+    }
+  }
+  function cargarDatos() {
+    st.cargados = false; st.falloLista = false;
+    const tope = setTimeout(function () { if (!st.cargados) { st.falloLista = true; pintar(); } }, 10000);
+    Promise.all([leerLista(), leer('admin/ajustes')]).then(function (x) {
+      clearTimeout(tope);
+      st.alumnos = {};
+      x[0].docs.forEach(function (s) { const a = s.data(); if (a && A.folioValido(a.folio)) st.alumnos[a.folio] = Object.assign({}, a); });
+      const aj = x[1].exists ? x[1].data() || {} : {};
+      st.url = String(aj.url || ''); st.movido = +aj.movido || 0;
+      st.cargados = true; st.falloLista = false; st.lote = {}; prepararEnlace(); pintar();
+    }, function () { clearTimeout(tope); st.falloLista = true; pintar(); });
+  }
+  async function guardarAlumno(a) { await db.doc('alumnos/' + a.folio).set(a); st.alumnos[a.folio] = a; st.lote = {}; prepararEnlace(); }
+  function guardarAjustes() { const o = { url: st.url }; if (st.movido) o.movido = st.movido; return db.doc('admin/ajustes').set(o); }
+  /* El enlace que lleva el panel completo: abre la versión del celular con todo listo para escribir la contraseña. */
+  async function prepararEnlace() {
+    if (!llaves || !cofre) return;
+    const t = PANEL_WEB + '#m=' + await Paq.crear(cofre, llaves.obj, ordenados(), st.url);
+    st.enlace = t;
+    document.querySelectorAll('a[data-enlace]').forEach(function (a) { a.href = t; });
+  }
+  /* Deja la lista exactamente como viene en un respaldo o en el celular. */
+  async function reemplazarLista(lista, url) {
+    const queda = {}; lista.forEach(function (a) { queda[a.folio] = a; });
+    for (const f of Object.keys(st.alumnos)) if (!queda[f]) await db.doc('alumnos/' + f).delete();
+    for (const a of lista) await db.doc('alumnos/' + a.folio).set(a);
+    if (url && url !== st.url) { st.url = url; await guardarAjustes(); }
+    st.alumnos = queda; st.lote = {}; prepararEnlace();
+  }
+
+  /* ---------- arranque y puerta ---------- */
+  function arrancar() {
+    const cl = window.claude;
+    pintar();
+    if (LOCAL) {
+      db = LOCAL.db; cofre = LOCAL.cofre(); st.paq = Paq.leer(location.hash);
+      st.fase = st.paq || !cofre ? 'traer' : 'bloqueado'; pintar(); return;
+    }
+    if (!cl || typeof cl.use !== 'function') { st.fase = 'sin-db'; pintar(); return; }
+    const tope = setTimeout(function () { if (st.fase === 'cargando') { st.fase = 'sin-db'; pintar(); } }, 12000);
+    Promise.all([cl.use('user'), cl.use('db')]).then(async function (x) {
+      db = x[1];
+      if (!db) throw new Error('sin base');
+      if (x[0] && (await x[0].isOwner()) === false) { clearTimeout(tope); st.fase = 'ajeno'; pintar(); return; }
+      const snap = await leer('admin/llaves');
+      clearTimeout(tope);
+      cofre = snap.exists ? Object.assign({}, snap.data()) : null;
+      if (st.fase === 'abierto') return;
+      st.fase = cofre ? 'bloqueado' : 'instalar'; pintar();
+    }).catch(function () { clearTimeout(tope); if (st.fase !== 'abierto') { st.fase = 'sin-db'; pintar(); } });
+  }
+  /* Con las llaves abiertas: comprueba que lo que firme este panel lo acepte la app, y entra. Devuelve '' o qué falló. */
+  const AJENAS = 'Las llaves de este panel no corresponden a la app. Avísale a Claude.';
+  async function abrirCon(obj) {
+    try {
+      const priv = await A.importarPrivada(obj.firma), d = A.deB64(obj.banco.d), h = new Uint8Array(6), dp = new Uint8Array(10);
+      const v = await A.verificarCodigo(await A.importarPublica(LL.firma), await A.firmarCodigo(priv, '000', h, dp, 1, d), '000', h, dp);
+      const vuelta = v ? await A.abrirSobre(await A.cerrarSobre(new TextEncoder().encode('lutimoca'), LL.banco), v.d, LL.banco) : '';
+      if (vuelta !== 'lutimoca') return AJENAS;
+      if (LOCAL) {
+        if (!(await LOCAL.abrir(obj))) return 'No pude leer la lista guardada en este celular. Tráela otra vez desde tu panel en Claude o desde tu respaldo.';
+        st.telefono = LOCAL.telefono(); st.pase = await A.firmarPase(priv, st.telefono, d);
+      }
+      llaves = { obj: obj, priv: priv, d: d };
+    } catch (e) { return AJENAS; }
+    st.fase = 'abierto'; st.olvido = false; st.paq = null; st.trae = null; pintar(); cargarDatos();
+    return '';
+  }
+  function errPuerta(t) { const e = $('#err'); if (e) e.innerHTML = t ? '<p class="error" role="alert">' + ic('alerta') + '<span>' + esc(t) + '</span></p>' : ''; }
+  function ocupar(form, si, texto) {
+    const b = $('button[type="submit"]', form); if (!b) return;
+    if (si) { b.dataset.t = b.textContent; b.textContent = texto; b.disabled = true; } else { b.textContent = b.dataset.t || b.textContent; b.disabled = false; }
+  }
+  async function entrar(form) {
+    const p = $('#p0').value;
+    if (!p) { errPuerta('Escribe tu contraseña.'); return; }
+    errPuerta(''); ocupar(form, true, 'Abriendo…');
+    const obj = await Cofre.abrir(cofre, p);
+    if (!obj) { ocupar(form, false); errPuerta('Esa contraseña no es correcta.'); $('#p0').select(); return; }
+    const mal = await abrirCon(obj); if (mal) { ocupar(form, false); errPuerta(mal); }
+  }
+  async function instalar(form) {
+    const rec = Cofre.recuperacion($('#rec').value), p1 = $('#p1').value, p2 = $('#p2').value;
+    if (!rec) { errPuerta('Pega la clave de recuperación completa: empieza con LUTI-R.'); return; }
+    if (p1.length < 8) { errPuerta('Usa una contraseña de al menos 8 caracteres.'); return; }
+    if (p1 !== p2) { errPuerta('Las dos contraseñas no coinciden.'); return; }
+    errPuerta(''); ocupar(form, true, 'Guardando…');
+    try {
+      const inst = await leer('admin/instalacion');
+      if (!inst.exists) { ocupar(form, false); errPuerta('A este panel le faltan sus llaves. Pídele a Claude que las instale.'); return; }
+      const obj = await Cofre.abrir(inst.data(), rec);
+      if (!obj) { ocupar(form, false); errPuerta('Esa clave de recuperación no es la de este panel. Cópiala completa del archivo.'); return; }
+      const nuevo = await Cofre.cerrar(obj, p1);
+      await db.doc('admin/llaves').set(nuevo);
+      cofre = nuevo;
+      const mal = await abrirCon(obj); if (mal) { ocupar(form, false); errPuerta(mal); return; }
+      toast('Contraseña guardada');
+    } catch (e) { ocupar(form, false); errPuerta(SIN_GUARDAR); }
+  }
+  /* En el celular: guarda aquí el panel que llegó en el enlace (o pegado) y entra. */
+  async function traer(form) {
+    const caja = $('#paq'), paq = st.paq || Paq.leer(caja ? caja.value : ''), p = $('#p0').value;
+    if (!paq) { errPuerta('Pega el enlace completo que copiaste de tu panel en Claude.'); return; }
+    if (!p) { errPuerta('Escribe la contraseña de tu panel.'); return; }
+    errPuerta(''); ocupar(form, true, 'Abriendo…');
+    const x = await Paq.abrir(paq, p);
+    if (x.error) { ocupar(form, false); errPuerta(x.error === 'clave' ? 'Esa contraseña no es correcta. Es la misma con la que abres tu panel en Claude.' : 'El enlace llegó incompleto. Vuelve a tu panel en Claude y tócalo otra vez.'); if (x.error === 'clave') $('#p0').select(); return; }
+    // si este celular ya tenía panel y es el mismo, se pregunta con cuál lista quedarse
+    let aqui = -1;
+    if (LOCAL.cofre() && await LOCAL.abrir(x.obj)) aqui = (await db.collection('alumnos').get()).docs.length;
+    LOCAL.cerrar();
+    if (aqui > 0) { st.trae = { paq: paq, x: x, aqui: aqui }; pintar(); return; }
+    const mal = await quedarse(paq, x, false); if (mal) { ocupar(form, false); errPuerta(mal); }
+  }
+  async function quedarse(paq, x, conservar) {
+    try { if (conservar) await db.doc('admin/llaves').set(paq.cofre); else await LOCAL.instalar(paq.cofre, x.obj, x.alumnos, x.url); }
+    catch (e) { return SIN_GUARDAR; }
+    cofre = paq.cofre;
+    const mal = await abrirCon(x.obj); if (mal) return mal;
+    try { history.replaceState(null, '', location.pathname); } catch (e) { /* el enlace se queda en la barra */ }
+    toast('Listo: tu panel ya está en este celular'); return '';
+  }
+  function cerrarPanel() {
+    llaves = null; if (LOCAL) LOCAL.cerrar();
+    st.fase = cofre ? 'bloqueado' : 'instalar'; st.tab = 'alumnos'; st.hoja = null; st.sol = { texto: '', res: null }; st.lote = {};
+    st.alumnos = {}; st.cargados = false; st.enlace = ''; st.pase = ''; pintarHoja(); pintar();
+  }
+  /* Campo de contraseña con botón para verla: en el celular es fácil equivocarse. */
+  function campoClave(id, etiqueta, para, nota) {
+    return '<div class="campo"><label for="' + id + '">' + etiqueta + '</label><div class="clave"><input class="inp" id="' + id + '" type="password" autocomplete="' + para + '" autocapitalize="none" spellcheck="false">' +
+      '<button type="button" class="ver" data-act="ver-clave" data-de="' + id + '" aria-label="Mostrar la contraseña">Mostrar</button></div>' + (nota ? '<p class="nota">' + nota + '</p>' : '') + '</div>';
+  }
+  function esIOS() { return /iphone|ipad|ipod/i.test(navigator.userAgent || ''); }
+  function instalada() { try { return window.matchMedia('(display-mode: standalone)').matches || navigator.standalone === true; } catch (e) { return false; } }
+  function htmlInstalar() {
+    if (!LOCAL || instalada()) return '';
+    return '<section class="card"><h2 class="t2">Instala el panel</h2><p class="texto">Queda con su ícono en tu pantalla de inicio y abre sin internet.</p>' +
+      (instalador ? '<button class="btn" data-act="instalar-app">Instalar el panel</button>'
+        : esIOS() ? '<p class="texto">En Safari, toca <strong>Compartir</strong> y luego <strong>Agregar a inicio</strong>.</p>'
+          : '<p class="texto">Abre el menú del navegador (⋮) y elige <strong>Instalar app</strong> o <strong>Agregar a pantalla principal</strong>. Si no aparece, ábrelo en Chrome.</p>') + '</section>';
+  }
+
+  function vPuerta() {
+    const caja = function (icono, titulo, cuerpo) {
+      return '<div class="vista puerta"><span class="sello">' + ic(icono) + '</span><div class="bloque"><h1 class="t1">' + titulo + '</h1></div>' + cuerpo + '</div>';
+    };
+    if (st.fase === 'cargando') return '<div class="vista puerta"><p class="nota" role="status">Abriendo tu panel…</p></div>';
+    if (st.fase === 'sin-db') return caja('alerta', 'No pude abrir el panel', '<p class="texto">Ábrelo desde Claude, con tu cuenta y con conexión a internet.</p><button class="btn" data-act="reintentar" style="align-self:flex-start">Reintentar</button>');
+    if (st.fase === 'ajeno') return caja('candado', 'Este panel es privado', '<p class="texto">Solo puede abrirlo la persona que lo creó.</p>');
+    if (st.trae) return caja('alumnos', '¿Con cuál lista te quedas?', '<p class="texto">Este celular ya tenía tu panel con ' + nAlumnos(st.trae.aqui) + '. El que traes tiene ' + nAlumnos(st.trae.x.alumnos.length) + '.</p>' +
+      '<div class="botones"><button class="btn" data-act="lista-aqui">La de este celular</button><button class="btn b2" data-act="lista-nueva">La que traigo</button></div><div id="err"></div>');
+    if (st.fase === 'traer' || (LOCAL && st.olvido)) {
+      const interno = /; wv\)/.test(navigator.userAgent || ''), avisoNav = interno ? '<div class="aviso">' + ic('alerta') + '<div>Estás en un navegador interno. Toca <strong>⋮</strong> y elige <strong>Abrir en Chrome</strong> antes de seguir; si no, no podrás instalarlo.</div></div>'
+        : esIOS() && !instalada() ? '<div class="aviso">' + ic('alerta') + '<div>En iPhone, primero agrega esta página a tu inicio (Compartir y luego Agregar a inicio), ábrela desde su ícono y pega ahí el enlace.</div></div>' : '';
+      const campos = '<input type="text" class="oculto" autocomplete="username" value="Panel Lutimoca" tabindex="-1" aria-hidden="true">' + campoClave('p0', 'Contraseña de tu panel', 'current-password', 'La misma con la que lo abres en Claude.') + '<div id="err"></div><button class="btn ancho" type="submit">Traer mi panel</button>';
+      if (st.paq) return caja('llave', 'Trae tu panel a este celular', avisoNav + '<form data-form="traer" class="bloque" style="gap:16px" novalidate>' + campos + '</form>');
+      return caja('llave', st.olvido ? 'Crea otra contraseña' : 'Trae tu panel a este celular', '<ol class="pasos">' +
+          '<li>Abre tu panel en Claude' + (st.olvido ? ', toca «Olvidé mi contraseña» y crea otra con tu clave de recuperación.' : ' y entra con tu contraseña.') + '</li>' +
+          '<li>Toca <strong>Abrir en mi celular</strong>. Regresas aquí con todo listo.' + (st.olvido ? ' Tu lista de este celular se conserva.' : '') + '</li></ol>' + avisoNav +
+        '<details class="mas"><summary>Ya copié el enlace</summary><form data-form="traer" class="bloque" style="gap:16px;margin-top:10px" novalidate>' +
+          '<div class="campo"><label for="paq">Enlace de tu panel</label><textarea class="inp" id="paq" rows="3" autocomplete="off" spellcheck="false" placeholder="https://…"></textarea></div>' + campos + '</form></details>' +
+        (st.olvido ? '<button class="enlace" data-act="no-olvido" style="align-self:flex-start">Volver</button>' : ''));
+    }
+    if (st.fase === 'instalar' || st.olvido) {
+      return caja('llave', st.olvido ? 'Crea una contraseña nueva' : 'Crea la contraseña de tu panel',
+        '<p class="texto">Con ella abrirás el panel cada vez. La clave de recuperación viene en el archivo que te mandó Claude.</p>' +
+        '<form data-form="instalar" class="bloque" style="gap:16px" novalidate>' +
+          '<div class="campo"><label for="rec">Clave de recuperación</label><input class="inp mayus" id="rec" autocomplete="off" autocapitalize="characters" spellcheck="false" placeholder="LUTI-R-…"></div>' +
+          campoClave('p1', 'Contraseña nueva', 'new-password', 'Mínimo 8 caracteres. Anótala: la vas a necesitar cada vez.') + campoClave('p2', 'Repite la contraseña', 'new-password', '') +
+          '<div id="err"></div><button class="btn ancho" type="submit">Guardar y entrar</button></form>' +
+        (st.olvido ? '<button class="enlace" data-act="no-olvido" style="align-self:flex-start">Volver</button>' : ''));
+    }
+    return caja('candado', 'Panel de acceso',
+      '<form data-form="entrar" class="bloque" style="gap:16px" novalidate>' +
+        (LOCAL ? '<input type="text" class="oculto" autocomplete="username" value="Panel Lutimoca" tabindex="-1" aria-hidden="true">' : '') + campoClave('p0', 'Contraseña del panel', 'current-password', '') +
+        '<div id="err"></div><button class="btn ancho" type="submit">Entrar</button></form>' +
+      '<button class="enlace" data-act="olvido" style="align-self:flex-start">Olvidé mi contraseña</button>');
+  }
+
+  /* ---------- pestaña: alumnos ---------- */
+  function filaAlumno(a) {
+    const e = estado(a);
+    return '<button class="fila" data-act="alumno-ver" data-f="' + a.folio + '"><span class="folio">' + a.folio + '</span><span class="fila-c"><span class="fila-t">' + esc(a.nombre || 'Sin nombre') + '</span>' +
+      '<span class="fila-s ' + e.c + '">' + e.t + '</span></span>' + ic('sig') + '</button>';
+  }
+  function cargando() {
+    return st.falloLista ? '<div class="aviso mal">' + ic('alerta') + '<div><strong>No pude leer tu lista.</strong> Revisa tu conexión. <button class="enlace" data-act="recargar">Reintentar</button></div></div>'
+      : '<p class="nota" role="status">Cargando tu lista…</p>';
+  }
+  function nAlumnos(n) { return n + (n === 1 ? ' alumno' : ' alumnos'); }
+  function botonesCelular(texto) {
+    return '<div class="botones"><a class="btn" data-act="celular-abrir" data-enlace href="' + esc(st.enlace || PANEL_WEB) + '" target="_blank" rel="noopener">' + texto + '</a>' +
+      '<button class="btn b2" data-act="celular-copiar">Copiar enlace</button></div>';
+  }
+  function tarjetaCelular() {
+    if (LOCAL) {
+      const r = LOCAL.respaldo(), viejo = r.sin > 0 && Object.keys(st.alumnos).length > 0 && (!r.dia ? r.sin >= 5 : hoy() - r.dia > 30);
+      return '<div id="inst">' + htmlInstalar() + '</div>' + (viejo ? '<div class="aviso">' + ic('alerta') + '<div><strong>Guarda un respaldo de tu lista.</strong> Vive solo en este celular. <button class="enlace" data-act="tab" data-v="ayuda">Hacerlo</button></div></div>' : '');
+    }
+    if (st.movido) return '<div class="aviso">' + ic('alerta') + '<div><strong>Pasaste este panel a tu celular el ' + fechaLarga(st.movido) + '.</strong> Usa ese: lo que cambies en uno no aparece en el otro. <button class="enlace" data-act="tab" data-v="ayuda">Ver opciones</button></div></div>';
+    return '<section class="card"><h2 class="t2">Lleva este panel a tu celular</h2><p class="texto">Queda como app, con su ícono. Pasa tu lista y entras con la misma contraseña.</p>' + botonesCelular('Abrir en mi celular') + '</section>';
+  }
+  function vAlumnos() {
+    if (!st.cargados) return '<div class="vista"><h1 class="t1">Alumnos</h1>' + cargando() + '</div>';
+    const L = ordenados(), h = hoy(), vig = L.filter(function (a) { return a.hasta >= h; }).length;
+    return '<div class="vista">' + tarjetaCelular() + '<div class="bloque"><h1 class="t1">Alumnos</h1>' +
+      (L.length ? '<p class="resumen"><span><strong>' + L.length + '</strong> ' + (L.length === 1 ? 'alumno' : 'alumnos') + '</span><span><strong>' + vig + '</strong> con acceso vigente</span></p>' : '') + '</div>' +
+      '<button class="btn" data-act="alumno-nuevo" style="align-self:flex-start">' + ic('mas') + 'Agregar alumno</button>' +
+      (L.length ? '<div class="lista">' + L.map(filaAlumno).join('') + '</div>'
+        : '<div class="vacio"><p>Todavía no hay alumnos. Agrega al primero con su folio de 3 números.</p></div>') +
+      '<p class="nota">Solo tú ves esta lista. La CURP no se guarda completa. <button class="enlace" data-act="recargar">Actualizar lista</button></p></div>';
+  }
+
+  /* ---------- pestaña: solicitud ---------- */
+  async function revisarSolicitud() {
+    const tel = await A.leerTelefono(st.sol.texto);
+    if (tel) { st.sol.res = { tipo: 'propietario', dp: A.aHex(tel) }; pintar(); verResultado(); return; }
+    const s = await A.leerSolicitud(st.sol.texto);
+    if (!s) { st.sol.res = { tipo: 'mala' }; pintar(); verResultado(); return; }
+    const a = st.alumnos[s.folio], h = A.aHex(s.huella), dp = A.aHex(s.disp);
+    st.sol.res = { folio: s.folio, h: h, dp: dp, tipo: !a ? 'sin-alumno' : a.ch && a.ch !== h ? 'curp' : !a.disp ? 'nuevo' : a.disp === dp ? 'mismo' : 'otro' };
+    pintar(); verResultado();
+  }
+  function verResultado() { const r = $('#res'); if (r && r.firstChild && r.scrollIntoView) { try { r.scrollIntoView({ block: 'nearest' }); } catch (e) { /* sin desplazamiento */ } } }
+  /* Registra (o cambia) el teléfono del alumno con los datos de la solicitud y abre su código. */
+  async function registrarTelefono() {
+    const r = st.sol.res, previo = r && st.alumnos[r.folio];
+    if (!previo || (r.tipo !== 'nuevo' && r.tipo !== 'otro')) return;
+    const a = Object.assign({}, previo, { ch: r.h, disp: r.dp, dispDia: hoy(), cambios: (previo.cambios || 0) + (r.tipo === 'otro' ? 1 : 0), hasta: r.tipo === 'otro' ? 0 : (previo.hasta || 0) });
+    try { await guardarAlumno(a); } catch (e) { toast(SIN_GUARDAR); return; }
+    st.sol = { texto: '', res: null }; pintar();
+    toast(r.tipo === 'otro' ? 'Teléfono cambiado' : 'Teléfono registrado');
+    abrirCodigo(a.folio);
+  }
+  function vSolicitud() {
+    const r = st.sol.res, a = r && r.folio ? st.alumnos[r.folio] : null, quien = a ? esc(a.nombre || 'Sin nombre') + ' (folio ' + a.folio + ')' : '';
+    let res = '';
+    if (r && r.tipo === 'propietario') res = '<section class="card"><h2 class="t3">Acceso de propietario</h2>' +
+      '<div class="aviso">' + ic('alerta') + '<div><strong>Ese teléfono abrirá toda la app, sin código mensual y sin vencimiento.</strong> Dalo solo si el teléfono es tuyo: después no se puede cancelar desde aquí.</div></div>' +
+      '<div class="botones"><button class="btn" data-act="sol-pase">Crear mi código</button><button class="btn b2" data-act="sol-limpiar">Cancelar</button></div></section>';
+    else if (r && r.tipo === 'mala') res = '<div class="aviso mal">' + ic('alerta') + '<div><strong>Ese texto no trae una solicitud completa.</strong> Pídele que la copie entera: empieza con LUTI-S.</div></div>';
+    else if (r && r.tipo === 'sin-alumno') res = '<section class="card"><h2 class="t3">No tienes un alumno con el folio ' + r.folio + '</h2><p class="texto">Si es un alumno nuevo, agrégalo. Si no, pídele que revise su folio.</p>' +
+      '<button class="btn" data-act="sol-agregar">Agregar alumno ' + r.folio + '</button></section>';
+    else if (r && r.tipo === 'curp') res = '<div class="aviso mal">' + ic('alerta') + '<div><strong>La CURP no coincide con la de ' + quien + '.</strong> Pídele que se registre otra vez con su CURP correcta. Si tú la capturaste mal, corrígela en Alumnos.</div></div>';
+    else if (r && r.tipo === 'nuevo') res = '<section class="card"><h2 class="t3">' + quien + '</h2><p class="texto">Es su primer teléfono.' + (a.ch ? ' La CURP coincide.' : ' Se guardará la huella de la CURP con la que se registró.') + '</p>' +
+      '<button class="btn" data-act="sol-registrar">Registrar teléfono y dar código</button></section>';
+    else if (r && r.tipo === 'mismo') res = '<section class="card"><h2 class="t3">' + quien + '</h2><p class="texto">Es el teléfono que ya tiene registrado.</p><button class="btn" data-act="sol-codigo">Dar código</button></section>';
+    else if (r && r.tipo === 'otro') res = '<section class="card"><h2 class="t3">' + quien + '</h2>' +
+      '<div class="aviso">' + ic('alerta') + '<div><strong>Ya tiene otro teléfono registrado' + (a.dispDia ? ' desde el ' + fechaCorta(a.dispDia) : '') + '.</strong> Si cambió de teléfono o borró los datos de la app, cámbialo. Si no, alguien más está usando su folio.' +
+        (a.cambios ? ' Lleva ' + a.cambios + (a.cambios === 1 ? ' cambio.' : ' cambios.') : '') + '</div></div>' +
+      '<p class="nota">Al cambiarlo, el teléfono anterior se queda sin códigos nuevos; el que ya tenga sigue sirviendo hasta su fecha.</p>' +
+      '<div class="botones"><button class="btn rojo" data-act="sol-registrar">Cambiar a este teléfono</button><button class="btn b2" data-act="sol-limpiar">No cambiar</button></div></section>';
+    return '<div class="vista"><div class="bloque"><h1 class="t1">Solicitud</h1><p class="texto">Pega la solicitud que te mandó tu alumno. Puedes pegar el mensaje completo.</p></div>' +
+      '<div class="campo"><label for="sol">Solicitud</label><textarea class="inp" id="sol" rows="4" autocomplete="off" spellcheck="false" placeholder="LUTI-S-…">' + esc(st.sol.texto) + '</textarea></div>' +
+      '<div class="botones"><button class="btn" data-act="sol-revisar">Revisar</button>' + (st.sol.texto ? '<button class="btn b2" data-act="sol-limpiar">Limpiar</button>' : '') + '</div><div id="res">' + res + '</div></div>';
+  }
+
+  /* ---------- pestaña: códigos del mes ---------- */
+  async function prepararLote() {
+    if (prepararLote.enCurso) return;
+    prepararLote.enCurso = true;
+    const hasta = finMes(st.mes), lote = {};
+    try { for (const a of ordenados()) { if (a.disp && a.ch) lote[a.folio] = await firmar(a, hasta); } } finally { prepararLote.enCurso = false; }
+    st.lote = lote; st.loteHasta = hasta;
+    if (st.fase === 'abierto' && st.tab === 'codigos') pintar();
+  }
+  async function marcarEnviado(folio, hasta) {
+    const a = st.alumnos[folio];
+    if (!a || (a.hasta || 0) >= hasta) return;
+    const n = Object.assign({}, a, { hasta: hasta, emitido: Date.now() });
+    try { await db.doc('alumnos/' + folio).set(n); st.alumnos[folio] = n; } catch (e) { toast(LOCAL ? 'No pude anotar el envío en este celular.' : 'No pude anotar el envío. Revisa tu conexión.'); }
+  }
+  function vCodigos() {
+    if (!st.cargados) return '<div class="vista"><h1 class="t1">Códigos del mes</h1>' + cargando() + '</div>';
+    const hasta = finMes(st.mes), L = ordenados(), con = L.filter(function (a) { return a.disp && a.ch; }), sin = L.filter(function (a) { return !(a.disp && a.ch); });
+    const listo = st.loteHasta === hasta && con.every(function (a) { return st.lote[a.folio]; });
+    if (!listo && con.length) prepararLote();
+    const faltan = con.filter(function (a) { return (a.hasta || 0) < hasta; }).length;
+    return '<div class="vista"><div class="bloque"><h1 class="t1">Códigos del mes</h1><p class="texto">Elige el mes y manda a cada alumno su código. Vale desde hoy hasta el último día de ese mes, solo en su teléfono.</p></div>' +
+      '<div class="campo"><label for="mes">Mes</label><select class="inp" id="mes">' + opcionesMes(st.mes) + '</select></div>' +
+      (con.length ? '<p class="resumen"><span>Vigentes hasta el <strong>' + fechaLarga(hasta) + '</strong></span><span><strong>' + faltan + '</strong> por enviar</span></p>' +
+        '<div class="lista">' + con.map(function (a) {
+          const enviado = (a.hasta || 0) >= hasta, c = listo ? st.lote[a.folio] : '';
+          return '<div class="fila lote"><span class="folio">' + a.folio + '</span><span class="fila-c"><span class="fila-t">' + esc(a.nombre || 'Sin nombre') + '</span>' +
+            '<span class="fila-s ' + (enviado ? 'ok' : '') + '">' + (enviado ? 'Enviado' : 'Por enviar') + '</span></span>' +
+            (c ? '<span class="fila-b"><button class="btn b2 chico" data-act="lote-copiar" data-f="' + a.folio + '">Copiar</button>' +
+              '<a class="btn chico" data-act="lote-wa" data-f="' + a.folio + '" href="' + esc(enlaceWA(msgCodigo(a, hasta, c))) + '" target="_blank" rel="noopener">WhatsApp</a></span>' : '') + '</div>';
+        }).join('') + '</div>' : '<div class="vacio"><p>Aquí aparecen los alumnos que ya registraron su teléfono.</p></div>') +
+      (sin.length ? '<div class="bloque"><h2 class="t3">Sin teléfono registrado (' + sin.length + ')</h2><p class="nota">' + sin.map(function (a) { return a.folio + ' ' + esc(a.nombre || ''); }).join(' · ') + '</p>' +
+        '<p class="nota">Pídeles su solicitud y pégala en la pestaña Solicitud.</p></div>' : '') + '</div>';
+  }
+
+  /* ---------- pestaña: ayuda ---------- */
+  function tarjetaTraslado() {
+    if (!LOCAL) return '<section class="card"><h2 class="t2">Tu panel en el celular</h2><p class="texto">' + (st.movido ? 'Lo pasaste el ' + fechaLarga(st.movido) + '. Si lo vuelves a pasar, allá te pregunta con cuál lista quedarte.' : 'Queda como app, con su ícono. Pasa tu lista y entras con la misma contraseña.') + '</p>' + botonesCelular(st.movido ? 'Volver a pasarlo' : 'Abrir en mi celular') +
+      '<p class="nota">El enlace trae tu panel cifrado: sin tu contraseña no se abre. Aun así, no lo compartas.</p>' +
+      (st.movido ? '<button class="btn b2" data-act="lista-traer">Traer aquí los cambios del celular</button>' : '') + '</section>';
+    const r = LOCAL.respaldo();
+    return '<section class="card"><h2 class="t2">Tu app del examen</h2><p class="texto">Entras como propietario: sin CURP, sin código y sin vencimiento.</p><a class="btn" data-act="abrir-app" href="../ecoems/" target="_blank" rel="noopener">Abrir la app del examen</a></section>' +
+      '<section class="card"><h2 class="t2">Respaldo</h2><p class="texto">Tu lista de alumnos vive solo en este celular. Si lo pierdes, con el respaldo y tu contraseña recuperas todo.</p>' +
+      '<p class="nota">' + (r.dia ? 'Último respaldo: ' + fechaLarga(r.dia) + (r.sin ? ', con ' + r.sin + (r.sin === 1 ? ' cambio' : ' cambios') + ' después.' : '.') : 'Aún no has guardado ninguno.') + '</p>' +
+      '<div class="botones"><button class="btn b2" data-act="respaldo-guardar">Guardar respaldo</button><button class="btn b2" data-act="lista-traer">Traer un respaldo</button></div></section>';
+  }
+  function vAyuda() {
+    const url = st.urlBorrador === null ? st.url : st.urlBorrador;
+    return '<div class="vista"><h1 class="t1">Ayuda</h1>' + tarjetaTraslado() +
+      '<section class="card"><h2 class="t2">Cómo se usa</h2><ol class="pasos">' +
+        '<li>Agrega al alumno con su folio de 3 números y, si la tienes, su CURP.</li>' +
+        '<li>Mándale la invitación. Instala la app, se registra con su CURP y su folio, y te envía su solicitud por WhatsApp.</li>' +
+        '<li>Pega la solicitud en la pestaña Solicitud. El panel registra su teléfono y te da su código.</li>' +
+        '<li>Cada mes, manda los códigos nuevos desde la pestaña Códigos. Puedes elegir cualquier mes hasta ' + nombreMes(cuantosMeses() - 1).toLowerCase() + '.</li></ol></section>' +
+      '<section class="card"><h2 class="t2">Enlace de tu app</h2><p class="nota">Se usa en la invitación que copias para cada alumno.</p>' +
+        '<div class="campo"><label for="url">Dirección de la app</label><input class="inp" id="url" type="url" inputmode="url" autocomplete="off" autocapitalize="none" spellcheck="false" placeholder="https://…" value="' + esc(url) + '"></div>' +
+        '<button class="btn b2" data-act="url-guardar">Guardar enlace</button></section>' +
+      '<section class="card"><h2 class="t2">Lo que conviene saber</h2><ul class="puntos">' +
+        '<li>Cada código sirve en un solo teléfono, con la CURP y el folio de ese alumno.</li>' +
+        '<li>Un código vale desde que lo mandas hasta el último día del mes que elijas. El de marzo, por ejemplo, abre hasta el 31 de marzo.</li>' +
+        '<li>Si un alumno cambia de teléfono, borra los datos de la app o se registra otra vez, te mandará una solicitud nueva. El panel te avisa que ya tenía otro teléfono y tú decides.</li>' +
+        '<li>Un código no se puede cancelar antes de su fecha. Si alguien deja el curso, no le mandes el del mes siguiente.</li>' +
+        '<li>' + (LOCAL ? 'Tú entras a la app sin código: toca «Abrir app», arriba.' : 'Tú entras a la app sin código mensual: en la app toca «Soy el propietario» y sigue los pasos.') + '</li>' +
+        '<li>No es una caja fuerte: alguien con conocimientos avanzados de programación podría saltarse el candado en su propio teléfono.</li></ul></section>' +
+      '<section class="card"><h2 class="t2">Contraseña</h2><p class="nota">Si la olvidas, bloquea el panel y elige «Olvidé mi contraseña»: con la clave de recuperación creas otra' + (LOCAL ? ' desde tu panel en Claude' : '') + '.</p>' +
+        '<div class="botones"><button class="btn b2" data-act="clave-cambiar">Cambiar contraseña</button><button class="btn b2" data-act="cerrar">Bloquear panel</button></div></section></div>';
+  }
+
+  /* ---------- hojas ---------- */
+  function abrirHoja(h) { if (!st.hoja) focoPrevio = document.activeElement; st.hoja = h; pintarHoja(); const f = $('#hoja [data-foco]') || $('#hoja input') || $('#hoja button'); if (f) { try { f.focus(); } catch (e) { /* sin foco */ } } }
+  function cerrarHoja() { st.hoja = null; pintarHoja(); if (focoPrevio && focoPrevio.focus && document.contains(focoPrevio)) { try { focoPrevio.focus(); } catch (e) { /* sin foco */ } } focoPrevio = null; }
+  function marco(titulo, cuerpo, pie) {
+    return '<div class="velo" data-act="velo"><div class="panel" role="dialog" aria-modal="true" aria-labelledby="hoja-t"><div class="panel-h"><h2 class="t2" id="hoja-t">' + titulo + '</h2>' +
+      '<button class="icbtn" data-act="hoja-cerrar" aria-label="Cerrar">' + ic('x') + '</button></div><div class="panel-c">' + cuerpo + '</div>' + (pie ? '<div class="panel-p">' + pie + '</div>' : '') + '</div></div>';
+  }
+  function errHoja() { const h = st.hoja; return h && h.error ? '<p class="error" role="alert">' + ic('alerta') + '<span>' + esc(h.error) + '</span></p>' : ''; }
+  function pintarHoja() {
+    const h = st.hoja, raiz = $('#hoja');
+    if (!h) { raiz.innerHTML = ''; return; }
+    const a = h.folio ? st.alumnos[h.folio] : null;
+    if (h.tipo === 'alumno' && a) {
+      const e = estado(a);
+      raiz.innerHTML = marco(esc(a.nombre || 'Sin nombre'),
+        '<dl class="ficha"><dt>Folio</dt><dd>' + a.folio + '</dd>' +
+          '<dt>CURP</dt><dd>' + (a.cm ? esc(a.cm) : a.ch ? 'La de su solicitud' : 'Sin registrar') + '</dd>' +
+          '<dt>Teléfono</dt><dd>' + (a.disp ? 'Registrado' + (a.dispDia ? ' el ' + fechaCorta(a.dispDia) : '') + (a.cambios ? ' · ' + a.cambios + (a.cambios === 1 ? ' cambio' : ' cambios') : '') : 'Sin registrar') + '</dd>' +
+          '<dt>Acceso</dt><dd>' + e.t + '</dd></dl>' +
+        (a.disp ? '' : '<p class="nota">Mándale la invitación. Cuando te envíe su solicitud, pégala en la pestaña Solicitud.</p>'),
+        (a.disp && a.ch ? '<button class="btn" data-act="alumno-codigo" data-foco>Dar código</button>' : '') +
+        '<button class="btn b2" data-act="alumno-invitar"' + (a.disp ? '' : ' data-foco') + '>Copiar invitación</button>' +
+        '<button class="btn b2" data-act="alumno-editar">Editar</button>' +
+        (a.disp ? '<button class="btn rojo" data-act="alumno-quitar-tel">Quitar teléfono</button>' : '') +
+        '<button class="btn rojo" data-act="alumno-eliminar">Eliminar alumno</button>');
+    } else if (h.tipo === 'form') {
+      raiz.innerHTML = marco(h.nuevo ? 'Agregar alumno' : 'Editar alumno',
+        '<div class="campo"><label for="f-folio">Folio</label><input class="inp corto" id="f-folio" data-campo="folio" maxlength="3" inputmode="numeric" autocomplete="off" placeholder="3 números" value="' + esc(h.folio) + '"' + (h.nuevo ? '' : ' disabled') + '></div>' +
+        '<div class="campo"><label for="f-nombre">Nombre o apodo</label><input class="inp" id="f-nombre" data-campo="nombre" maxlength="40" autocomplete="off" value="' + esc(h.nombre) + '"></div>' +
+        '<div class="campo"><label for="f-curp">CURP (opcional)</label><input class="inp mayus" id="f-curp" data-campo="curp" maxlength="18" autocomplete="off" autocapitalize="characters" spellcheck="false" placeholder="' + (h.cm ? esc(h.cm) : '18 caracteres') + '" value="' + esc(h.curp) + '">' +
+          '<p class="nota">' + (h.cm || h.ch ? 'Déjala vacía para conservar la que ya tiene. Si la cambias, se quita su teléfono registrado.' : 'Si la escribes, el panel revisa que la solicitud venga de esa CURP. No se guarda completa.') + '</p></div>' + errHoja(),
+        '<button class="btn" data-act="form-guardar">Guardar</button>');
+    } else if (h.tipo === 'codigo' && a) {
+      raiz.innerHTML = marco('Código para ' + esc(a.nombre || a.folio),
+        '<div class="campo"><label for="c-vig">Vale hasta el fin de</label><select class="inp" id="c-vig">' + opcionesMes(h.vig, '<option value="f"' + (h.vig === 'f' ? ' selected' : '') + '>Otra fecha…</option>') + '</select></div>' +
+        (h.vig === 'f' ? '<div class="campo"><label for="c-fecha">Vigente hasta</label><input class="inp" id="c-fecha" type="date" data-campo="fecha" min="' + fechaISO(hoy()) + '" max="' + fechaISO(finMes(cuantosMeses() - 1)) + '" value="' + esc(h.fecha) + '"></div>' : '') +
+        (h.codigo ? '<p class="nota">Folio ' + a.folio + ' · vigente hasta el ' + fechaLarga(h.hasta) + '</p><p class="codigo">' + esc(h.codigo) + '</p>' : '<p class="nota">Elige hasta qué día vale.</p>') +
+        '<p class="nota">Solo funciona en el teléfono que registró. Se anota como enviado cuando lo copias o lo mandas.</p>',
+        h.codigo ? '<button class="btn" data-act="cod-copiar" data-foco>Copiar mensaje</button><a class="btn b2" data-act="cod-wa" href="' + esc(enlaceWA(msgCodigo(a, h.hasta, h.codigo))) + '" target="_blank" rel="noopener">Enviar por WhatsApp</a>' : '');
+    } else if (h.tipo === 'confirmar') {
+      raiz.innerHTML = marco(esc(h.titulo), '<p class="texto">' + esc(h.texto) + '</p>', '<button class="btn rojo" data-act="confirmar-si">' + esc(h.boton) + '</button><button class="btn b2" data-act="hoja-cerrar" data-foco>Cancelar</button>');
+    } else if (h.tipo === 'clave') {
+      raiz.innerHTML = marco('Cambiar contraseña',
+        '<form data-form="clave" class="bloque" style="gap:16px" novalidate>' + campoClave('n1', 'Contraseña nueva', 'new-password', 'Mínimo 8 caracteres.' + (LOCAL ? ' Cambia solo en este celular; en Claude sigue la anterior.' : '')) + campoClave('n2', 'Repite la contraseña', 'new-password', '') + '<div id="err"></div>' +
+        '<button class="btn ancho" type="submit">Guardar contraseña</button></form>', '');
+    } else if (h.tipo === 'pase') {
+      raiz.innerHTML = marco('Tu código de propietario', '<p class="codigo">' + esc(h.codigo) + '</p><p class="nota">Pégalo en la app, en «Soy el propietario». Solo funciona en el teléfono de esa clave y no vence.</p>', '<button class="btn" data-act="pase-copiar" data-foco>Copiar código</button>');
+    } else if (h.tipo === 'traer') {
+      raiz.innerHTML = marco(LOCAL ? 'Traer un respaldo' : 'Traer los cambios del celular',
+        '<form data-form="lista" class="bloque" style="gap:16px" novalidate>' + (LOCAL ? '' : '<p class="texto">En tu panel del celular: Ayuda, Guardar respaldo. Luego elige aquí ese archivo o pega su contenido.</p>') +
+        '<div class="campo"><label for="t-arch">Archivo de respaldo</label><input class="inp arch" id="t-arch" type="file" accept=".txt,text/plain"></div>' +
+        '<div class="campo"><label for="t-texto">O pega aquí su contenido</label><textarea class="inp" id="t-texto" rows="3" data-campo="texto" autocomplete="off" spellcheck="false">' + esc(h.texto) + '</textarea></div>' +
+        campoClave('t-p', 'Contraseña que tenía el panel ese día', 'current-password', '') + '<div id="err"></div><button class="btn ancho" type="submit">Revisar</button></form>', '');
+    } else if (h.tipo === 'reemplazar') {
+      raiz.innerHTML = marco('¿Reemplazar tu lista?', '<p class="texto">El respaldo' + (h.x.t ? ' es del ' + fechaLarga(diaNum(h.x.t)) : '') + ' y trae ' + nAlumnos(h.x.alumnos.length) + '. Tu lista de ahora tiene ' + nAlumnos(Object.keys(st.alumnos).length) + ' y se reemplaza por completo.</p>',
+        '<button class="btn rojo" data-act="lista-reemplazar">Reemplazar mi lista</button><button class="btn b2" data-act="hoja-cerrar" data-foco>Cancelar</button>');
+    } else if (h.tipo === 'copia') {
+      raiz.innerHTML = marco('Copia este texto', '<p class="nota">Selecciona todo el texto y cópialo.</p><textarea class="inp" id="copia" rows="9" readonly aria-label="Texto para copiar">' + esc(h.texto) + '</textarea>', '');
+    } else { st.hoja = null; raiz.innerHTML = ''; }
+  }
+  async function abrirCodigo(folio) {
+    const a = st.alumnos[folio]; if (!a || !a.disp || !a.ch) return;
+    const hasta = finMes(0);
+    abrirHoja({ tipo: 'codigo', folio: folio, vig: 0, fecha: '', hasta: hasta, codigo: await firmar(a, hasta) });
+  }
+  async function cambiarVigencia(v) {
+    const h = st.hoja, a = h && st.alumnos[h.folio]; if (!h || h.tipo !== 'codigo' || !a) return;
+    h.vig = v === 'f' ? 'f' : Math.max(0, Math.min(cuantosMeses() - 1, +v || 0)); h.codigo = '';
+    let hasta = 0;
+    if (h.vig === 'f') { const m = /^(\d{4})-(\d{2})-(\d{2})$/.exec(h.fecha || ''); if (m) hasta = Math.round(Date.UTC(+m[1], +m[2] - 1, +m[3]) / 864e5); if (hasta && (hasta < hoy() || hasta > finMes(cuantosMeses() - 1))) hasta = 0; }
+    else hasta = finMes(h.vig);
+    if (hasta) { h.hasta = hasta; h.codigo = await firmar(a, hasta); }
+    if (st.hoja === h) { pintarHoja(); const f = h.vig === 'f' && !h.codigo ? $('#c-fecha') : $('#c-vig'); if (f) { try { f.focus(); } catch (e) { /* sin foco */ } } }
+  }
+  async function guardarForm() {
+    const h = st.hoja; if (!h || h.tipo !== 'form') return;
+    const falla = function (t) { h.error = t; pintarHoja(); };
+    const folio = String(h.folio || '').trim(), nombre = String(h.nombre || '').trim().slice(0, 40), curp = A.limpiaCurp(h.curp);
+    if (!A.folioValido(folio)) return falla('El folio son 3 números, por ejemplo 042.');
+    if (h.nuevo && st.alumnos[folio]) return falla('Ya tienes un alumno con el folio ' + folio + '.');
+    if (!nombre) return falla('Escribe su nombre o un apodo para reconocerlo.');
+    if (curp && !A.curpValida(curp)) return falla('Revisa la CURP: son 18 caracteres. Si no la tienes a la mano, déjala vacía.');
+    const previo = st.alumnos[folio] || {};
+    const a = Object.assign({ folio: folio, ch: '', cm: '', disp: '', dispDia: 0, cambios: 0, hasta: 0, creado: Date.now() }, previo, { nombre: nombre });
+    if (curp) {
+      const ch = A.aHex(await A.huellaCurp(curp));
+      if (previo.ch && previo.ch !== ch) { a.disp = ''; a.dispDia = 0; a.hasta = 0; } // su teléfono se registró con la CURP anterior
+      a.ch = ch; a.cm = A.curpOculta(curp);
+    }
+    try { await guardarAlumno(a); } catch (e) { return falla(SIN_GUARDAR); }
+    const tras = h.tras; cerrarHoja(); toast(h.nuevo ? 'Alumno agregado' : 'Cambios guardados');
+    if (tras === 'solicitud') revisarSolicitud(); else pintar();
+  }
+  async function cambiarClave(form) {
+    const p1 = $('#n1').value, p2 = $('#n2').value;
+    if (p1.length < 8) { errPuerta('Usa una contraseña de al menos 8 caracteres.'); return; }
+    if (p1 !== p2) { errPuerta('Las dos contraseñas no coinciden.'); return; }
+    errPuerta(''); ocupar(form, true, 'Guardando…');
+    try { const nuevo = await Cofre.cerrar(llaves.obj, p1); await db.doc('admin/llaves').set(nuevo); cofre = nuevo; prepararEnlace(); cerrarHoja(); toast('Contraseña cambiada'); }
+    catch (e) { ocupar(form, false); errPuerta(SIN_GUARDAR); }
+  }
+
+  /* ---------- respaldo ---------- */
+  function textoRespaldo() {
+    return 'Respaldo del panel de Lutimoca, ' + fechaLarga(hoy()) + ' (' + nAlumnos(Object.keys(st.alumnos).length) + ').\n\nPara recuperarlo, abre este enlace en tu celular, o en tu panel toca Ayuda, Traer un respaldo, y elige este archivo. ' +
+      'Necesitas la contraseña que tenía tu panel ese día. No lo compartas.\n\n' + st.enlace + '\n';
+  }
+  async function guardarRespaldo() {
+    await prepararEnlace();
+    const nombre = 'Lutimoca panel - respaldo ' + fechaISO(hoy()) + '.txt', texto = textoRespaldo(), listo = function () { LOCAL.respaldado(hoy()); pintar(); toast('Respaldo guardado'); };
+    try {
+      const f = new File([texto], nombre, { type: 'text/plain' });
+      if (navigator.canShare && navigator.canShare({ files: [f] })) { // en el celular: elige Drive, WhatsApp, Archivos…
+        try { await navigator.share({ files: [f], title: nombre }); listo(); return; } catch (e) { if (e && e.name === 'AbortError') return; }
+      }
+      const a = document.createElement('a'); a.href = URL.createObjectURL(new Blob([texto], { type: 'text/plain' })); a.download = nombre;
+      document.body.appendChild(a); a.click(); a.remove(); setTimeout(function () { URL.revokeObjectURL(a.href); }, 4000); listo();
+    } catch (e) { copiar(texto, 'Respaldo copiado: pégalo en tus notas'); }
+  }
+  async function revisarRespaldo(form) {
+    const h = st.hoja, paq = Paq.leer(h && h.texto), p = $('#t-p').value;
+    if (!paq) { errPuerta('Ese texto no trae un respaldo completo.'); return; }
+    if (!p) { errPuerta('Escribe la contraseña.'); return; }
+    errPuerta(''); ocupar(form, true, 'Abriendo…');
+    const x = await Paq.abrir(paq, p);
+    if (x.error) { ocupar(form, false); errPuerta(x.error === 'clave' ? 'Esa contraseña no abre este respaldo. Es la que tenía el panel cuando lo guardaste.' : 'El respaldo está incompleto o dañado.'); return; }
+    if (x.obj.firma.d !== llaves.obj.firma.d) { ocupar(form, false); errPuerta('Ese respaldo es de otro panel.'); return; }
+    abrirHoja({ tipo: 'reemplazar', x: { alumnos: x.alumnos, url: x.url, t: x.t } });
+  }
+
+  /* ---------- banco de preguntas (solo lectura: lo actualiza quien carga las preguntas) ---------- */
+  function cargarBanco() {
+    st.banco = { estado: 'cargando', d: null }; pintar();
+    const tope = setTimeout(function () { if (st.banco.estado === 'cargando') { st.banco.estado = 'error'; pintar(); } }, 12000);
+    // en el celular el avance viene cifrado junto al panel y se abre con la llave del banco; en Claude, de la base
+    const pedir = LOCAL ? fetch('data/avance.json', { cache: 'no-cache' }).then(function (r) { if (!r.ok) throw new Error('HTTP ' + r.status); return r.json(); }).then(function (x) { return A.abrirSobre(x, llaves.d, LL.banco); }).then(JSON.parse)
+      : leer('banco/avance').then(function (snap) { return snap.exists ? snap.data() : null; });
+    pedir.then(function (d) {
+      clearTimeout(tope);
+      st.banco = d && Array.isArray(d.materias) ? { estado: 'listo', d: d } : { estado: 'vacio', d: null };
+      pintar();
+    }, function () { clearTimeout(tope); st.banco.estado = 'error'; pintar(); });
+  }
+  function nMil(n) { return String(Math.round(+n || 0)).replace(/\B(?=(\d{3})+(?!\d))/g, ','); }
+  function nPreg(n) { return nMil(n) + (+n === 1 ? ' pregunta' : ' preguntas'); }
+  function diaISO(t) { const p = String(t || '').split('-'); return p.length === 3 ? Math.round(Date.UTC(+p[0], +p[1] - 1, +p[2]) / 864e5) : null; }
+  function vBanco() {
+    const b = st.banco; let cuerpo;
+    if (b.estado === 'no' || b.estado === 'cargando') cuerpo = '<p class="nota" role="status">Cargando el avance de tu banco…</p>';
+    else if (b.estado === 'error') cuerpo = '<div class="aviso">' + ic('alerta') + '<div>No pude leer el avance. Revisa tu conexión. <button class="enlace" data-act="banco-recargar">Reintentar</button></div></div>';
+    else if (b.estado === 'vacio') cuerpo = '<section class="card"><h2 class="t2">Todavía no hay preguntas tuyas</h2><p class="nota">Cuando mandes tu banco de preguntas, aquí verás cuántas hay por materia y por tema.</p></section>';
+    else {
+      const d = b.d, ms = d.materias, dia = diaISO(d.actualizado), nv = d.niveles || {};
+      const con = ms.filter(function (m) { return m.propias > 0; }), faltan = ms.filter(function (m) { return m.propias < m.en_examen; });
+      const nTemas = d.temas || ms.reduce(function (a, m) { return a + (m.temas || []).length; }, 0);
+      const niveles = (nv.facil || nv.medio || nv.dificil) ? '<p>Por nivel: <strong>' + nMil(nv.facil) + '</strong> fácil, <strong>' + nMil(nv.medio) + '</strong> medio y <strong>' + nMil(nv.dificil) + '</strong> difícil.</p>' : '';
+      const sim = d.simulacros > 0
+        ? '<p>Con tus preguntas se arman <strong>' + nMil(d.simulacros) + (d.simulacros === 1 ? ' simulacro completo' : ' simulacros completos') + '</strong> sin repetir ninguna.</p>'
+        : '<p>Todavía no se completa con preguntas tuyas. ' + (faltan.length === 1 ? 'Falta una materia:' : 'Faltan ' + faltan.length + ' materias:') + '</p><ul class="puntos">' +
+          faltan.map(function (m) { return '<li>' + esc(m.nombre) + ': ' + (m.propias ? 'tienes ' + nMil(m.propias) + ' y el examen pide ' + m.en_examen : 'el examen pide ' + m.en_examen + ' y aún no hay ninguna') + '</li>'; }).join('') + '</ul>' +
+          '<p class="nota">Mientras tanto, la app arma el simulacro más corto y rellena esas materias con preguntas de ejemplo.</p>';
+      const tarjeta = function (titulo, lista, pie) {
+        return (lista || []).length ? '<section class="card"><h2 class="t2">' + titulo + '</h2>' + lista.map(function (x) {
+          return '<div class="pend"><p><strong>' + esc(x.titulo) + '</strong></p><p class="nota">' + esc(x.detalle) + '</p>' +
+            (Array.isArray(x.temas) && x.temas.length ? '<details class="mas"><summary>Ver los ' + x.temas.length + ' temas</summary><ul class="puntos">' + x.temas.map(function (t) { return '<li>' + esc(t) + '</li>'; }).join('') + '</ul></details>' : '') + '</div>';
+        }).join('') + (pie ? '<p class="nota">' + pie + '</p>' : '') + '</section>' : '';
+      };
+      cuerpo = '<section class="card"><h2 class="t2">Lo que ya está en la app</h2><div class="cifras">' +
+          '<div class="cifra"><b>' + nMil(d.propias) + '</b><span>preguntas tuyas</span></div><div class="cifra"><b>' + nMil(nTemas) + '</b><span>' + (nTemas === 1 ? 'tema' : 'temas') + '</span></div>' +
+          '<div class="cifra"><b>' + con.length + '</b><span>de ' + ms.length + ' materias</span></div></div>' + niveles +
+          '<p class="nota">' + (dia === null ? '' : 'Actualizado el ' + fechaLarga(dia) + '. ') + (d.de_muestra ? 'Además hay ' + d.de_muestra + ' preguntas de ejemplo en las materias que faltan.' : '') + '</p></section>' +
+        tarjeta('Fuera de la app', d.aparte) +
+        '<section class="card"><h2 class="t2">Simulacro de 128 preguntas</h2>' + sim + '</section>' +
+        '<h2 class="t2">Por materia</h2><div class="lista">' + ms.map(function (m) {
+          const nt = (m.temas || []).length;
+          const sub = m.propias ? nPreg(m.propias) + ' en ' + nt + (nt === 1 ? ' tema' : ' temas') + ' · alcanza para ' + nMil(m.examenes) + (m.examenes === 1 ? ' simulacro' : ' simulacros') + ' sin repetir'
+            : 'Sin preguntas tuyas todavía · el examen pide ' + m.en_examen + (m.muestra ? ' · ' + m.muestra + ' de ejemplo' : '');
+          const cab = '<span class="fila-c"><span class="fila-t">' + esc(m.nombre) + '</span><span class="fila-s' + (m.propias ? ' ok' : '') + '">' + esc(sub) + '</span></span>';
+          if (!nt) return '<div class="fila">' + cab + '</div>';
+          const porNivel = m.temas.some(function (t) { return t.facil || t.medio || t.dificil; });
+          return '<details class="mat"><summary class="fila">' + cab + ic('sig') + '</summary><ul class="temas">' +
+            (porNivel ? '<li class="ley"><span>Tema</span><span class="cuenta">fácil · medio · difícil</span></li>' : '') + m.temas.map(function (t) {
+              const partes = (t.facil || 0) + (t.medio || 0) + (t.dificil || 0);
+              return '<li><span>' + esc(t.tema) + '</span><span class="cuenta">' + (porNivel ? (t.facil || 0) + ' · ' + (t.medio || 0) + ' · ' + (t.dificil || 0) + (t.n > partes ? ' · +' + (t.n - partes) : '') : nMil(t.n || 0)) + '</span></li>';
+            }).join('') + '</ul></details>';
+        }).join('') + '</div>' +
+        tarjeta('Pendiente de lo que has enviado', d.pendientes) +
+        ((d.apartadas || []).length ? '<section class="card"><h2 class="t2">Preguntas apartadas</h2><p class="nota">No entraron a la app porque algo no cuadra. Corrígelas en tu guía y dime cómo quedan.</p><ul class="puntos">' + d.apartadas.map(function (x) {
+          return '<li><strong>Tema ' + esc(x.tema) + ', ejercicio ' + esc(x.ejercicio) + '</strong> (página ' + esc(x.pagina) + '). ' + esc(x.motivo) + '</li>';
+        }).join('') + '</ul></section>' : '') +
+        tarjeta('Detalles que vi en tu guía', d.observaciones, 'Siguen en la app tal como vienen en tu guía. Si los corriges, dime y los actualizo.') +
+        ((d.lotes || []).length ? '<section class="card"><h2 class="t2">Lo que has enviado</h2><ul class="puntos">' + d.lotes.map(function (x) {
+          const f = diaISO(x.fecha);
+          return '<li><strong>' + esc(x.fuente) + '</strong>' + (f === null ? '' : ', ' + fechaLarga(f)) + '. ' + esc(x.que) + ': ' + nPreg(x.agregadas) + '.</li>';
+        }).join('') + '</ul>' + ((d.revision || []).length ? '<p><strong>Cómo las revisé</strong></p><ul class="puntos">' + d.revision.map(function (t) { return '<li>' + esc(t) + '</li>'; }).join('') + '</ul>' : '') + '</section>' : '') +
+        '<button class="btn b2" data-act="banco-recargar">Actualizar</button>';
+    }
+    return '<div class="vista"><h1 class="t1">Banco de preguntas</h1>' + cuerpo + '</div>';
+  }
+
+  /* ---------- pintar ---------- */
+  const VISTAS = { alumnos: vAlumnos, solicitud: vSolicitud, codigos: vCodigos, banco: vBanco, ayuda: vAyuda };
+  function pintar() {
+    const abierto = st.fase === 'abierto', main = $('#main'), tabs = $('#tabs');
+    tabs.hidden = !abierto; $('#cerrar').hidden = !abierto; if ($('#abrir-app')) $('#abrir-app').hidden = !abierto;
+    const clave = abierto ? st.tab : st.fase + (st.olvido ? ':olvido' : '') + (st.trae ? ':lista' : '');
+    main.innerHTML = abierto ? VISTAS[st.tab]() : vPuerta();
+    if (abierto) tabs.querySelectorAll('.tab').forEach(function (b) { if (b.dataset.v === st.tab) b.setAttribute('aria-current', 'page'); else b.removeAttribute('aria-current'); });
+    if (clave !== pintar.ultima) { main.scrollTop = 0; pintar.ultima = clave; if (!abierto) { const f = $('#p0') || $('#rec'); if (f) { try { f.focus(); } catch (e) { /* sin foco */ } } } }
+    try { const hot = window.claude && window.claude.hot; if (hot && hot.snapshot) hot.snapshot(function () { return { tab: st.tab }; }); } catch (e) { /* opcional */ }
+  }
+  function toast(t) { const el = $('#toast'); el.textContent = t; el.classList.add('ver'); clearTimeout(tToast); tToast = setTimeout(function () { el.classList.remove('ver'); }, 2600); }
+  function copiar(texto, listo) {
+    const manual = function () { abrirHoja({ tipo: 'copia', texto: texto }); const t = $('#copia'); if (t) { t.focus(); t.select(); } };
+    try { navigator.clipboard.writeText(texto).then(function () { toast(listo || 'Copiado'); }, manual); } catch (e) { manual(); }
+  }
+
+  function pintarInstalar() { const el = $('#inst'); if (el) el.innerHTML = htmlInstalar(); }
+  /* Se anota el día en que el panel pasó al celular, para avisar que las dos listas ya no son la misma. */
+  function marcarTraslado() {
+    if (LOCAL || st.movido === hoy()) return;
+    const antes = st.movido; st.movido = hoy();
+    guardarAjustes().then(function () { setTimeout(pintar, 1200); }, function () { st.movido = antes; });
+  }
+  async function elegirLista(el, conservar) {
+    const t = st.trae; if (!t) return; el.disabled = true;
+    const mal = await quedarse(t.paq, t.x, conservar); if (mal) { el.disabled = false; errPuerta(mal); }
+  }
+
+  /* ---------- acciones ---------- */
+  const ACC = {
+    tab: function (el) { if (TABS.indexOf(el.dataset.v) >= 0) { st.tab = el.dataset.v; st.urlBorrador = null; if (st.tab === 'banco' && st.banco.estado === 'no') cargarBanco(); else pintar(); } },
+    'banco-recargar': cargarBanco,
+    'ver-clave': function (el) { const i = document.getElementById(el.dataset.de); if (!i) return; const ver = i.type === 'password'; i.type = ver ? 'text' : 'password'; el.textContent = ver ? 'Ocultar' : 'Mostrar'; el.setAttribute('aria-label', (ver ? 'Ocultar' : 'Mostrar') + ' la contraseña'); i.focus(); },
+    /* Deja tu acceso de propietario en este celular y sigue el enlace a la app del examen, que lo encuentra al abrir. */
+    'abrir-app': function (el, e) {
+      try { if (!st.pase) throw new Error('sin pase'); LOCAL.ponerPase(st.telefono, st.pase); }
+      catch (x) { e.preventDefault(); toast('Este navegador no dejó guardar tu acceso. Ábrelo en Chrome.'); }
+    },
+    'celular-abrir': function () { marcarTraslado(); },
+    'celular-copiar': function () { copiar(st.enlace, 'Enlace copiado. Ábrelo en Chrome'); marcarTraslado(); },
+    'lista-aqui': function (el) { elegirLista(el, true); }, 'lista-nueva': function (el) { elegirLista(el, false); },
+    'lista-traer': function () { abrirHoja({ tipo: 'traer', texto: '' }); },
+    'lista-reemplazar': async function (el) {
+      const h = st.hoja; if (!h || !h.x) return; el.disabled = true;
+      try { await reemplazarLista(h.x.alumnos, h.x.url); cerrarHoja(); toast('Lista actualizada'); } catch (e) { toast(SIN_GUARDAR); cerrarHoja(); cargarDatos(); return; }
+      st.tab = 'alumnos'; pintar();
+    },
+    'respaldo-guardar': guardarRespaldo,
+    'instalar-app': function () { const i = instalador; if (!i) return; instalador = null; try { i.prompt(); Promise.resolve(i.userChoice).then(pintarInstalar, pintarInstalar); } catch (e) { pintarInstalar(); } },
+    'sol-pase': async function () { const r = st.sol.res; if (!r || r.tipo !== 'propietario') return; const c = await A.firmarPase(llaves.priv, A.deHex(r.dp), llaves.d); st.sol = { texto: '', res: null }; pintar(); abrirHoja({ tipo: 'pase', codigo: c }); },
+    'pase-copiar': function () { const h = st.hoja; if (h && h.codigo) copiar(h.codigo, 'Código copiado'); },
+    cerrar: cerrarPanel,
+    reintentar: function () { st.fase = 'cargando'; arrancar(); },
+    olvido: function () { st.olvido = true; pintar(); },
+    'no-olvido': function () { st.olvido = false; pintar(); },
+    recargar: cargarDatos,
+    'hoja-cerrar': cerrarHoja,
+    velo: function (el, e) { if (e.target === el) cerrarHoja(); },
+    'alumno-nuevo': function () { abrirHoja({ tipo: 'form', nuevo: true, folio: folioLibre(), nombre: '', curp: '', cm: '', ch: '', error: '', tras: null }); const n = $('#f-nombre'); if (n) n.focus(); },
+    'alumno-ver': function (el) { abrirHoja({ tipo: 'alumno', folio: el.dataset.f }); },
+    'alumno-editar': function () { const a = st.alumnos[st.hoja.folio]; if (a) abrirHoja({ tipo: 'form', nuevo: false, folio: a.folio, nombre: a.nombre || '', curp: '', cm: a.cm || '', ch: a.ch || '', error: '', tras: null }); },
+    'alumno-codigo': function () { abrirCodigo(st.hoja.folio); },
+    'alumno-invitar': function () { const a = st.alumnos[st.hoja.folio]; if (a) copiar(msgInvitacion(a), st.url ? 'Invitación copiada' : 'Copiada. Agrega el enlace de tu app en Ayuda'); },
+    'alumno-quitar-tel': function () {
+      const a = st.alumnos[st.hoja.folio]; if (!a) return;
+      abrirHoja({ tipo: 'confirmar', folio: a.folio, accion: 'quitar-tel', titulo: '¿Quitar el teléfono de ' + (a.nombre || a.folio) + '?', boton: 'Quitar teléfono',
+        texto: 'Tendrá que mandarte una solicitud nueva para recibir más códigos. El código que ya tenga sigue sirviendo hasta su fecha.' });
+    },
+    'alumno-eliminar': function () {
+      const a = st.alumnos[st.hoja.folio]; if (!a) return;
+      abrirHoja({ tipo: 'confirmar', folio: a.folio, accion: 'eliminar', titulo: '¿Eliminar a ' + (a.nombre || a.folio) + '?', boton: 'Eliminar alumno',
+        texto: 'Se borra de tu lista y ya no podrás darle códigos. El código que ya tenga sigue sirviendo hasta su fecha.' });
+    },
+    'confirmar-si': async function () {
+      const h = st.hoja, a = h && st.alumnos[h.folio]; if (!a) { cerrarHoja(); return; }
+      try {
+        if (h.accion === 'quitar-tel') { await guardarAlumno(Object.assign({}, a, { disp: '', dispDia: 0 })); toast('Teléfono quitado'); }
+        else if (h.accion === 'eliminar') { await db.doc('alumnos/' + a.folio).delete(); delete st.alumnos[a.folio]; st.lote = {}; prepararEnlace(); toast('Alumno eliminado'); }
+      } catch (e) { toast(SIN_GUARDAR); }
+      cerrarHoja(); pintar();
+    },
+    'form-guardar': guardarForm,
+    'sol-revisar': revisarSolicitud,
+    'sol-limpiar': function () { st.sol = { texto: '', res: null }; pintar(); },
+    'sol-agregar': function () { const r = st.sol.res; if (r) abrirHoja({ tipo: 'form', nuevo: true, folio: r.folio, nombre: '', curp: '', cm: '', ch: '', error: '', tras: 'solicitud' }); const n = $('#f-nombre'); if (n) n.focus(); },
+    'sol-registrar': registrarTelefono,
+    'sol-codigo': function () { const r = st.sol.res; if (r) { st.sol = { texto: '', res: null }; pintar(); abrirCodigo(r.folio); } },
+    'cod-copiar': function () { const h = st.hoja, a = h && st.alumnos[h.folio]; if (a && h.codigo) { copiar(msgCodigo(a, h.hasta, h.codigo), 'Mensaje copiado'); marcarEnviado(a.folio, h.hasta).then(pintar); } },
+    'cod-wa': function () { const h = st.hoja; if (h && h.codigo) marcarEnviado(h.folio, h.hasta).then(pintar); },
+    'lote-copiar': function (el) { const a = st.alumnos[el.dataset.f], c = st.lote[el.dataset.f]; if (a && c) { copiar(msgCodigo(a, st.loteHasta, c), 'Mensaje de ' + (a.nombre || a.folio) + ' copiado'); marcarEnviado(a.folio, st.loteHasta).then(pintar); } },
+    'lote-wa': function (el) { if (st.lote[el.dataset.f]) marcarEnviado(el.dataset.f, st.loteHasta).then(pintar); },
+    'url-guardar': async function () {
+      const u = String(st.urlBorrador === null ? st.url : st.urlBorrador).trim();
+      if (u && !/^https:\/\/[^\s]+$/.test(u)) { toast('El enlace debe empezar con https://'); return; }
+      const antes = st.url; st.url = u;
+      try { await guardarAjustes(); st.urlBorrador = null; prepararEnlace(); toast(u ? 'Enlace guardado' : 'Enlace borrado'); pintar(); }
+      catch (e) { st.url = antes; toast(SIN_GUARDAR); }
+    },
+    'clave-cambiar': function () { abrirHoja({ tipo: 'clave' }); }
+  };
+
+  /* ---------- eventos ---------- */
+  document.addEventListener('click', function (e) {
+    const el = e.target.closest ? e.target.closest('[data-act]') : null;
+    if (!el || el.disabled) return;
+    const f = ACC[el.dataset.act]; if (f) f(el, e);
+  });
+  document.addEventListener('input', function (e) {
+    const t = e.target;
+    if (t.id === 'sol') st.sol.texto = t.value;
+    else if (t.id === 'url') st.urlBorrador = t.value;
+    else if (t.dataset && t.dataset.campo && st.hoja) st.hoja[t.dataset.campo] = t.value;
+  });
+  document.addEventListener('change', function (e) {
+    const t = e.target;
+    if (t.id === 't-arch') { const a = t.files && t.files[0]; if (a && a.size < 2e6) a.text().then(function (x) { if (st.hoja) { st.hoja.texto = x; const c = $('#t-texto'); if (c) c.value = x; } }, function () { errPuerta('No pude leer ese archivo.'); }); }
+    else if (t.id === 'mes') { st.mes = Math.max(0, Math.min(cuantosMeses() - 1, +t.value || 0)); pintar(); const s = $('#mes'); if (s) { try { s.focus(); } catch (x) { /* sin foco */ } } }
+    else if (t.id === 'c-vig') cambiarVigencia(t.value);
+    else if (t.dataset && t.dataset.campo === 'fecha' && st.hoja) { st.hoja.fecha = t.value; cambiarVigencia('f'); }
+  });
+  document.addEventListener('submit', function (e) {
+    e.preventDefault();
+    const f = e.target.dataset ? e.target.dataset.form : '';
+    if (f === 'traer') traer(e.target); else if (f === 'lista') revisarRespaldo(e.target); else if (f === 'entrar') entrar(e.target); else if (f === 'instalar') instalar(e.target); else if (f === 'clave') cambiarClave(e.target);
+  });
+  document.addEventListener('keydown', function (e) { if (e.key === 'Escape' && st.hoja) { cerrarHoja(); e.preventDefault(); } });
+
+  if (LOCAL) {
+    let salio = 0;
+    document.addEventListener('visibilitychange', function () {
+      if (document.hidden) { salio = Date.now(); return; }
+      if (st.fase === 'abierto' && salio && Date.now() - salio > FUERA_MAX) cerrarPanel();
+    });
+    window.addEventListener('hashchange', function () { const p = Paq.leer(location.hash); if (p) { if (st.fase === 'abierto') cerrarPanel(); st.paq = p; st.trae = null; st.fase = 'traer'; pintar(); } });
+    window.addEventListener('beforeinstallprompt', function (e) { e.preventDefault(); instalador = e; pintarInstalar(); });
+    window.addEventListener('appinstalled', function () { instalador = null; pintarInstalar(); });
+    try { if (navigator.storage && navigator.storage.persist) navigator.storage.persist().catch(function () { /* el navegador decide */ }); } catch (e) { /* opcional */ }
+    try { if ('serviceWorker' in navigator) navigator.serviceWorker.register('sw.js').catch(function () { /* sin modo sin conexión */ }); } catch (e) { /* sin modo sin conexión */ }
+  }
+  (function () {
+    let hecho = false;
+    const ya = function (d) { if (hecho) return; hecho = true; if (d && TABS.indexOf(d.tab) >= 0) st.tab = d.tab; arrancar(); };
+    const hot = window.claude && window.claude.hot;
+    if (hot && typeof hot.ready === 'function') { try { hot.ready(ya); } catch (e) { /* arranca abajo */ } setTimeout(function () { ya({}); }, 1500); }
+    else ya((hot && hot.data) || {});
+  })();
+})();
+</script>
+</body>
+</html>

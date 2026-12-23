@@ -316,6 +316,7 @@ textarea.inp{min-height:110px;padding:12px 14px;font:400 13.500px/1.45 ui-monosp
 .tile-l{font-size:13px;color:var(--ink2);line-height:1.3}
 .tile-v{font-size:26px;font-weight:700;line-height:1.15}
 .tile-v small{font-size:14px;font-weight:500;color:var(--ink2)}
+.tile-v .palabra{font-size:19px;line-height:1.5}
 .tile-n{font-size:12.5px;color:var(--ink2)}
 .tabla-w{overflow-x:auto;background:var(--card);border:1px solid var(--line);border-radius:14px}
 table{width:100%;border-collapse:collapse;font-size:14px}
@@ -347,6 +348,14 @@ details.rev>summary::-webkit-details-marker{display:none}
 .rev-t{flex:1;min-width:0;font:400 15px/1.35 var(--f-read);overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
 details.rev[open] .rev-t{white-space:normal}
 .rev-c{padding:2px 14px 16px}
+/* ---------- propietario ---------- */
+.enlace.dueno{align-self:center;margin-top:10px;min-height:44px;color:var(--ink2);font-weight:500}
+.exp{gap:14px}
+.exp .fila-c{gap:2px}
+.exp .rev-t{white-space:normal;display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical}
+.exp details[open] .rev-t{display:none}
+.exp details[open]>summary{min-height:44px;padding-bottom:4px}
+.exp-ref{margin-top:12px;padding-top:10px;border-top:1px dashed var(--line)}
 /* ---------- sesión de preguntas ---------- */
 .sesion{height:100%;display:flex;flex-direction:column}
 .exbar{display:flex;align-items:center;gap:10px;flex:none;padding:8px 12px;border-bottom:1px solid var(--line)}
@@ -880,6 +889,8 @@ window.LutiCore = (function () {
      la llave pública: puede comprobar un código, no fabricarlo.
      Cada código vale para un folio, una CURP y un teléfono, hasta la
      fecha que indica, y trae (enmascarada) la llave que abre el banco.
+   - El PASE de propietario lo firma el mismo panel para un teléfono: abre
+     todo, sin folio, sin CURP y sin vencimiento.
    - El BANCO se cifra con una llave pública; para publicar preguntas
      nuevas no hace falta ningún secreto.
    ============================================================ */
@@ -893,6 +904,8 @@ window.LutiAcceso = (function () {
   const PREFIJO_FIRMA = enc.encode('LUTIMOCA-ACCESO-2|');
   const PREFIJO_MASCARA = enc.encode('LUTIMOCA-LLAVE-2|');
   const PREFIJO_BANCO = enc.encode('LUTIMOCA-BANCO-2|');
+  const PREFIJO_PASE = enc.encode('LUTIMOCA-PROPIETARIO-1|'), PREFIJO_MASCARA_PASE = enc.encode('LUTIMOCA-LLAVE-PROPIETARIO-1|');
+  const N_TELEFONO = 13, N_PASE = 97, C_TELEFONO = Math.ceil(N_TELEFONO * 8 / 5), C_PASE = Math.ceil(N_PASE * 8 / 5);
   const EC_FIRMA = { name: 'ECDSA', namedCurve: 'P-256' }, EC_BANCO = { name: 'ECDH', namedCurve: 'P-256' };
 
   /* ---------- texto <-> bytes ---------- */
@@ -1003,6 +1016,34 @@ window.LutiAcceso = (function () {
     return ok ? { hasta: hasta, d: xor(dm, await mascara(datos)) } : null;
   }
 
+  /* ---------- propietario ----------
+     La CLAVE DEL TELÉFONO (LUTI-D-…) es solo el identificador al azar de ese teléfono, con dos bytes de control.
+     El PASE (LUTI-P-…) se firma con otro prefijo: un código de alumno no sirve como pase, ni al revés. */
+  async function claveTelefono(disp) {
+    const b = new Uint8Array(N_TELEFONO); b[0] = 1; b.set(disp, 1);
+    const h = await sha256(b.slice(0, 11)); b[11] = h[0]; b[12] = h[1];
+    return 'LUTI-D-' + grupos(aB32(b));
+  }
+  async function leerTelefono(txt) {
+    const c = cuerpo(txt, 'D', C_TELEFONO), b = c && deB32(c, N_TELEFONO); if (!b || b[0] !== 1) return null;
+    const h = await sha256(b.slice(0, 11)); return h[0] === b[11] && h[1] === b[12] ? b.slice(1, 11) : null;
+  }
+  /* Solo el panel. `d` es la llave del banco (32 bytes); viaja enmascarada con el identificador del teléfono. */
+  async function firmarPase(privada, disp, d) {
+    const dm = xor(d, await sha256(une(PREFIJO_MASCARA_PASE, disp)));
+    const firma = new Uint8Array(await crypto.subtle.sign({ name: 'ECDSA', hash: 'SHA-256' }, privada, une(PREFIJO_PASE, disp, dm)));
+    const b = new Uint8Array(N_PASE); b[0] = 3; b.set(dm, 1); b.set(firma, 33);
+    return 'LUTI-P-' + grupos(aB32(b));
+  }
+  function paseCompleto(txt) { const c = cuerpo(txt, 'P', C_PASE), b = c && deB32(c, N_PASE); return !!(b && b[0] === 3); }
+  /* La app: {d} si el pase fue firmado para este teléfono; si no, null. */
+  async function verificarPase(publica, txt, disp) {
+    const c = cuerpo(txt, 'P', C_PASE), b = c && deB32(c, N_PASE); if (!b || b[0] !== 3) return null;
+    const dm = b.slice(1, 33), firma = b.slice(33);
+    const ok = await crypto.subtle.verify({ name: 'ECDSA', hash: 'SHA-256' }, publica, firma, une(PREFIJO_PASE, disp, dm));
+    return ok ? { d: xor(dm, await sha256(une(PREFIJO_MASCARA_PASE, disp))) } : null;
+  }
+
   /* ---------- banco cifrado ---------- */
   async function llaveSobre(compartido, epk) {
     return crypto.subtle.importKey('raw', await sha256(une(PREFIJO_BANCO, compartido, epk)), 'AES-GCM', false, ['encrypt', 'decrypt']);
@@ -1032,6 +1073,7 @@ window.LutiAcceso = (function () {
     limpiaCurp: limpiaCurp, curpValida: curpValida, curpOculta: curpOculta, folioValido: folioValido, huellaCurp: huellaCurp,
     nuevoDispositivo: nuevoDispositivo, crearSolicitud: crearSolicitud, leerSolicitud: leerSolicitud,
     importarPublica: importarPublica, importarPrivada: importarPrivada, firmarCodigo: firmarCodigo, verificarCodigo: verificarCodigo, codigoCompleto: codigoCompleto,
+    claveTelefono: claveTelefono, leerTelefono: leerTelefono, firmarPase: firmarPase, paseCompleto: paseCompleto, verificarPase: verificarPase,
     cerrarSobre: cerrarSobre, abrirSobre: abrirSobre
   };
 })();
@@ -1056,7 +1098,7 @@ window.LutiAcceso = (function () {
   const META_DIARIA = 10;   // preguntas al día para mantener la racha
   const LETRAS = 'ABCD';
   const NOMBRE_MODO = { sim: 'Simulacro', diag: 'Diagnóstico', mat: 'Examen de materia', prac: 'Práctica', repaso: 'Repaso de errores' };
-  const RUTAS = ['inicio', 'practicar', 'simulacro', 'avance', 'mas', 'meta', 'cuaderno', 'banco', 'datos', 'acceso'];
+  const RUTAS = ['inicio', 'practicar', 'simulacro', 'avance', 'mas', 'meta', 'cuaderno', 'banco', 'explorar', 'datos', 'acceso'];
 
   let state = estadoNuevo();
   let banco = C.indexar([]);
@@ -1081,6 +1123,7 @@ window.LutiAcceso = (function () {
         nombre: String(s.perfil.nombre || '').slice(0, 40), opciones: ops,
         fecha: /^\d{4}-\d{2}-\d{2}$/.test(s.perfil.fecha || '') ? s.perfil.fecha : '', creado: +s.perfil.creado || Date.now()
       };
+      if (b.perfil && s.perfil.ej) b.perfil.ej = 1; // meta de ejemplo con la que entra el propietario
     }
     b.borrador = s.borrador && typeof s.borrador === 'object' ? s.borrador : null;
     b.q = objeto(s.q); b.nb = objeto(s.nb); b.grad = +s.grad || 0; b.dias = objeto(s.dias);
@@ -1109,7 +1152,7 @@ window.LutiAcceso = (function () {
   /* ---------- utilidades de vista ---------- */
   const fFecha = (function () { try { return new Intl.DateTimeFormat('es-MX', { day: 'numeric', month: 'short' }); } catch (e) { return null; } })();
   function fecha(ts) { const d = new Date(ts); return fFecha ? fFecha.format(d).replace('.', '') : d.getDate() + '/' + (d.getMonth() + 1); }
-  function plural(n, uno, varios) { return n + ' ' + (n === 1 ? uno : varios); }
+  function plural(n, uno, varios) { return String(n).replace(/\B(?=(\d{3})+$)/g, ',') + ' ' + (n === 1 ? uno : varios); }
   /* Texto corrido de un enunciado, sin marcas de formato, para listas y resúmenes. */
   function recorta(t, n) {
     const SUP = { '0': '⁰', '1': '¹', '2': '²', '3': '³', '4': '⁴', '5': '⁵', '6': '⁶', '7': '⁷', '8': '⁸', '9': '⁹', '-': '⁻', '−': '⁻' };
@@ -1255,7 +1298,7 @@ window.LutiAcceso = (function () {
         (faltan !== null && faltan >= 0 ? '<span>' + ic('calendario') + (faltan === 0 ? '<strong>Tu examen es hoy</strong>' : 'Faltan <strong>' + plural(faltan, 'día', 'días') + '</strong> para tu examen') + '</span>' : '') + '</div>' +
       (a ? '<section class="card pendiente"><h2 class="t3">Tienes un ' + NOMBRE_MODO[a.modo].toLowerCase() + ' sin terminar</h2><p class="texto">Vas en la pregunta ' + (a.i + 1) + ' de ' + a.ids.length + '.</p>' +
         '<button class="btn" data-act="continuar">Continuar</button></section>' : '') +
-      avisoAcceso() + avisos() +
+      avisoAcceso() + tarjetaDueno() + avisos() +
       '<section class="bloque"><div><h2 class="t2">Trabaja por materia</h2><p class="nota">Elige una de las 10 para practicar o hacer su examen.</p></div>' + tilesMaterias(null) + '</section>' +
       '<section class="card"><h2 class="t2">Examen simulacro</h2><p class="texto">' + (nS >= C.TOTAL || ui.cargando ? 'Las 128 preguntas en 3 horas, como el examen real.'
         : 'Todas las materias con reloj, como el examen real. Con el banco actual son ' + plural(nS, 'pregunta', 'preguntas') + ' en ' + C.reloj(C.tiempoExamen(nS)) + '.') + '</p>' +
@@ -1384,14 +1427,15 @@ window.LutiAcceso = (function () {
   }
 
   /* ---------- resultado de un examen o una ronda ---------- */
+  /* d: la respuesta que dio el alumno; sin d (propietario) solo se muestra la correcta. */
   function htmlRevision(q, d) {
-    const elegida = d[1];
+    const elegida = d ? d[1] : -1;
     return '<div class="q">' + (q.tt ? '' : lectura(q)) + '<div class="q-enun">' + fmt(q.p) + '</div>' + (q.tt ? lectura(q) : '') + figP(q) +
       '<div class="opts">' + q.o.map(function (t, i) {
         return '<div class="opt fija' + (i === q.c ? ' ok' : i === elegida ? ' mal' : '') + '"><span class="oval">' + LETRAS[i] + '</span><span class="opt-t">' + figO(q, i) + fmt(t) +
           (i === q.c ? ' <span class="sr">(correcta)</span>' : i === elegida ? ' <span class="sr">(tu respuesta)</span>' : '') + '</span></div>';
       }).join('') + '</div>' +
-      '<p class="retro-n">' + (elegida < 0 ? 'La dejaste en blanco.' : 'Elegiste ' + LETRAS[elegida] + (d[3] ? ' y marcaste que la adivinaste' : '') + '.') + ' La correcta es ' + LETRAS[q.c] + '.</p>' +
+      '<p class="retro-n">' + (!d ? '' : elegida < 0 ? 'La dejaste en blanco.' : 'Elegiste ' + LETRAS[elegida] + (d[3] ? ' y marcaste que la adivinaste' : '') + '.') + (d ? ' ' : '') + 'La correcta es ' + LETRAS[q.c] + '.</p>' +
       (q.e ? '<div class="retro-e">' + fmt(q.e) + '</div>' : '') + '</div>';
   }
   function temasDe(det) { // aciertos por tema dentro de un examen, en el orden en que salieron
@@ -1561,8 +1605,8 @@ window.LutiAcceso = (function () {
     return '<div class="vista"><h1 class="t1">Más</h1><div class="lista">' +
       fila('meta', 'meta', 'Tu meta', esc(ops[0].n) + (ops.length > 1 ? ' y ' + plural(ops.length - 1, 'opción', 'opciones') + ' más' : '')) +
       fila('cuaderno', 'cuaderno', 'Cuaderno de errores', pend ? plural(pend, 'pregunta', 'preguntas') + ' para repasar hoy' : 'Al corriente') +
-      fila('acceso', 'llave', 'Mi acceso', 'Vigente hasta el ' + fechaDia(acceso.hasta)) +
-      (ui.admin ? fila('banco', 'banco', 'Banco de preguntas', plural(banco.total, 'pregunta cargada', 'preguntas cargadas')) : '') +
+      fila('acceso', 'llave', 'Mi acceso', acceso.dueno ? 'Propietario, no vence' : 'Vigente hasta el ' + fechaDia(acceso.hasta)) +
+      (ui.admin ? fila('explorar', 'banco', 'Todas las preguntas', 'Con su respuesta y explicación') + fila('banco', 'banco', 'Banco de preguntas', plural(banco.total, 'pregunta cargada', 'preguntas cargadas')) : '') +
       fila('datos', 'respaldo', 'Respaldo y datos', nube.listo ? 'Tu avance se respalda en tu cuenta' : 'Tu avance vive en este dispositivo') + '</div>' +
       '<div id="inst" data-antes="0">' + htmlInstalar(false) + '</div>' +
       '<section class="bloque"><h2 class="t2">Acerca de Lutimoca</h2><p class="nota">Plataforma independiente de práctica para el examen de ingreso a bachillerato de la UNAM y el IPN. No está afiliada a la UNAM, al IPN ni al ECOEMS.</p>' +
@@ -1633,11 +1677,14 @@ window.LutiAcceso = (function () {
   const A = window.LutiAcceso, LL = window.LUTI_LLAVES || {};
   const EN_CLAUDE = !!window.claude;   // dentro de Claude no hay instalación ni trabajo sin conexión
   const LS_ACC = 'lutimoca.acceso.v1', LS_DISP = 'lutimoca.dispositivo';
+  const LS_PASE = 'lutimoca.propietario';   // pase de propietario: lo pone el panel instalado en este mismo teléfono, o se pega a mano
+  const PANEL = '../ecoems-panel/';         // el panel, en la versión alojada
   const WHATSAPP = '';                 // WhatsApp de Lutimoca con lada (por ejemplo 5215512345678). Vacío: el alumno elige el chat.
   const acceso = {
     ok: false, revisando: true, sinMemoria: false,
     reg: null,        // {folio, ch: huella de la CURP, cm: CURP oculta, lic: código guardado, visto: último día visto}
-    hasta: null, d: null, hoy: 0, paso: 'datos', error: '', motivo: '', solicitud: '', curp: '', folio: '', codigo: '', dispTemp: null, sinInstalar: false
+    hasta: null, d: null, hoy: 0, paso: 'datos', error: '', motivo: '', solicitud: '', curp: '', folio: '', codigo: '', dispTemp: null, sinInstalar: false,
+    dueno: false, clave: '', pase: '', paseTemp: ''   // propietario: entra con un pase firmado por el panel, sin CURP ni vencimiento
   };
   let sobre = null, cargandoSobre = null, llavePublica = null, instalador = null;
 
@@ -1682,12 +1729,40 @@ window.LutiAcceso = (function () {
     if (!r) { acceso.solicitud = ''; return Promise.resolve(); }
     return A.crearSolicitud(r.folio, A.deHex(r.ch), dispositivo()).then(function (s) { acceso.solicitud = s; }, function () { acceso.solicitud = ''; });
   }
-  /* ¿Hay un código guardado, firmado para este teléfono y todavía vigente? */
+  /* ---------- propietario ---------- */
+  function leerPase() { try { return acceso.paseTemp || localStorage.getItem(LS_PASE) || ''; } catch (e) { return acceso.paseTemp; } }
+  function guardarPase(txt) {
+    acceso.paseTemp = '';
+    try { if (txt) localStorage.setItem(LS_PASE, txt); else localStorage.removeItem(LS_PASE); } catch (e) { acceso.paseTemp = txt; acceso.sinMemoria = !!txt; }
+  }
+  /* ¿Este teléfono tiene un pase firmado por el panel para él? Uno copiado de otro teléfono o inventado no pasa. */
+  function revisarPase() {
+    const txt = leerPase(); acceso.dueno = false; ui.admin = !!ui.editor;
+    if (!txt) return Promise.resolve(false);
+    return publica().then(function (pub) { return A.verificarPase(pub, txt, dispositivo()); }).then(function (v) {
+      if (!v) return false;
+      acceso.ok = true; acceso.dueno = true; acceso.d = v.d; acceso.hasta = null; acceso.error = ''; acceso.motivo = ''; ui.admin = true;
+      metaDueno(); return true;
+    }).catch(function () { return false; });
+  }
+  /* El propietario entra directo a la app, sin contestar la meta: se pone una de ejemplo que puede cambiar.
+     No sube la revisión, para que un avance guardado en su cuenta siempre gane. */
+  function metaDueno() {
+    if (state.perfil) return;
+    state.perfil = { nombre: '', opciones: [C.PLANTELES[0].id], fecha: '', creado: Date.now(), ej: 1 };
+    state.borrador = null; if (ui.vista === 'meta') ui.vista = 'inicio';
+    guardarLocal();
+  }
+  /* Primero el pase de propietario; si no hay, el código del alumno. */
   function revisarAcceso() {
-    const r = acceso.reg;
     acceso.ok = false; acceso.d = null; acceso.hasta = null; acceso.motivo = '';
-    if (!r) { acceso.paso = 'datos'; return Promise.resolve(false); }
-    acceso.paso = 'codigo';
+    return revisarPase().then(function (si) { return si || revisarCodigo(); });
+  }
+  /* ¿Hay un código guardado, firmado para este teléfono y todavía vigente? */
+  function revisarCodigo() {
+    const r = acceso.reg;
+    if (acceso.paso !== 'dueno') acceso.paso = r ? 'codigo' : 'datos';
+    if (!r) return Promise.resolve(false);
     if (!r.lic) return Promise.resolve(false);
     return publica().then(function (pub) { return A.verificarCodigo(pub, r.lic, r.folio, A.deHex(r.ch), dispositivo()); }).then(function (v) {
       acceso.hoy = diaLocal();
@@ -1718,6 +1793,16 @@ window.LutiAcceso = (function () {
       if (ok) return abrirBanco().then(function () { ui.cargando = false; pintar(); });
       ui.enSesion = false; ui.vista = 'acceso'; pintar();
     });
+  }
+  /* El panel acaba de dar el pase (con la app abierta o al volver a ella): entra sin pedir nada. */
+  function buscarPase() {
+    if (acceso.dueno || acceso.revisando || !leerPase()) return;
+    revisarPase().then(function (si) { if (si) entrarConPase(); });
+  }
+  function entrarConPase() {
+    acceso.paso = acceso.reg ? 'codigo' : 'datos'; acceso.pase = ''; ui.cargando = true;
+    toast('Entraste como propietario');
+    return abrirBanco().then(function () { ui.cargando = false; ir('inicio'); });
   }
 
   /* ---------- banco cifrado ---------- */
@@ -1770,9 +1855,21 @@ window.LutiAcceso = (function () {
     return '<div class="campo"><label for="a-cod">' + etiqueta + '</label>' +
       '<textarea class="inp cod" id="a-cod" data-acc="codigo" rows="5" autocomplete="off" autocorrect="off" autocapitalize="characters" spellcheck="false" placeholder="LUTI-C-…">' + esc(acceso.codigo) + '</textarea></div>';
   }
+  function enlaceDueno() { return '<button class="enlace dueno" data-act="acc-dueno">Soy el propietario</button>'; }
+  function vPropietario(sinMemoria) {
+    return '<div class="vista"><button class="enlace volver" data-act="acc-alumno">' + ic('ant') + 'Volver</button>' +
+      '<div class="bloque"><h1 class="t1">Entrar como propietario</h1><p class="texto">Sin CURP, sin folio y sin código del mes. Solo tu panel puede autorizarlo.</p></div>' + sinMemoria +
+      (EN_CLAUDE ? '' : '<section class="card"><h2 class="t3">Si tu panel está instalado en este celular</h2><p class="texto">Ábrelo, escribe tu contraseña y toca <strong>Abrir app</strong>. Entras directo.</p></section>') +
+      '<section class="card"><h2 class="t3">' + (EN_CLAUDE ? 'Con un código de tu panel' : 'Si no, con un código') + '</h2>' +
+        '<p class="texto">1. Copia la clave de este teléfono.</p><p class="codigo">' + esc(acceso.clave) + '</p><button class="btn b2" data-act="acc-clave">Copiar clave</button>' +
+        '<p class="texto">2. En tu panel, pégala en la pestaña Solicitud. Te da tu código de propietario.</p>' +
+        '<div class="campo"><label for="a-pase">3. Pega aquí ese código</label><textarea class="inp cod" id="a-pase" data-acc="pase" rows="5" autocomplete="off" autocorrect="off" autocapitalize="characters" spellcheck="false" placeholder="LUTI-P-…">' + esc(acceso.pase) + '</textarea></div>' +
+        htmlError() + '<button class="btn ancho" data-act="acc-pase">Entrar</button></section></div>';
+  }
   function vCandado() {
     const r = acceso.reg;
     const sinMemoria = acceso.sinMemoria ? '<div class="aviso">' + ic('alerta') + '<div><strong>Este navegador no está guardando datos.</strong> Tu registro se perdería al cerrar. Abre la app en Chrome o Safari, sin modo incógnito.</div></div>' : '';
+    if (acceso.paso === 'dueno') return vPropietario(sinMemoria);
     if (!r || acceso.paso === 'datos') {
       const esperaInstalar = !EN_CLAUDE && esIOS() && !instalada() && !acceso.sinInstalar;
       return '<div class="vista"><div class="bloque"><h1 class="t1">Registra tu acceso</h1><p class="texto">Escribe tu CURP y el folio de 3 números que te dio tu maestro(a).</p></div>' + sinMemoria +
@@ -1781,7 +1878,7 @@ window.LutiAcceso = (function () {
           : '<div class="campo"><label for="a-curp">CURP</label><input class="inp" id="a-curp" data-acc="curp" maxlength="18" autocomplete="off" autocorrect="off" autocapitalize="characters" spellcheck="false" placeholder="18 caracteres" value="' + esc(acceso.curp) + '"></div>' +
             '<div class="campo corto"><label for="a-folio">Folio</label><input class="inp" id="a-folio" data-acc="folio" maxlength="3" inputmode="numeric" autocomplete="off" placeholder="3 números" value="' + esc(acceso.folio) + '"></div>' +
             htmlError() + '<button class="btn ancho" data-act="acc-continuar">Continuar</button>' +
-            '<p class="nota">Tu CURP completa no se guarda ni se envía: solo se usa para crear tu solicitud.</p>') + '</div>';
+            '<p class="nota">Tu CURP completa no se guarda ni se envía: solo se usa para crear tu solicitud.</p>') + enlaceDueno() + '</div>';
     }
     return '<div class="vista"><div class="bloque"><h1 class="t1">' + (r.lic ? 'Renueva tu acceso' : 'Pide tu código de acceso') + '</h1>' +
       '<p class="texto">Tu código solo funciona en este teléfono y con tu folio.</p></div>' + sinMemoria +
@@ -1789,9 +1886,21 @@ window.LutiAcceso = (function () {
       '<section class="card"><h2 class="t3">1. Envía tu solicitud a tu maestro(a)</h2><p class="nota">Folio ' + r.folio + ' · ' + esc(r.cm || '') + '</p>' + htmlSolicitud() + '</section>' +
       '<section class="card"><h2 class="t3">2. Pega el código que te responda</h2>' + htmlCampoCodigo('Código de acceso') + htmlError() +
         '<button class="btn ancho" data-act="acc-entrar">Entrar</button></section>' +
-      '<button class="enlace" data-act="acc-cambiar" style="align-self:flex-start">Usar otra CURP o folio</button></div>';
+      '<button class="enlace" data-act="acc-cambiar" style="align-self:flex-start">Usar otra CURP o folio</button>' + enlaceDueno() + '</div>';
+  }
+  /* En la pantalla de inicio del propietario. */
+  function tarjetaDueno() {
+    if (!acceso.dueno) return '';
+    return '<section class="card"><h2 class="t2">Modo propietario</h2><p class="texto">Tienes todo abierto y sin vencimiento.' +
+      (state.perfil && state.perfil.ej ? ' Entraste con ' + esc(meta().n) + ' como meta de ejemplo. <button class="enlace" data-act="ir" data-v="meta">Cambiarla</button>' : '') + '</p>' +
+      '<div class="botones"><button class="btn b2" data-act="ir" data-v="explorar">Ver todas las preguntas</button>' + (EN_CLAUDE ? '' : '<a class="btn b2" href="' + PANEL + '" target="_blank" rel="noopener">Abrir mi panel</a>') + '</div></section>' +
+      '<div id="inst" data-antes="0">' + htmlInstalar(false) + '</div>';
   }
   function vMiAcceso() {
+    if (acceso.dueno) return '<div class="vista">' + volver('mas', 'Más') + '<div class="bloque"><h1 class="t1">Mi acceso</h1></div>' +
+      '<div class="tiles">' + tile('Entras como', '<span class="palabra">Propietario</span>', 'Sin CURP ni folio') + tile('Vigencia', '<span class="palabra">No vence</span>', 'Solo en este teléfono') + '</div>' +
+      (EN_CLAUDE ? '' : '<section class="card"><h2 class="t2">Tu panel</h2><p class="texto">Ahí das de alta alumnos y mandas los códigos del mes.</p><a class="btn b2" href="' + PANEL + '" target="_blank" rel="noopener">Abrir mi panel</a></section>') +
+      '<section class="card"><h2 class="t2">Quitar este acceso</h2><p class="texto">Hazlo antes de vender o prestar el teléfono. Tu avance no se borra y puedes volver a entrar desde tu panel.</p><button class="btn rojo" data-act="acc-quitar-pase">Quitar acceso de propietario</button></section></div>';
     const r = acceso.reg, quedan = acceso.hasta - acceso.hoy;
     return '<div class="vista">' + volver('mas', 'Más') + '<div class="bloque"><h1 class="t1">Mi acceso</h1></div>' +
       '<div class="tiles">' + tile('Folio', r.folio, esc(r.cm || '')) + tile('Vigente hasta', fechaCorta(acceso.hasta), quedan <= 0 ? 'Termina hoy' : 'Quedan ' + plural(quedan, 'día', 'días')) + '</div>' +
@@ -1835,6 +1944,31 @@ window.LutiAcceso = (function () {
       return abrirBanco().then(function () { ui.cargando = false; ir(state.perfil ? 'inicio' : 'meta'); });
     }).catch(function () { acceso.error = 'Este navegador no pudo comprobar el código. Ábrela en Chrome o Safari actualizados.'; pintar(); });
   }
+  function accPropietario() {
+    A.claveTelefono(dispositivo()).then(function (c) { acceso.clave = c; acceso.paso = 'dueno'; acceso.error = ''; ui.vista = 'acceso'; pintar(); },
+      function () { acceso.error = 'Este navegador no pudo crear la clave. Abre la app en Chrome o Safari actualizados.'; pintar(); });
+  }
+  function accPase() {
+    const txt = String(acceso.pase || '').trim(), falla = function (t) { acceso.error = t; pintar(); enfocar('#a-pase'); };
+    if (!txt) { falla('Pega el código que te dio tu panel.'); return; }
+    if (!A.paseCompleto(txt)) { falla('Ese texto no trae un código de propietario completo. Cópialo entero, desde LUTI-P hasta el final.'); return; }
+    publica().then(function (pub) { return A.verificarPase(pub, txt, dispositivo()); }).then(function (v) {
+      if (!v) { falla('Ese código no es para este teléfono. Crea uno en tu panel con la clave de arriba.'); return; }
+      guardarPase(txt);
+      return revisarAcceso().then(function (ok) { nubeAccesoGuardar(); return ok ? entrarConPase() : pintar(); });
+    }).catch(function () { falla('Este navegador no pudo comprobar el código. Abre la app en Chrome o Safari actualizados.'); });
+  }
+  function accQuitarPase() {
+    dialogo({
+      titulo: '¿Quitar el acceso de propietario?', cuerpo: '<p>Este teléfono volverá a pedir CURP, folio y código del mes. Tu avance no se borra.</p>',
+      botones: [{ t: 'Sí, quitar', cls: 'rojo', v: 1 }, { t: 'Cancelar', cls: 'b2', v: 0 }]
+    }).then(function (v) {
+      if (v !== 1) return;
+      guardarPase(''); acceso.paso = acceso.reg ? 'codigo' : 'datos'; nubeAccesoGuardar();
+      if (state.perfil && state.perfil.ej) { state.perfil = null; guardarLocal(); } // la meta de ejemplo no se le queda a un alumno
+      return revisarAcceso().then(function (ok) { ui.enSesion = false; ui.vista = ok ? 'inicio' : 'acceso'; pintar(); });
+    });
+  }
   function accCambiar() {
     dialogo({
       titulo: '¿Registrar otra CURP o folio?', cuerpo: '<p>Se borra el registro de este teléfono y tendrás que pedir un código nuevo. Tu avance no se borra.</p>',
@@ -1852,16 +1986,24 @@ window.LutiAcceso = (function () {
      (el dueño) conserva así su registro y su código entre visitas. Fuera de Claude no se usa. */
   function nubeAccesoGuardar() {
     const ref = nube.acc; if (!ref) return;
-    const p = acceso.reg ? ref.set({ v: 1, d: A.aB32(dispositivo()), r: JSON.stringify(acceso.reg) }) : ref.delete();
+    const pase = leerPase();
+    const p = acceso.reg || pase ? ref.set({ v: 1, d: A.aB32(dispositivo()), r: acceso.reg ? JSON.stringify(acceso.reg) : '', p: pase }) : ref.delete();
     Promise.resolve(p).catch(function () { /* sin permiso de escritura: queda solo en este navegador */ });
   }
   function nubeAccesoTraer() {
     const ref = nube.acc; if (!ref) return;
     ref.get().then(function (snap) {
-      if (!snap.exists) { if (acceso.reg && !(snap.metadata && snap.metadata.fromCache)) nubeAccesoGuardar(); return; }
+      if (!snap.exists) { if ((acceso.reg || leerPase()) && !(snap.metadata && snap.metadata.fromCache)) nubeAccesoGuardar(); return; }
       const x = snap.data() || {}; let reg = null;
       try { reg = JSON.parse(x.r); } catch (e) { reg = null; }
-      const disp = A.deB32(String(x.d || ''), 10);
+      const disp = A.deB32(String(x.d || ''), 10), pase = typeof x.p === 'string' ? x.p : '';
+      if (disp && pase && !acceso.ok && !leerPase()) { // el navegador de Claude olvidó el pase del propietario: se recupera de su cuenta
+        try { localStorage.setItem(LS_DISP, A.aB32(disp)); } catch (e) { /* queda en memoria */ }
+        acceso.dispTemp = disp; if (registroValido(reg)) { acceso.reg = reg; guardarRegistro(); }
+        guardarPase(pase);
+        revisarAcceso().then(function (ok) { if (!ok) { pintar(); return; } return abrirBanco().then(function () { ui.cargando = false; if (ui.vista === 'acceso') ui.vista = 'inicio'; pintar(); toast('Recuperé tu acceso'); }); });
+        return;
+      }
       if (!registroValido(reg) || !disp) return;
       const mismo = acceso.reg && acceso.reg.lic === reg.lic && acceso.reg.folio === reg.folio && acceso.reg.ch === reg.ch && A.iguales(disp, dispositivo());
       if (mismo) return;
@@ -1885,7 +2027,7 @@ window.LutiAcceso = (function () {
     if (EN_CLAUDE || instalada()) return '';
     const como = instalador ? '<button class="btn' + (antes ? ' b2' : '') + '" data-act="instalar">Instalar la app</button>'
       : esIOS() ? '<p class="texto">En Safari, toca <strong>Compartir</strong> y luego <strong>Agregar a inicio</strong>. Después ábrela desde su ícono.</p>'
-        : '<p class="texto">Abre el menú del navegador (⋮) y elige <strong>Instalar app</strong> o <strong>Agregar a pantalla principal</strong>.</p>';
+        : '<p class="texto">Abre el menú del navegador (⋮) y elige <strong>Instalar app</strong> o <strong>Agregar a pantalla principal</strong>. Si no aparece, ábrela en Chrome.</p>';
     return '<section class="card"><h2 class="t2">' + (antes ? 'Primero instala la app' : 'Instala la app') + '</h2>' +
       (antes ? '<p class="texto">Tu acceso queda ligado al lugar donde te registres. Instálala y regístrate desde su ícono.</p>' : '<p class="texto">Queda en tu pantalla de inicio con su ícono y abre sin conexión.</p>') + como + '</section>';
   }
@@ -1898,9 +2040,77 @@ window.LutiAcceso = (function () {
     try { if (navigator.storage && navigator.storage.persist) navigator.storage.persist().catch(function () { /* el navegador decide */ }); } catch (e) { /* el navegador decide */ }
   }
 
+  /* ============================================================
+     Solo el propietario: todas las preguntas del banco con su respuesta,
+     por materia, tema y nivel, o buscando una palabra.
+     ============================================================ */
+  const EXP_TANDA = 25, EXP_NIVELES = ['Fácil', 'Medio', 'Difícil'];
+  const exp = { m: '', tema: '', niv: '', q: '', n: EXP_TANDA, t: 0 };
+  let expTexto = null, expDe = null;      // texto sin acentos de cada pregunta, y el banco del que salió
+
+  function plano(t) { return String(t || '').normalize('NFD').replace(/[\u0300-\u036f]/g, '').toLowerCase(); }
+  function textoBusqueda(q) {
+    if (expDe !== banco) { expTexto = {}; expDe = banco; }
+    return expTexto[q.id] || (expTexto[q.id] = plano([q.p, q.texto, q.o.join(' '), q.e, q.tema].map(function (t) { return recorta(t || '', 1e5); }).join(' ')));
+  }
+  /* «Matemáticas, tema 2.7, ejercicio 14»: sirve para ubicarla en la guía o para pedir una corrección. */
+  function referencia(q) {
+    const r = /^[a-z]+\d+-.+-(\d+)$/.exec(q.id), t = q.tema.split(' ')[0];
+    return MAT[q.m].n + ', ' + (/^(\d+(\.\d+)*|★)$/.test(t) ? 'tema ' + (t === '★' ? q.tema.slice(2) : t) : q.tema) + (r ? ', ejercicio ' + r[1] : q.muestra ? ' (pregunta de ejemplo)' : '');
+  }
+  function exploradas() {
+    const palabras = plano(exp.q).split(/\s+/).filter(Boolean);
+    let L = exp.m ? (banco.byM[exp.m] || []) : [].concat.apply([], M.map(function (m) { return banco.byM[m.k] || []; }));
+    if (exp.m && exp.tema) L = L.filter(function (q) { return q.tema === exp.tema; });
+    if (exp.niv) L = L.filter(function (q) { return q.sub === exp.niv; });
+    if (palabras.length) L = L.filter(function (q) { const t = textoBusqueda(q); return palabras.every(function (w) { return t.indexOf(w) >= 0; }); });
+    return L;
+  }
+  function htmlExploradas() {
+    const L = exploradas();
+    if (!L.length) return vacio('Ninguna pregunta coincide. Prueba con otra palabra o quita un filtro.', '');
+    return '<p class="nota" role="status">' + plural(L.length, 'pregunta', 'preguntas') + (L.length === 1 ? '. Tócala' : '. Toca una') + ' para verla completa.</p>' +
+      '<div class="lista">' + L.slice(0, exp.n).map(function (q) {
+        const num = (/-(\d+)$/.exec(q.id) || [])[1] || '', nivel = q.muestra ? 'De ejemplo' : EXP_NIVELES.indexOf(q.sub) >= 0 ? q.sub : '';
+        const donde = (exp.m ? [] : [MAT[q.m].n]).concat(exp.m && exp.tema ? [] : [q.tema]).join(', ');
+        return '<details class="rev" data-exp="' + esc(q.id) + '"><summary>' + (num ? '<span class="rev-n">' + num + '</span>' : '') + '<span class="fila-c"><span class="rev-t">' + esc(recorta(q.p, 110)) + '</span>' +
+          '<span class="fila-s">' + esc([donde, nivel].filter(Boolean).join(' · ')) + '</span></span></summary><div class="rev-c"></div></details>';
+      }).join('') + '</div>' + (L.length > exp.n ? '<button class="btn b2 ancho" data-act="exp-mas">Ver ' + Math.min(EXP_TANDA, L.length - exp.n) + ' más</button>' : '');
+  }
+  /* Al ver más, las que ya estaban abiertas siguen abiertas. */
+  function pintarExplorador() {
+    const caja = $('#exp-lista'); if (!caja) return;
+    const abiertas = Array.prototype.map.call(caja.querySelectorAll('details[open]'), function (d) { return d.dataset.exp; });
+    caja.innerHTML = htmlExploradas();
+    caja.querySelectorAll('details').forEach(function (d) { if (abiertas.indexOf(d.dataset.exp) >= 0) d.open = true; });
+  }
+  function abrirExplorada(d) {
+    const c = $('.rev-c', d), q = banco.byId[d.dataset.exp];
+    if (!c || !q || c.firstChild) return;
+    c.innerHTML = htmlRevision(q) + '<p class="nota exp-ref">' + esc(referencia(q)) + '. <button class="enlace" data-act="exp-ref" data-id="' + esc(q.id) + '">Copiar referencia</button></p>';
+  }
+  function vExplorar() {
+    const temas = exp.m ? Object.keys(banco.temas[exp.m] || {}).sort(function (a, b) { return ordenTema(a).localeCompare(ordenTema(b), 'es', { numeric: true }); }) : [];
+    return '<div class="vista">' + volver('mas', 'Más') +
+      '<div class="bloque"><h1 class="t1">Todas las preguntas</h1><p class="nota">Solo tú, como propietario, ves esta pantalla. Si algo está mal, copia la referencia y mándasela a Claude.</p></div>' +
+      '<div class="campo"><label for="exp-m">Materia</label><select class="inp" id="exp-m"><option value="">Todas</option>' + M.map(function (m) {
+        return '<option value="' + m.k + '"' + (exp.m === m.k ? ' selected' : '') + '>' + m.n + ' (' + (banco.byM[m.k] || []).length + ')</option>';
+      }).join('') + '</select></div>' +
+      (temas.length > 1 ? '<div class="campo"><label for="exp-tema">Tema</label><select class="inp" id="exp-tema"><option value="">Todos</option>' + temas.map(function (t) {
+        return '<option value="' + esc(t) + '"' + (exp.tema === t ? ' selected' : '') + '>' + esc(t) + '</option>';
+      }).join('') + '</select></div>' : '') +
+      '<div class="seg" role="group" aria-label="Nivel">' + [''].concat(EXP_NIVELES).map(function (n) {
+        return '<button data-act="exp-nivel" data-v="' + n + '" aria-pressed="' + (exp.niv === n) + '">' + (n || 'Todos') + '</button>';
+      }).join('') + '</div>' +
+      '<div class="campo"><label for="exp-q">Buscar una palabra</label><input class="inp" id="exp-q" type="search" autocomplete="off" autocapitalize="none" spellcheck="false" placeholder="Por ejemplo: índice, tangente" value="' + esc(exp.q) + '"></div>' +
+      '<div id="exp-lista" class="bloque exp">' + htmlExploradas() + '</div></div>';
+  }
+
   /* ---------- pintar y navegar ---------- */
-  const VISTAS = { inicio: vInicio, practicar: vPracticar, materia: vMateria, simulacro: vSimulacro, resultado: vResultado, avance: vAvance, mas: vMas, meta: vConfig, cuaderno: vCuaderno, banco: vBanco, datos: vDatos, acceso: vMiAcceso };
-  const TAB_DE = { inicio: 'inicio', practicar: 'practicar', materia: 'practicar', simulacro: 'simulacro', resultado: 'simulacro', avance: 'avance', mas: 'mas', meta: 'mas', cuaderno: 'mas', banco: 'mas', datos: 'mas', acceso: 'mas' };
+  const VISTAS = { inicio: vInicio, practicar: vPracticar, materia: vMateria, simulacro: vSimulacro, resultado: vResultado, avance: vAvance, mas: vMas, meta: vConfig, cuaderno: vCuaderno, banco: vBanco, explorar: vExplorar, datos: vDatos, acceso: vMiAcceso };
+  const TAB_DE = { inicio: 'inicio', practicar: 'practicar', materia: 'practicar', simulacro: 'simulacro', resultado: 'simulacro', avance: 'avance', mas: 'mas', meta: 'mas', cuaderno: 'mas', banco: 'mas', explorar: 'mas', datos: 'mas', acceso: 'mas' };
+
+  const SOLO_DUENO = ['explorar', 'banco'];
 
   /* Sin acceso vigente: la portada para quien llega por primera vez y, después, el registro o el código. */
   function pintarCandado() {
@@ -1926,7 +2136,7 @@ window.LutiAcceso = (function () {
       else { clave = 'portada'; if (!$('.portada', main)) main.innerHTML = PORTADA; animarPortada(); }
     } else {
       tabs.hidden = false;
-      const v = VISTAS[ui.vista] ? ui.vista : 'inicio';
+      const v = VISTAS[ui.vista] && (ui.admin || SOLO_DUENO.indexOf(ui.vista) < 0) ? ui.vista : 'inicio';
       clave = v + ':' + (ui.param || '');
       main.innerHTML = VISTAS[v]();
       tabs.querySelectorAll('.tab').forEach(function (b) {
@@ -2257,7 +2467,7 @@ window.LutiAcceso = (function () {
     const espera = function (ms) { return new Promise(function (r) { setTimeout(r, ms); }); };
     Promise.resolve(cl.use('user')).then(function (user) {
       if (!user) return;
-      Promise.resolve(user.canEdit()).then(function (si) { ui.admin = !!si; if (ui.admin && ui.vista === 'mas' && !ui.enSesion) pintar(); }, function () {});
+      Promise.resolve(user.canEdit()).then(function (si) { ui.editor = !!si; ui.admin = ui.editor || acceso.dueno; if (ui.admin && ui.vista === 'mas' && !ui.enSesion) pintar(); }, function () {});
       return Promise.all([cl.use('db'), user.id()]).then(function (x) {
         const db = x[0], uid = x[1];
         if (!db || !uid) return;
@@ -2295,6 +2505,9 @@ window.LutiAcceso = (function () {
   const ACC = {
     'abrir-config': function () { if (!acceso.ok) { ui.vista = 'acceso'; pintar(); return; } prepararForm(); ui.vista = 'meta'; pintar(); },
     'acc-continuar': accContinuar, 'acc-entrar': accEntrar, 'acc-cambiar': accCambiar,
+    'acc-dueno': accPropietario, 'acc-pase': accPase, 'acc-quitar-pase': accQuitarPase,
+    'acc-alumno': function () { acceso.paso = acceso.reg ? 'codigo' : 'datos'; acceso.error = ''; acceso.pase = ''; pintar(); },
+    'acc-clave': function () { copiar(acceso.clave, 'Clave copiada'); },
     'acc-copiar': function () { copiar(mensajeSolicitud(), 'Solicitud copiada'); },
     'acc-sin-instalar': function () { acceso.sinInstalar = true; pintar(); enfocar('#a-curp'); },
     instalar: function () {
@@ -2337,6 +2550,8 @@ window.LutiAcceso = (function () {
       copiar('materia\ttema\tsubtema\tpregunta\ta\tb\tc\td\tcorrecta\texplicacion\ttexto\tgrupo\timagen\n' +
         'mat\tEcuaciones de primer grado\t\t¿Cuál es el valor de x en la ecuación 3x + 5 = 20?\t3\t5\t7\t15\tB\tResta 5 en ambos lados: 3x = 15. Divide entre 3: x = 5.\t\t\t\n', 'Copiado. Pégalo en tu hoja de cálculo');
     },
+    'exp-nivel': function (el) { exp.niv = el.dataset.v; exp.n = EXP_TANDA; pintar(); }, 'exp-mas': function () { exp.n += EXP_TANDA; pintarExplorador(); },
+    'exp-ref': function (el) { const q = banco.byId[el.dataset.id]; if (q) copiar(referencia(q) + ' (' + q.id + ')', 'Referencia copiada'); },
     'imp-revisar': function () {
       const r = C.leerImportacion(ui.impTexto);
       if (r.error) ui.imp = { ok: [], errores: [r.error] };
@@ -2381,15 +2596,20 @@ window.LutiAcceso = (function () {
   document.addEventListener('input', function (e) {
     const t = e.target;
     if (t.id === 'imp') ui.impTexto = t.value;
+    else if (t.id === 'exp-q') { exp.q = t.value; exp.n = EXP_TANDA; clearTimeout(exp.t); exp.t = setTimeout(pintarExplorador, 180); }
     else if (t.dataset && t.dataset.acc) acceso[t.dataset.acc] = t.value;
     else if (t.dataset && t.dataset.campo && ui.form) ui.form[t.dataset.campo] = t.value;
   });
   document.addEventListener('change', function (e) {
     const t = e.target;
     if (t.name === 'op') { if (state.activa && ui.enSesion) elegir(+t.value); }
+    else if (t.id === 'exp-m' || t.id === 'exp-tema') { if (t.id === 'exp-m') { exp.m = t.value; exp.tema = ''; } else exp.tema = t.value; exp.n = EXP_TANDA; pintar(); enfocar('#' + t.id); }
     else if (t.id === 'adivine') { const s = state.activa; if (s) { const id = s.ids[s.i]; (s.r[id] = s.r[id] || {}).g = t.checked ? 1 : 0; guardar(); } }
     else if (t.dataset && t.dataset.campo && ui.form) { ui.form[t.dataset.campo] = t.value; guardarBorrador(); }
   });
+  /* Una pregunta del explorador se arma hasta que se abre (algunas traen figuras). */
+  document.addEventListener('toggle', function (e) { const d = e.target; if (d && d.open && d.dataset && d.dataset.exp) abrirExplorada(d); }, true);
+  window.addEventListener('storage', function (e) { if (e.key === LS_PASE) buscarPase(); });
   document.addEventListener('keydown', function (e) {
     const capa = !!$('#modal-root').firstChild;
     if (e.key === 'Escape') { if (capa) { if (resolverDlg) resolver(null); else cerrarCapa(); e.preventDefault(); } return; }
@@ -2407,6 +2627,7 @@ window.LutiAcceso = (function () {
   });
   document.addEventListener('visibilitychange', function () {
     if (document.hidden) { if (state.activa && ui.enSesion) guardar(); return; }
+    buscarPase();
     if (acceso.ok && acceso.hasta !== null && diaLocal() > acceso.hasta) revalidar(); // cambió el día con la app abierta
   });
 

@@ -7,16 +7,17 @@ Práctica para el examen de ingreso a bachillerato (ECOEMS): trabajo por materia
 - Ábrela en **Chrome** (Android) o **Safari** (iPhone), instálala y regístrate desde su ícono.
 - Cada alumno se registra con su **CURP** y su **folio** de 3 números, manda su solicitud a su maestro(a) y recibe un **código de acceso** que vence a fin de mes.
 - El código solo sirve en el teléfono, con la CURP y con el folio para los que se generó.
+- El propietario entra sin CURP ni código, con un pase que su panel firma para su teléfono y que no vence.
 
 ## Cómo está armada
 
 - `index.html`: toda la app, sin minificar (estilos, lógica y pantallas).
-- `data/banco.json`: el banco de preguntas, cifrado. Se abre con la llave que trae el código de cada alumno.
+- `data/banco.json`: el banco de preguntas, cifrado. Se abre con la llave que trae el código de cada alumno (o el pase del propietario).
 - `sw.js`: deja la app lista para abrir sin conexión. Su versión (`CACHE`) debe cambiar cuando cambie cualquier otro archivo.
 - `manifest.json` e `icons/`: instalación en la pantalla de inicio.
 - `reloj.txt`: la app lo pide para conocer la fecha del servidor.
 
-Los códigos se generan en un panel privado que no está en este repositorio. Aquí no hay ninguna llave privada.
+Los códigos se generan en el panel del propietario, que está en `../ecoems-panel/`. Esa página llega vacía: las llaves y la lista de alumnos solo existen en el teléfono del propietario (y en su panel de Claude), cifradas con su contraseña. En este repositorio no hay ninguna llave privada ni datos de alumnos.
 
 ## Para cambiar las preguntas
 
