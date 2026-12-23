@@ -21,3 +21,4 @@ Versión de respaldo (octubre): https://nanoeskala-luti.github.io/ingles-a1/ante
 ---
 Para actualizar: la página se publica desde la rama `gh-pages`. Sube cada cambio a `main` y a `gh-pages`.
 La carpeta `ecoems/` es otra app (Lutimoca ECOEMS) y se actualiza por separado.
+La carpeta `aullido/` es otra app (Aullido, audiolibros) y se actualiza por separado.
