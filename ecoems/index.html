@@ -415,6 +415,17 @@ details.rev[open] .rev-t{white-space:normal}
 .opt-t{flex:1;min-width:0;font:400 17px/1.5 var(--f-read)}
 .opt.sel{border-color:var(--graphite);background:var(--tint)}
 .opt.sel .oval{background:var(--graphite);border-color:var(--graphite);color:var(--on-graphite);animation:rellenar .16s ease-out}
+.opts.imgs{display:grid;grid-template-columns:1fr 1fr}
+.opts.imgs .opt{display:block;padding:6px;background:#fff}
+.opts.imgs .oval{position:absolute;left:10px;top:10px;width:27px;height:27px;margin:0;background:#fff}
+.opts.imgs .opt-t{display:grid;place-items:center;min-height:100%;line-height:0}
+.opts.imgs .o-img{margin:0;border-radius:7px;mix-blend-mode:normal}
+.opts.imgs .sel{box-shadow:0 0 0 1.5px var(--graphite)}
+.opts.imgs .ok{box-shadow:0 0 0 1.5px var(--green)}
+.opts.imgs .mal{box-shadow:0 0 0 1.5px var(--bad-fill)}
+.opts.imgs .sel .oval{background:var(--graphite)}
+.opts.imgs .ok .oval{background:var(--green)}
+.opts.imgs .mal .oval{background:var(--bad-fill)}
 @keyframes rellenar{from{transform:scale(.82)}to{transform:none}}
 .opt input:focus-visible~.oval{outline:3px solid var(--green);outline-offset:3px}
 .opt.ok{border-color:var(--green);background:var(--tint)}
@@ -636,6 +647,7 @@ window.LutiCore = (function () {
         grupo: String(raw.grupo == null ? '' : raw.grupo).trim(),
         img: IMG_OK.test(img) ? img : '', iw: ancho(raw.imagen_w),
         oi: oi, oiw: oi && Array.isArray(raw.opciones_img_w) ? raw.opciones_img_w.map(ancho) : null,
+        tipo: String(raw.tipo == null ? '' : raw.tipo).trim(), // «Variante», «Variante nueva»: solo se le muestra al propietario
         real: !!raw.real, muestra: !!raw.muestra, local: !!raw.local
       }
     };
@@ -1058,14 +1070,65 @@ window.LutiAcceso = (function () {
     const cifrado = new Uint8Array(await crypto.subtle.encrypt({ name: 'AES-GCM', iv: iv }, await llaveSobre(compartido, epk), bytes));
     return { v: 2, epk: aB64(epk), iv: aB64(iv), datos: aB64(cifrado) };
   }
+  /* Lo que va dentro del sobre puede venir comprimido (gzip): el banco pesa menos y abre más rápido en el celular.
+     Los navegadores de hoy traen DecompressionStream; para los más viejos va este descompresor. */
+  function inflarJS(b) {
+    const LB = [3, 4, 5, 6, 7, 8, 9, 10, 11, 13, 15, 17, 19, 23, 27, 31, 35, 43, 51, 59, 67, 83, 99, 115, 131, 163, 195, 227, 258], LE = [0, 0, 0, 0, 0, 0, 0, 0, 1, 1, 1, 1, 2, 2, 2, 2, 3, 3, 3, 3, 4, 4, 4, 4, 5, 5, 5, 5, 0];
+    const DB = [1, 2, 3, 4, 5, 7, 9, 13, 17, 25, 33, 49, 65, 97, 129, 193, 257, 385, 513, 769, 1025, 1537, 2049, 3073, 4097, 6145, 8193, 12289, 16385, 24577], DE = [0, 0, 0, 0, 1, 1, 2, 2, 3, 3, 4, 4, 5, 5, 6, 6, 7, 7, 8, 8, 9, 9, 10, 10, 11, 11, 12, 12, 13, 13];
+    const ORDEN = [16, 17, 18, 0, 8, 7, 9, 6, 10, 5, 11, 4, 12, 3, 13, 2, 14, 1, 15], n = b.length, marca = b[3];
+    let p = 10, buf = 0, hay = 0, o = 0, fin = 0;
+    if (marca & 4) p += 2 + b[p] + (b[p + 1] << 8);
+    if (marca & 8) while (b[p++]) { /* nombre */ }
+    if (marca & 16) while (b[p++]) { /* comentario */ }
+    if (marca & 2) p += 2;
+    const out = new Uint8Array((b[n - 4] | b[n - 3] << 8 | b[n - 2] << 16 | b[n - 1] << 24) >>> 0);
+    function bits(k) { while (hay < k) { buf |= b[p++] << hay; hay += 8; } const v = buf & ((1 << k) - 1); buf >>>= k; hay -= k; return v; }
+    function tabla(largos) {
+      const c = new Uint16Array(16), pos = new Uint16Array(16), sim = new Uint16Array(largos.length);
+      largos.forEach(function (l) { c[l]++; }); c[0] = 0;
+      for (let i = 1; i < 16; i++) pos[i] = pos[i - 1] + c[i - 1];
+      largos.forEach(function (l, s) { if (l) sim[pos[l]++] = s; });
+      return { c: c, sim: sim };
+    }
+    function lee(t) {
+      let cod = 0, prim = 0, ind = 0;
+      for (let l = 1; l < 16; l++) { cod |= bits(1); const k = t.c[l]; if (cod - k < prim) return t.sim[ind + cod - prim]; ind += k; prim = (prim + k) << 1; cod <<= 1; }
+      throw new Error('datos dañados');
+    }
+    while (!fin) {
+      fin = bits(1); const tipo = bits(2);
+      if (tipo === 0) { buf = hay = 0; const l = b[p] | b[p + 1] << 8; p += 4; out.set(b.subarray(p, p + l), o); p += l; o += l; continue; }
+      let L, D;
+      if (tipo === 1) { const f = []; for (let i = 0; i < 288; i++) f.push(i < 144 ? 8 : i < 256 ? 9 : i < 280 ? 7 : 8); L = tabla(f); D = tabla(new Array(30).fill(5)); }
+      else {
+        const nl = bits(5) + 257, nd = bits(5) + 1, nc = bits(4) + 4, cl = new Array(19).fill(0); for (let i = 0; i < nc; i++) cl[ORDEN[i]] = bits(3);
+        const T = tabla(cl), v = [];
+        while (v.length < nl + nd) { const s = lee(T); if (s < 16) v.push(s); else { const r = s === 16 ? v[v.length - 1] : 0; let k = s === 16 ? 3 + bits(2) : s === 17 ? 3 + bits(3) : 11 + bits(7); while (k--) v.push(r); } }
+        L = tabla(v.slice(0, nl)); D = tabla(v.slice(nl));
+      }
+      for (;;) {
+        const s = lee(L); if (s < 256) { out[o++] = s; continue; } if (s === 256) break;
+        const l = LB[s - 257] + bits(LE[s - 257]), d = lee(D), at = o - DB[d] - bits(DE[d]);
+        for (let i = 0; i < l; i++) out[o++] = out[at + i];
+      }
+    }
+    if (o !== out.length) throw new Error('datos incompletos');
+    return out;
+  }
+  async function inflar(b) {
+    if (typeof DecompressionStream === 'function') {
+      try { return new Uint8Array(await new Response(new Blob([b]).stream().pipeThrough(new DecompressionStream('gzip'))).arrayBuffer()); } catch (e) { /* sigue el descompresor propio */ }
+    }
+    return inflarJS(b);
+  }
   /* Abre el sobre con la llave `d` que trae el código. Devuelve el texto. Falla si la llave no es la del banco. */
   async function abrirSobre(sobre, d, pubBanco) {
     const priv = await crypto.subtle.importKey('jwk', { kty: 'EC', crv: 'P-256', x: pubBanco.x, y: pubBanco.y, d: aB64url(d), ext: true }, EC_BANCO, false, ['deriveBits']);
     const epk = deB64(sobre.epk);
     const pub = await crypto.subtle.importKey('raw', epk, EC_BANCO, false, []);
     const compartido = new Uint8Array(await crypto.subtle.deriveBits({ name: 'ECDH', public: pub }, priv, 256));
-    const claro = await crypto.subtle.decrypt({ name: 'AES-GCM', iv: deB64(sobre.iv) }, await llaveSobre(compartido, epk), deB64(sobre.datos));
-    return new TextDecoder().decode(claro);
+    const claro = new Uint8Array(await crypto.subtle.decrypt({ name: 'AES-GCM', iv: deB64(sobre.iv) }, await llaveSobre(compartido, epk), deB64(sobre.datos)));
+    return new TextDecoder().decode(sobre.z === 'gzip' ? await inflar(claro) : claro);
   }
 
   return {
@@ -1074,7 +1137,7 @@ window.LutiAcceso = (function () {
     nuevoDispositivo: nuevoDispositivo, crearSolicitud: crearSolicitud, leerSolicitud: leerSolicitud,
     importarPublica: importarPublica, importarPrivada: importarPrivada, firmarCodigo: firmarCodigo, verificarCodigo: verificarCodigo, codigoCompleto: codigoCompleto,
     claveTelefono: claveTelefono, leerTelefono: leerTelefono, firmarPase: firmarPase, paseCompleto: paseCompleto, verificarPase: verificarPase,
-    cerrarSobre: cerrarSobre, abrirSobre: abrirSobre
+    cerrarSobre: cerrarSobre, abrirSobre: abrirSobre, inflarJS: inflarJS
   };
 })();
 </script>
@@ -1177,6 +1240,7 @@ window.LutiAcceso = (function () {
   function lectura(q) { return q.texto ? '<div class="q-lectura" tabindex="0">' + fmt(q.texto) + '</div>' : ''; }
   /* Figura de la pregunta y de un inciso (las figuras traen su ancho en pantalla: se guardan al doble para verse nítidas). */
   function figP(q) { return q.img ? '<img class="q-img" src="' + esc(q.img) + '"' + (q.iw ? ' width="' + q.iw + '"' : '') + ' alt="Figura de la pregunta">' : ''; }
+  function clsOpts(q) { return 'opts' + (q.oi && q.oiw && q.oi.every(Boolean) && Math.min.apply(null, q.oiw) >= 90 && !q.o.some(Boolean) ? ' imgs' : ''); }
   function figO(q, i) { return q.oi && q.oi[i] ? '<img class="o-img" src="' + esc(q.oi[i]) + '"' + (q.oiw && q.oiw[i] ? ' width="' + q.oiw[i] + '"' : '') + ' alt="Figura ' + LETRAS[i] + '">' : ''; }
   function opciones() { return state.perfil ? state.perfil.opciones.map(function (id) { return PL[id]; }).filter(Boolean) : []; }
   function meta() { return opciones()[0] || C.PLANTELES[0]; }
@@ -1431,7 +1495,7 @@ window.LutiAcceso = (function () {
   function htmlRevision(q, d) {
     const elegida = d ? d[1] : -1;
     return '<div class="q">' + (q.tt ? '' : lectura(q)) + '<div class="q-enun">' + fmt(q.p) + '</div>' + (q.tt ? lectura(q) : '') + figP(q) +
-      '<div class="opts">' + q.o.map(function (t, i) {
+      '<div class="' + clsOpts(q) + '">' + q.o.map(function (t, i) {
         return '<div class="opt fija' + (i === q.c ? ' ok' : i === elegida ? ' mal' : '') + '"><span class="oval">' + LETRAS[i] + '</span><span class="opt-t">' + figO(q, i) + fmt(t) +
           (i === q.c ? ' <span class="sr">(correcta)</span>' : i === elegida ? ' <span class="sr">(tu respuesta)</span>' : '') + '</span></div>';
       }).join('') + '</div>' +
@@ -1809,7 +1873,7 @@ window.LutiAcceso = (function () {
   function cargarSobre() {
     if (cargandoSobre) return cargandoSobre;
     const pedir = function () {
-      return fetch('data/banco.json', { cache: 'no-cache' }).then(function (r) { if (!r.ok) throw new Error('HTTP ' + r.status); return r.json(); });
+      return fetch('data/banco2.json', { cache: 'no-cache' }).then(function (r) { if (!r.ok) throw new Error('HTTP ' + r.status); return r.json(); });
     };
     cargandoSobre = pedir()
       .catch(function () { return new Promise(function (res) { setTimeout(res, 700); }).then(pedir); })
@@ -1821,13 +1885,20 @@ window.LutiAcceso = (function () {
     try { const j = localStorage.getItem(LS_BANCO); bancoLocal = j ? JSON.parse(j) : []; } catch (e) { bancoLocal = []; }
     if (!Array.isArray(bancoLocal)) bancoLocal = [];
   }
+  /* Una figura que usan varias preguntas se guarda una sola vez en `fig` y cada pregunta la cita como «#clave». */
+  function desarmar(j) {
+    if (Array.isArray(j)) return j;
+    const fig = j && j.fig || {}, L = j && Array.isArray(j.preguntas) ? j.preguntas : [];
+    L.forEach(function (q) { if (q.imagen && q.imagen[0] === '#') q.imagen = fig[q.imagen.slice(1)] || ''; });
+    return L;
+  }
   /* Abre el banco con la llave que trae el código. Sin acceso vigente no hay preguntas. */
   function abrirBanco() {
     if (!acceso.ok || !acceso.d) return Promise.resolve();
     return (sobre ? Promise.resolve() : cargarSobre()).then(function () {
       if (!sobre) { bancoBase = []; ui.errorBanco = true; return; }
       return A.abrirSobre(sobre, acceso.d, LL.banco).then(function (txt) {
-        const lista = JSON.parse(txt); bancoBase = Array.isArray(lista) ? lista : []; ui.errorBanco = false;
+        bancoBase = desarmar(JSON.parse(txt)); ui.errorBanco = false;
       }, function () { bancoBase = []; ui.errorBanco = true; });
     }).then(function () { leerBancoLocal(); reindexar(); ajustarActiva(); });
   }
@@ -2049,7 +2120,7 @@ window.LutiAcceso = (function () {
      Solo el propietario: todas las preguntas del banco con su respuesta,
      por materia, tema y nivel, o buscando una palabra.
      ============================================================ */
-  const EXP_TANDA = 25, EXP_NIVELES = ['Fácil', 'Medio', 'Difícil'];
+  const EXP_TANDA = 25, EXP_NIVELES = ['Fácil', 'Medio', 'Medio alto', 'Difícil', 'Variante', 'Variante nueva'];
   const exp = { m: '', tema: '', niv: '', q: '', n: EXP_TANDA, t: 0 };
   let expTexto = null, expDe = null;      // texto sin acentos de cada pregunta, y el banco del que salió
 
@@ -2058,16 +2129,18 @@ window.LutiAcceso = (function () {
     if (expDe !== banco) { expTexto = {}; expDe = banco; }
     return expTexto[q.id] || (expTexto[q.id] = plano([q.p, q.texto, q.o.join(' '), q.e, q.tema].map(function (t) { return recorta(t || '', 1e5); }).join(' ')));
   }
+  function nivelDe(q) { return q.muestra ? '' : q.tipo || (EXP_NIVELES.indexOf(q.sub) >= 0 ? q.sub : ''); }
+  function nivelesDe(m) { const v = {}; (m ? [m] : M.map(function (x) { return x.k; })).forEach(function (k) { (banco.byM[k] || []).forEach(function (q) { v[nivelDe(q)] = 1; }); }); return EXP_NIVELES.filter(function (n) { return v[n]; }); }
   /* «Matemáticas, tema 2.7, ejercicio 14»: sirve para ubicarla en la guía o para pedir una corrección. */
   function referencia(q) {
-    const r = /^[a-z]+\d+-.+-(\d+)$/.exec(q.id), t = q.tema.split(' ')[0];
-    return MAT[q.m].n + ', ' + (/^(\d+(\.\d+)*|★)$/.test(t) ? 'tema ' + (t === '★' ? q.tema.slice(2) : t) : q.tema) + (r ? ', ejercicio ' + r[1] : q.muestra ? ' (pregunta de ejemplo)' : '');
+    const r = /^[a-z]+\d+-.+-(\d+)(v?)$/.exec(q.id), t = q.tema.split(' ')[0];
+    return MAT[q.m].n + ', ' + (/^(\d+(\.\d+)*|★)$/.test(t) ? 'tema ' + (t === '★' ? q.tema.slice(2) : t) : q.tema) + (r ? (r[2] ? ', variante nueva de la ' : ', ejercicio ') + r[1] : q.muestra ? ' (pregunta de ejemplo)' : '');
   }
   function exploradas() {
     const palabras = plano(exp.q).split(/\s+/).filter(Boolean);
     let L = exp.m ? (banco.byM[exp.m] || []) : [].concat.apply([], M.map(function (m) { return banco.byM[m.k] || []; }));
     if (exp.m && exp.tema) L = L.filter(function (q) { return q.tema === exp.tema; });
-    if (exp.niv) L = L.filter(function (q) { return q.sub === exp.niv; });
+    if (exp.niv) L = L.filter(function (q) { return nivelDe(q) === exp.niv; });
     if (palabras.length) L = L.filter(function (q) { const t = textoBusqueda(q); return palabras.every(function (w) { return t.indexOf(w) >= 0; }); });
     return L;
   }
@@ -2076,7 +2149,7 @@ window.LutiAcceso = (function () {
     if (!L.length) return vacio('Ninguna pregunta coincide. Prueba con otra palabra o quita un filtro.', '');
     return '<p class="nota" role="status">' + plural(L.length, 'pregunta', 'preguntas') + (L.length === 1 ? '. Tócala' : '. Toca una') + ' para verla completa.</p>' +
       '<div class="lista">' + L.slice(0, exp.n).map(function (q) {
-        const num = (/-(\d+)$/.exec(q.id) || [])[1] || '', nivel = q.muestra ? 'De ejemplo' : EXP_NIVELES.indexOf(q.sub) >= 0 ? q.sub : '';
+        const num = (/-(\d+)v?$/.exec(q.id) || [])[1] || '', nivel = q.muestra ? 'De ejemplo' : nivelDe(q);
         const donde = (exp.m ? [] : [MAT[q.m].n]).concat(exp.m && exp.tema ? [] : [q.tema]).join(', ');
         return '<details class="rev" data-exp="' + esc(q.id) + '"><summary>' + (num ? '<span class="rev-n">' + num + '</span>' : '') + '<span class="fila-c"><span class="rev-t">' + esc(recorta(q.p, 110)) + '</span>' +
           '<span class="fila-s">' + esc([donde, nivel].filter(Boolean).join(' · ')) + '</span></span></summary><div class="rev-c"></div></details>';
@@ -2094,6 +2167,16 @@ window.LutiAcceso = (function () {
     if (!c || !q || c.firstChild) return;
     c.innerHTML = htmlRevision(q) + '<p class="nota exp-ref">' + esc(referencia(q)) + '. <button class="enlace" data-act="exp-ref" data-id="' + esc(q.id) + '">Copiar referencia</button></p>';
   }
+  function htmlNiveles() {
+    const N = nivelesDe(exp.m); if (N.indexOf(exp.niv) < 0) exp.niv = '';
+    if (N.length < 2) return '';
+    if (N.length > 3) return '<div class="campo"><label for="exp-niv">Nivel</label><select class="inp" id="exp-niv"><option value="">Todos</option>' + N.map(function (n) {
+      return '<option' + (exp.niv === n ? ' selected' : '') + '>' + n + '</option>';
+    }).join('') + '</select></div>';
+    return '<div class="seg" role="group" aria-label="Nivel">' + [''].concat(N).map(function (n) {
+      return '<button data-act="exp-nivel" data-v="' + n + '" aria-pressed="' + (exp.niv === n) + '">' + (n || 'Todos') + '</button>';
+    }).join('') + '</div>';
+  }
   function vExplorar() {
     const temas = exp.m ? Object.keys(banco.temas[exp.m] || {}).sort(function (a, b) { return ordenTema(a).localeCompare(ordenTema(b), 'es', { numeric: true }); }) : [];
     return '<div class="vista">' + volver('mas', 'Más') +
@@ -2104,9 +2187,7 @@ window.LutiAcceso = (function () {
       (temas.length > 1 ? '<div class="campo"><label for="exp-tema">Tema</label><select class="inp" id="exp-tema"><option value="">Todos</option>' + temas.map(function (t) {
         return '<option value="' + esc(t) + '"' + (exp.tema === t ? ' selected' : '') + '>' + esc(t) + '</option>';
       }).join('') + '</select></div>' : '') +
-      '<div class="seg" role="group" aria-label="Nivel">' + [''].concat(EXP_NIVELES).map(function (n) {
-        return '<button data-act="exp-nivel" data-v="' + n + '" aria-pressed="' + (exp.niv === n) + '">' + (n || 'Todos') + '</button>';
-      }).join('') + '</div>' +
+      htmlNiveles() +
       '<div class="campo"><label for="exp-q">Buscar una palabra</label><input class="inp" id="exp-q" type="search" autocomplete="off" autocapitalize="none" spellcheck="false" placeholder="Por ejemplo: índice, tangente" value="' + esc(exp.q) + '"></div>' +
       '<div id="exp-lista" class="bloque exp">' + htmlExploradas() + '</div></div>';
   }
@@ -2239,7 +2320,7 @@ window.LutiAcceso = (function () {
       (q.real && !ex ? '<p class="q-real">' + ic('check') + 'Pregunta real ECOEMS</p>' : '') +
       '<div class="q-enun" id="q-enun">' + fmt(q.p) + '</div>' + (q.tt ? lectura(q) : '') +
       figP(q) +
-      '<fieldset class="opts" aria-labelledby="q-enun"' + (cal ? ' disabled' : '') + '>' + q.o.map(function (t, i) {
+      '<fieldset class="' + clsOpts(q) + '" aria-labelledby="q-enun"' + (cal ? ' disabled' : '') + '>' + q.o.map(function (t, i) {
         const sel = a.c === i;
         const cls = 'opt' + (cal ? ' fija' + (i === q.c ? ' ok' : sel ? ' mal' : '') : sel ? ' sel' : '');
         return '<label class="' + cls + '"><input type="radio" name="op" id="op-' + i + '" value="' + i + '"' + (sel ? ' checked' : '') + '><span class="oval">' + LETRAS[i] + '</span><span class="opt-t">' +
@@ -2608,6 +2689,7 @@ window.LutiAcceso = (function () {
   document.addEventListener('change', function (e) {
     const t = e.target;
     if (t.name === 'op') { if (state.activa && ui.enSesion) elegir(+t.value); }
+    else if (t.id === 'exp-niv') { exp.niv = t.value; exp.n = EXP_TANDA; pintarExplorador(); }
     else if (t.id === 'exp-m' || t.id === 'exp-tema') { if (t.id === 'exp-m') { exp.m = t.value; exp.tema = ''; } else exp.tema = t.value; exp.n = EXP_TANDA; pintar(); enfocar('#' + t.id); }
     else if (t.id === 'adivine') { const s = state.activa; if (s) { const id = s.ids[s.i]; (s.r[id] = s.r[id] || {}).g = t.checked ? 1 : 0; guardar(); } }
     else if (t.dataset && t.dataset.campo && ui.form) { ui.form[t.dataset.campo] = t.value; guardarBorrador(); }

@@ -385,14 +385,65 @@ window.LutiAcceso = (function () {
     const cifrado = new Uint8Array(await crypto.subtle.encrypt({ name: 'AES-GCM', iv: iv }, await llaveSobre(compartido, epk), bytes));
     return { v: 2, epk: aB64(epk), iv: aB64(iv), datos: aB64(cifrado) };
   }
+  /* Lo que va dentro del sobre puede venir comprimido (gzip): el banco pesa menos y abre más rápido en el celular.
+     Los navegadores de hoy traen DecompressionStream; para los más viejos va este descompresor. */
+  function inflarJS(b) {
+    const LB = [3, 4, 5, 6, 7, 8, 9, 10, 11, 13, 15, 17, 19, 23, 27, 31, 35, 43, 51, 59, 67, 83, 99, 115, 131, 163, 195, 227, 258], LE = [0, 0, 0, 0, 0, 0, 0, 0, 1, 1, 1, 1, 2, 2, 2, 2, 3, 3, 3, 3, 4, 4, 4, 4, 5, 5, 5, 5, 0];
+    const DB = [1, 2, 3, 4, 5, 7, 9, 13, 17, 25, 33, 49, 65, 97, 129, 193, 257, 385, 513, 769, 1025, 1537, 2049, 3073, 4097, 6145, 8193, 12289, 16385, 24577], DE = [0, 0, 0, 0, 1, 1, 2, 2, 3, 3, 4, 4, 5, 5, 6, 6, 7, 7, 8, 8, 9, 9, 10, 10, 11, 11, 12, 12, 13, 13];
+    const ORDEN = [16, 17, 18, 0, 8, 7, 9, 6, 10, 5, 11, 4, 12, 3, 13, 2, 14, 1, 15], n = b.length, marca = b[3];
+    let p = 10, buf = 0, hay = 0, o = 0, fin = 0;
+    if (marca & 4) p += 2 + b[p] + (b[p + 1] << 8);
+    if (marca & 8) while (b[p++]) { /* nombre */ }
+    if (marca & 16) while (b[p++]) { /* comentario */ }
+    if (marca & 2) p += 2;
+    const out = new Uint8Array((b[n - 4] | b[n - 3] << 8 | b[n - 2] << 16 | b[n - 1] << 24) >>> 0);
+    function bits(k) { while (hay < k) { buf |= b[p++] << hay; hay += 8; } const v = buf & ((1 << k) - 1); buf >>>= k; hay -= k; return v; }
+    function tabla(largos) {
+      const c = new Uint16Array(16), pos = new Uint16Array(16), sim = new Uint16Array(largos.length);
+      largos.forEach(function (l) { c[l]++; }); c[0] = 0;
+      for (let i = 1; i < 16; i++) pos[i] = pos[i - 1] + c[i - 1];
+      largos.forEach(function (l, s) { if (l) sim[pos[l]++] = s; });
+      return { c: c, sim: sim };
+    }
+    function lee(t) {
+      let cod = 0, prim = 0, ind = 0;
+      for (let l = 1; l < 16; l++) { cod |= bits(1); const k = t.c[l]; if (cod - k < prim) return t.sim[ind + cod - prim]; ind += k; prim = (prim + k) << 1; cod <<= 1; }
+      throw new Error('datos dañados');
+    }
+    while (!fin) {
+      fin = bits(1); const tipo = bits(2);
+      if (tipo === 0) { buf = hay = 0; const l = b[p] | b[p + 1] << 8; p += 4; out.set(b.subarray(p, p + l), o); p += l; o += l; continue; }
+      let L, D;
+      if (tipo === 1) { const f = []; for (let i = 0; i < 288; i++) f.push(i < 144 ? 8 : i < 256 ? 9 : i < 280 ? 7 : 8); L = tabla(f); D = tabla(new Array(30).fill(5)); }
+      else {
+        const nl = bits(5) + 257, nd = bits(5) + 1, nc = bits(4) + 4, cl = new Array(19).fill(0); for (let i = 0; i < nc; i++) cl[ORDEN[i]] = bits(3);
+        const T = tabla(cl), v = [];
+        while (v.length < nl + nd) { const s = lee(T); if (s < 16) v.push(s); else { const r = s === 16 ? v[v.length - 1] : 0; let k = s === 16 ? 3 + bits(2) : s === 17 ? 3 + bits(3) : 11 + bits(7); while (k--) v.push(r); } }
+        L = tabla(v.slice(0, nl)); D = tabla(v.slice(nl));
+      }
+      for (;;) {
+        const s = lee(L); if (s < 256) { out[o++] = s; continue; } if (s === 256) break;
+        const l = LB[s - 257] + bits(LE[s - 257]), d = lee(D), at = o - DB[d] - bits(DE[d]);
+        for (let i = 0; i < l; i++) out[o++] = out[at + i];
+      }
+    }
+    if (o !== out.length) throw new Error('datos incompletos');
+    return out;
+  }
+  async function inflar(b) {
+    if (typeof DecompressionStream === 'function') {
+      try { return new Uint8Array(await new Response(new Blob([b]).stream().pipeThrough(new DecompressionStream('gzip'))).arrayBuffer()); } catch (e) { /* sigue el descompresor propio */ }
+    }
+    return inflarJS(b);
+  }
   /* Abre el sobre con la llave `d` que trae el código. Devuelve el texto. Falla si la llave no es la del banco. */
   async function abrirSobre(sobre, d, pubBanco) {
     const priv = await crypto.subtle.importKey('jwk', { kty: 'EC', crv: 'P-256', x: pubBanco.x, y: pubBanco.y, d: aB64url(d), ext: true }, EC_BANCO, false, ['deriveBits']);
     const epk = deB64(sobre.epk);
     const pub = await crypto.subtle.importKey('raw', epk, EC_BANCO, false, []);
     const compartido = new Uint8Array(await crypto.subtle.deriveBits({ name: 'ECDH', public: pub }, priv, 256));
-    const claro = await crypto.subtle.decrypt({ name: 'AES-GCM', iv: deB64(sobre.iv) }, await llaveSobre(compartido, epk), deB64(sobre.datos));
-    return new TextDecoder().decode(claro);
+    const claro = new Uint8Array(await crypto.subtle.decrypt({ name: 'AES-GCM', iv: deB64(sobre.iv) }, await llaveSobre(compartido, epk), deB64(sobre.datos)));
+    return new TextDecoder().decode(sobre.z === 'gzip' ? await inflar(claro) : claro);
   }
 
   return {
@@ -401,7 +452,7 @@ window.LutiAcceso = (function () {
     nuevoDispositivo: nuevoDispositivo, crearSolicitud: crearSolicitud, leerSolicitud: leerSolicitud,
     importarPublica: importarPublica, importarPrivada: importarPrivada, firmarCodigo: firmarCodigo, verificarCodigo: verificarCodigo, codigoCompleto: codigoCompleto,
     claveTelefono: claveTelefono, leerTelefono: leerTelefono, firmarPase: firmarPase, paseCompleto: paseCompleto, verificarPase: verificarPase,
-    cerrarSobre: cerrarSobre, abrirSobre: abrirSobre
+    cerrarSobre: cerrarSobre, abrirSobre: abrirSobre, inflarJS: inflarJS
   };
 })();
 </script>
@@ -1160,7 +1211,8 @@ window.LutiLocal = (function () {
       const d = b.d, ms = d.materias, dia = diaISO(d.actualizado), nv = d.niveles || {};
       const con = ms.filter(function (m) { return m.propias > 0; }), faltan = ms.filter(function (m) { return m.propias < m.en_examen; });
       const nTemas = d.temas || ms.reduce(function (a, m) { return a + (m.temas || []).length; }, 0);
-      const niveles = (nv.facil || nv.medio || nv.dificil) ? '<p>Por nivel: <strong>' + nMil(nv.facil) + '</strong> fácil, <strong>' + nMil(nv.medio) + '</strong> medio y <strong>' + nMil(nv.dificil) + '</strong> difícil.</p>' : '';
+      const lista = function (L) { return L.length < 2 ? L.join('') : L.slice(0, -1).join(', ') + ' y ' + L[L.length - 1]; };
+      const niveles = Array.isArray(nv) ? '<p>Por nivel: ' + lista(nv.map(function (x) { return '<strong>' + nMil(x.c) + '</strong> ' + esc(x.n); })) + '.</p>' : (nv.facil || nv.medio || nv.dificil) ? '<p>Por nivel: <strong>' + nMil(nv.facil) + '</strong> fácil, <strong>' + nMil(nv.medio) + '</strong> medio y <strong>' + nMil(nv.dificil) + '</strong> difícil.</p>' : '';
       const sim = d.simulacros > 0
         ? '<p>Con tus preguntas se arman <strong>' + nMil(d.simulacros) + (d.simulacros === 1 ? ' simulacro completo' : ' simulacros completos') + '</strong> sin repetir ninguna.</p>'
         : '<p>Todavía no se completa con preguntas tuyas. ' + (faltan.length === 1 ? 'Falta una materia:' : 'Faltan ' + faltan.length + ' materias:') + '</p><ul class="puntos">' +
@@ -1184,11 +1236,13 @@ window.LutiLocal = (function () {
             : 'Sin preguntas tuyas todavía · el examen pide ' + m.en_examen + (m.muestra ? ' · ' + m.muestra + ' de ejemplo' : '');
           const cab = '<span class="fila-c"><span class="fila-t">' + esc(m.nombre) + '</span><span class="fila-s' + (m.propias ? ' ok' : '') + '">' + esc(sub) + '</span></span>';
           if (!nt) return '<div class="fila">' + cab + '</div>';
-          const porNivel = m.temas.some(function (t) { return t.facil || t.medio || t.dificil; });
+          // cada tema trae sus cuentas en `c`, en el orden de la leyenda de su materia (antes: facil, medio, dificil)
+          const cuentas = function (t) { return Array.isArray(t.c) ? t.c : [t.facil || 0, t.medio || 0, t.dificil || 0]; };
+          const porNivel = m.temas.some(function (t) { return cuentas(t).some(Boolean); }), leyenda = m.leyenda || 'fácil · medio · difícil';
           return '<details class="mat"><summary class="fila">' + cab + ic('sig') + '</summary><ul class="temas">' +
-            (porNivel ? '<li class="ley"><span>Tema</span><span class="cuenta">fácil · medio · difícil</span></li>' : '') + m.temas.map(function (t) {
-              const partes = (t.facil || 0) + (t.medio || 0) + (t.dificil || 0);
-              return '<li><span>' + esc(t.tema) + '</span><span class="cuenta">' + (porNivel ? (t.facil || 0) + ' · ' + (t.medio || 0) + ' · ' + (t.dificil || 0) + (t.n > partes ? ' · +' + (t.n - partes) : '') : nMil(t.n || 0)) + '</span></li>';
+            (porNivel ? '<li class="ley"><span>Tema</span><span class="cuenta">' + esc(leyenda) + '</span></li>' : '') + m.temas.map(function (t) {
+              const c = cuentas(t), partes = c.reduce(function (a, b) { return a + b; }, 0);
+              return '<li><span>' + esc(t.tema) + '</span><span class="cuenta">' + (porNivel ? c.join(' · ') + (t.n > partes ? ' · +' + (t.n - partes) : '') : nMil(t.n || 0)) + '</span></li>';
             }).join('') + '</ul></details>';
         }).join('') + '</div>' +
         tarjeta('Pendiente de lo que has enviado', d.pendientes) +

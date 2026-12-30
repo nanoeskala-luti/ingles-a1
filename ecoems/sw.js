@@ -3,13 +3,14 @@
    - Imágenes, íconos y fuentes: la copia guardada, y la red solo la primera vez.
    - reloj.txt y el video: siempre por la red.
    Solo toca sus propios cachés (prefijo lutimoca-ecoems-): en el mismo sitio puede haber otras apps. */
-const PREFIJO = 'lutimoca-ecoems-', CACHE = PREFIJO + 'ef754af48fb0';
-const BASE = ['./', 'manifest.json', 'data/banco.json', 'img/marca.png', 'img/lobo-avatar.jpg', 'img/bienvenida.jpg', 'icons/icono-192.png'];
+const PREFIJO = 'lutimoca-ecoems-', CACHE = PREFIJO + '5c19a1052fce';
+const BASE = ['./', 'manifest.json', 'data/banco2.json', 'img/marca.png', 'img/lobo-avatar.jpg', 'img/bienvenida.jpg', 'icons/icono-192.png'];
 const FUENTES = ['https://fonts.googleapis.com', 'https://fonts.gstatic.com'];
 
 self.addEventListener('install', function (e) {
   e.waitUntil(caches.open(CACHE).then(function (c) {
-    return c.addAll(BASE.map(function (u) { return new Request(u, { cache: 'reload' }); }));
+    // «no-cache» pregunta al servidor si cambió: si la página acaba de bajar el banco, no se descarga dos veces
+    return c.addAll(BASE.map(function (u) { return new Request(u, { cache: 'no-cache' }); }));
   }).then(function () { return self.skipWaiting(); }));
 });
 self.addEventListener('activate', function (e) {

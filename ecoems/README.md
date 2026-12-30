@@ -12,7 +12,7 @@ Práctica para el examen de ingreso a bachillerato (ECOEMS): trabajo por materia
 ## Cómo está armada
 
 - `index.html`: toda la app, sin minificar (estilos, lógica y pantallas).
-- `data/banco.json`: el banco de preguntas, cifrado. Se abre con la llave que trae el código de cada alumno (o el pase del propietario).
+- `data/banco2.json`: el banco de preguntas con sus figuras, comprimido y cifrado. Se abre con la llave que trae el código de cada alumno (o el pase del propietario).
 - `sw.js`: deja la app lista para abrir sin conexión. Su versión (`CACHE`) debe cambiar cuando cambie cualquier otro archivo.
 - `manifest.json` e `icons/`: instalación en la pantalla de inicio.
 - `reloj.txt`: la app lo pide para conocer la fecha del servidor.
