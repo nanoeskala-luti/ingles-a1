@@ -443,6 +443,8 @@ details.rev[open] .rev-t{white-space:normal}
 .opts.imgs .mal .oval{background:var(--bad-fill)}
 .opts.imgs.fuera .opt{padding-top:38px}
 .opts.imgs.fuera .oval{left:8px;top:6px}
+.opts.imgs.punto .o-img{width:100%;max-width:none}
+.opts.imgs.punto .oval{left:calc(6px + (100% - 12px)*.087);top:auto;bottom:calc(6px + (100% - 12px)*.122);width:calc((100% - 12px)*.184);height:auto;aspect-ratio:1;margin:0 0 calc((100% - 12px)*-.092) calc((100% - 12px)*-.092)}
 .opts.imgs.fila{grid-template-columns:repeat(4,minmax(0,1fr));gap:8px}
 .opts.imgs.fila .opt{padding:38px 4px 6px}
 .opts.imgs.fila .oval{left:50%;top:6px;margin-left:-13.5px}
@@ -683,7 +685,7 @@ window.LutiCore = (function () {
         texto: String(raw.texto == null ? '' : raw.texto).trim(), tt: !!raw.texto_tras, // tt: la lectura va después del enunciado («Lee el siguiente texto…»)
         grupo: String(raw.grupo == null ? '' : raw.grupo).trim(),
         img: IMG_OK.test(img) ? img : '', iw: ancho(raw.imagen_w),
-        oi: oi, oiw: oi && Array.isArray(raw.opciones_img_w) ? raw.opciones_img_w.map(ancho) : null, lf: !!raw.letra_fuera, // lf: la letra del inciso va fuera del dibujo
+        oi: oi, oiw: oi && Array.isArray(raw.opciones_img_w) ? raw.opciones_img_w.map(ancho) : null, lf: raw.letra_fuera === 'punto' ? 'punto' : raw.letra_fuera ? 'fuera' : '', // dónde va la letra del inciso cuando no va sobre la esquina del dibujo
         tipo: String(raw.tipo == null ? '' : raw.tipo).trim(), // «Variante», «Variante nueva»: solo se le muestra al propietario
         real: !!raw.real, muestra: !!raw.muestra, local: !!raw.local
       }
@@ -1284,11 +1286,11 @@ window.LutiAcceso = (function () {
     return '<span class="' + cls + ' espera" data-fig="' + esc(src) + '" data-cls="' + cls + '" data-w="' + (w || '') + '" data-alt="' + alt + '" style="width:' + (w || 240) + 'px">' + txtEspera(m, cls === 'o-img') + '</span>';
   }
   function figP(q) { return q.img ? figura(q.img, 'q-img', q.iw, 'Figura de la pregunta') : ''; }
-  /* Cuando los cuatro incisos son dibujos: dos por renglón; si son angostos, los cuatro en fila; si son tiras anchas, uno debajo de otro. */
+  /* Cuando los cuatro incisos son dibujos: dos por renglón (con la letra en la esquina, «fuera» del dibujo o sobre el «punto» que trae dibujado); si son angostos, los cuatro en fila; si son tiras anchas, uno debajo de otro. */
   function clsOpts(q) {
     if (!q.oi || !q.oiw || !q.oi.every(Boolean) || q.o.some(Boolean)) return 'opts';
     const min = Math.min.apply(null, q.oiw), max = Math.max.apply(null, q.oiw);
-    return 'opts' + (max > 300 ? ' tiras' : min >= 90 ? ' imgs' + (q.lf ? ' fuera' : '') : min >= 60 ? ' imgs fila' : '');
+    return 'opts' + (max > 300 ? ' tiras' : min >= 90 ? ' imgs' + (q.lf ? ' ' + q.lf : '') : min >= 60 ? ' imgs fila' : '');
   }
   function figO(q, i) { return q.oi && q.oi[i] ? figura(q.oi[i], 'o-img', q.oiw && q.oiw[i], 'Figura ' + LETRAS[i]) : ''; }
   function opciones() { return state.perfil ? state.perfil.opciones.map(function (id) { return PL[id]; }).filter(Boolean) : []; }

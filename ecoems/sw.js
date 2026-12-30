@@ -5,7 +5,7 @@
      no se borra con cada versión de la app. La página decide cuáles guardar y cuáles quitar (guardarFiguras).
    - reloj.txt y el video: siempre por la red.
    Solo toca sus propios cachés (prefijo lutimoca-ecoems-): en el mismo sitio puede haber otras apps. */
-const PREFIJO = 'lutimoca-ecoems-', CACHE = PREFIJO + '919abf543a21', FIGURAS = PREFIJO + 'figuras';
+const PREFIJO = 'lutimoca-ecoems-', CACHE = PREFIJO + 'e9c2a3693b7a', FIGURAS = PREFIJO + 'figuras';
 const BASE = ['./', 'manifest.json', 'data/banco3.json', 'img/marca.png', 'img/lobo-avatar.jpg', 'img/bienvenida.jpg', 'icons/icono-192.png'];
 const FUENTES = ['https://fonts.googleapis.com', 'https://fonts.gstatic.com'];
 
