@@ -2,7 +2,7 @@
    - La página y el avance del banco: primero la red (para recibir cambios), y si no hay o tarda, la copia guardada.
    - Imágenes, íconos y fuentes: la copia guardada, y la red solo la primera vez.
    Aquí no se guarda ningún dato de alumnos ni ninguna llave. Solo toca sus propios cachés (prefijo lutimoca-panel-). */
-const PREFIJO = 'lutimoca-panel-', CACHE = PREFIJO + 'e690f9006f94';
+const PREFIJO = 'lutimoca-panel-', CACHE = PREFIJO + '2e696322aa16';
 const BASE = ['./', 'manifest.json', 'data/avance.json', 'img/marca.png', 'icons/icono-192.png'];
 const FUENTES = ['https://fonts.googleapis.com', 'https://fonts.gstatic.com'];
 
