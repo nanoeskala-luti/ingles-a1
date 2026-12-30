@@ -380,6 +380,24 @@ details.rev[open] .rev-t{white-space:normal}
 .q-tag{flex:1;min-width:0;font-size:13px;line-height:1.3;color:var(--ink2)}
 .q-lectura{max-height:36vh;overflow:auto;padding:12px 14px;border:1px solid var(--line);border-left:3px solid var(--green);border-radius:4px 12px 12px 4px;background:var(--card);font:400 16.5px/1.6 var(--f-read)}
 .q-enun{font:400 18.5px/1.55 var(--f-read)}
+.q-ins{margin:0 0 -6px;font-size:14.5px;line-height:1.45;color:var(--ink2)}
+.q-ins strong{color:var(--ink)}
+/* Lecturas con varias preguntas */
+.lec{border:1px solid var(--line);border-left:3px solid var(--green);border-radius:4px 12px 12px 4px;background:var(--card);overflow:hidden;overflow:clip}
+.lec.abierta .lec-h{position:sticky;top:0;z-index:2;background:var(--card)}
+.lec-h{display:flex;align-items:center;justify-content:space-between;gap:12px;padding:4px 6px 4px 14px;border-bottom:1px solid var(--line);font-size:13px;font-weight:600;color:var(--ink2)}
+.lec-h .enlace{min-height:40px;padding:0 10px}
+.lec-c{padding:14px 14px 16px;font:400 16.5px/1.6 var(--f-read)}
+.lec:not(.abierta) .lec-c{position:relative;max-height:min(38vh,360px);overflow:auto}
+.lec:not(.abierta) .lec-c::after{content:"";position:sticky;bottom:-16px;display:block;height:26px;margin-top:-26px;background:linear-gradient(to bottom,transparent,var(--card));pointer-events:none}
+.lec-t{margin:0 0 10px;font:700 19px/1.25 var(--f-ui);text-wrap:balance}
+.lec-i{display:block;width:100%;height:auto;aspect-ratio:2088/336;margin:0 0 14px;border-radius:8px;object-fit:cover}
+.lec-i.espera{min-height:0;padding:0;border:0;background:var(--tint)}
+.lec-i.falla{display:none}
+.lec-p p{position:relative;margin:0 0 .75em;padding-left:21px}
+.lec-p p:last-child{margin-bottom:0}
+.lec-n{position:absolute;left:0;top:.42em;font:700 11.5px/1.3 var(--f-ui);color:var(--green);font-variant-numeric:tabular-nums}
+.lec-f{margin:12px 0 0;font-size:13.5px;line-height:1.4;color:var(--ink2)}
 .q-img{align-self:flex-start;max-width:100%;height:auto;border:1px solid var(--line);border-radius:8px;background:#fff}
 .q-real{align-self:flex-start;display:inline-flex;align-items:center;gap:6px;margin:-4px 0;padding:3px 10px 3px 7px;border-radius:999px;background:var(--tint);color:var(--green-ink);font-size:12.5px;font-weight:600;line-height:1.3}
 .q-real .ic{width:15px;height:15px}
@@ -564,6 +582,12 @@ window.LutiCore = (function () {
   const CUOTA_SIM = {}, CUOTA_DIAG = {}, CUOTA_MIXTA = {};
   MATERIAS.forEach(function (m) { CUOTA_SIM[m.k] = m.w; CUOTA_DIAG[m.k] = m.w / 4; CUOTA_MIXTA[m.k] = 1; });
 
+  /* Habilidad verbal tal como viene en el examen: 2 lecturas completas con 5 preguntas cada una, 3 analogías y 3 entre sinónimos
+     y antónimos, en ese orden. En los exámenes y rondas más cortos se reparte parecido, sin partir las lecturas. */
+  const PARTES = { hv: [{ k: 'lec', n: 10 }, { k: 'ana', n: 3 }, { k: 'voc', n: 3 }] };
+  const REPARTO = { 1: [0, 1, 0], 4: [2, 1, 1], 5: [0, 3, 2], 10: [5, 3, 2], 16: [10, 3, 3], 20: [10, 5, 5] };
+  function parteDe(q) { return !PARTES[q.m] ? '' : q.grupo ? 'lec' : /analog/.test(sinAcentos(q.tema)) ? 'ana' : 'voc'; }
+
   /* ---------- texto ---------- */
   function esc(s) {
     return String(s == null ? '' : s).replace(/[&<>"']/g, function (c) {
@@ -623,6 +647,8 @@ window.LutiCore = (function () {
     t = t.replace(/__([^_]+)__/g, '<u>$1</u>');
     t = t.replace(/(^|[\s(\[¿¡«“‘;=+\-−–—·×÷\/\d>])\*([^*\s][^*]*)\*/g, '$1<em>$2</em>');
     t = t.replace(/\n?\\\[\s*([\s\S]*?)\s*\\\]\n?/g, '<span class="ecu">$1</span>');
+    /* La raya no se separa de la palabra que acompaña («—respondieron—, deja de gritar»): el navegador la dejaba sola al final del renglón. \u2060 no se ve. */
+    t = t.replace(/—(?=[^\s—])/g, '—\u2060').replace(/([^\s—])—/g, '$1\u2060—');
     /* Fórmulas químicas: los signos ₂ y ²⁺ dependen del tipo de letra del celular y salen muy chicos; se dibujan con la letra del texto. Un ² o ³ solo (cm³) se queda igual. */
     t = t.replace(/[₀-₉]+/g, function (m) { return '<sub class="fq">' + m.replace(/./g, function (c) { return c.charCodeAt(0) - 0x2080; }) + '</sub>'; });
     t = t.replace(/[⁰¹²³⁴-⁹⁺⁻]+/g, function (m) { return /^[¹²³]$/.test(m) ? m : '<sup class="fq">' + m.replace(/./g, function (c) { return NORMALES[ALTOS.indexOf(c)]; }) + '</sup>'; });
@@ -697,6 +723,9 @@ window.LutiCore = (function () {
         e: String(raw.explicacion == null ? '' : raw.explicacion).trim(),
         texto: String(raw.texto == null ? '' : raw.texto).trim(), tt: !!raw.texto_tras, // tt: la lectura va después del enunciado («Lee el siguiente texto…»)
         grupo: String(raw.grupo == null ? '' : raw.grupo).trim(),
+        /* Lectura con varias preguntas: su título, su ilustración y de dónde sale. ins: la indicación de su sección. ori: de qué examen viene. */
+        tit: String(raw.texto_titulo == null ? '' : raw.texto_titulo).trim(), ti: limpia(raw.texto_img), tiw: ancho(raw.texto_img_w), tf: String(raw.texto_fuente == null ? '' : raw.texto_fuente).trim(),
+        ins: String(raw.instruccion == null ? '' : raw.instruccion).trim(), ori: String(raw.origen == null ? '' : raw.origen).trim(),
         img: IMG_OK.test(img) ? img : '', iw: ancho(raw.imagen_w),
         oi: oi, oiw: oi && Array.isArray(raw.opciones_img_w) ? raw.opciones_img_w.map(ancho) : null, lf: { 'punto': 'punto', 'punto-alto': 'punto alto' }[raw.letra_fuera] || (raw.letra_fuera ? 'fuera' : ''), // dónde va la letra del inciso cuando no va sobre la esquina del dibujo
         tipo: String(raw.tipo == null ? '' : raw.tipo).trim(), // «Variante», «Variante nueva»: solo se le muestra al propietario
@@ -717,7 +746,11 @@ window.LutiCore = (function () {
     });
     const total = Object.keys(byId).length;
     let simulacros = Infinity, muestra = false;
-    MATERIAS.forEach(function (m) { simulacros = Math.min(simulacros, Math.floor(byM[m.k].length / m.w)); });
+    MATERIAS.forEach(function (m) {
+      const L = byM[m.k], P = PARTES[m.k];
+      if (!P) simulacros = Math.min(simulacros, Math.floor(L.length / m.w));
+      else P.forEach(function (x) { simulacros = Math.min(simulacros, Math.floor(L.filter(function (q) { return parteDe(q) === x.k; }).length / x.n)); });
+    });
     Object.keys(byId).forEach(function (id) { if (byId[id].muestra) muestra = true; });
     /* Mientras se carga el banco conviven materias con sus preguntas del curso y materias con preguntas de ejemplo. */
     const propias = MATERIAS.filter(function (m) { return byM[m.k].some(function (q) { return !q.muestra; }); }).map(function (m) { return m.k; });
@@ -773,41 +806,83 @@ window.LutiCore = (function () {
     return a;
   }
   function intentos(qs, id) { const s = qs[id]; return s ? s.n : 0; }
-  /* Toma hasta `cuota` preguntas de una lista. Prefiere las menos vistas y
-     mantiene juntas las que comparten lectura (mismo `grupo`). */
-  function tomar(lista, qs, cuota, rng) {
-    const unidades = [], visto = {};
+  /* Junta en una unidad las preguntas que comparten lectura (mismo `grupo`), en su orden; las demás van solas. */
+  function unidades(lista, rng) {
+    const out = [], visto = {};
     barajar(lista, rng).forEach(function (q) {
       if (visto[q.id]) return;
       const u = q.grupo ? lista.filter(function (x) { return x.grupo === q.grupo; }) : [q];
       u.forEach(function (x) { visto[x.id] = 1; });
-      unidades.push(u);
+      out.push(u);
     });
+    return out;
+  }
+  /* En qué orden conviene sacarlas. En un examen, primero las menos vistas. En la práctica, primero lo no visto, luego lo fallado
+     o adivinado, al final lo que ya salió bien (lo más antiguo primero). */
+  function menosVistas(qs) {
     const prom = function (u) { return u.reduce(function (s, x) { return s + intentos(qs, x.id); }, 0) / u.length; };
-    unidades.sort(function (a, b) { return prom(a) - prom(b); });
-    const ids = [];
-    for (let i = 0; i < unidades.length && ids.length < cuota; i++) {
-      for (let j = 0; j < unidades[i].length && ids.length < cuota; j++) ids.push(unidades[i][j].id);
+    return function (a, b) { return prom(a) - prom(b); };
+  }
+  function paraPracticar(qs) {
+    const clave = function (u) { return Math.min.apply(null, u.map(function (q) { const s = qs[q.id]; if (!s || !s.n) return 0; return (!s.l || s.g) ? 1 : 2; })); };
+    const cuando = function (u) { return Math.max.apply(null, u.map(function (q) { const s = qs[q.id]; return s ? (s.t || 0) : 0; })); };
+    return function (a, b) { return clave(a) - clave(b) || cuando(a) - cuando(b); };
+  }
+  /* Toma hasta `cuota` preguntas de una lista y mantiene juntas las que comparten lectura. Si de una lectura solo caben algunas, van en su orden. */
+  function tomar(lista, cuota, orden, rng) {
+    const U = unidades(lista, rng).sort(orden), ids = [];
+    for (let i = 0; i < U.length && ids.length < cuota; i++) {
+      const caben = cuota - ids.length, u = U[i].length <= caben ? U[i] : barajar(U[i], rng).slice(0, caben).sort(function (a, b) { return U[i].indexOf(a) - U[i].indexOf(b); });
+      u.forEach(function (q) { ids.push(q.id); });
     }
+    return ids;
+  }
+  /* Igual, pero repartidas entre los temas de la lista: así las analogías no son todas del mismo tipo y siempre hay sinónimos y antónimos. */
+  function tomarVariadas(lista, cuota, orden, rng) {
+    const T = {}, ids = [];
+    lista.forEach(function (q) { (T[q.tema] = T[q.tema] || []).push(q); });
+    const filas = barajar(Object.keys(T), rng).map(function (t) { return unidades(T[t], rng).sort(orden); }).sort(function (a, b) { return orden(a[0], b[0]); });
+    for (let v = 0; ids.length < cuota && filas.some(function (f) { return f[v]; }); v++) filas.forEach(function (f) { if (f[v] && ids.length < cuota) ids.push(f[v][0]); });
+    return ids.sort(function (a, b) { return a.tema === b.tema ? 0 : a.tema < b.tema ? -1 : 1; }).map(function (q) { return q.id; });
+  }
+  /* Preguntas de una materia. Habilidad verbal se arma por partes, como viene en el examen. */
+  function deMateria(lista, m, cuota, orden, rng) {
+    const P = PARTES[m];
+    if (!P || !cuota) return tomar(lista, cuota, orden, rng);
+    let R = REPARTO[cuota];
+    if (!R) { const l = Math.floor(cuota / 8) * 5, a = Math.ceil((cuota - l) / 2); R = [l, a, cuota - l - a]; }
+    if (cuota === 1 && rng() < 0.5) R = [0, 0, 1];
+    let ids = [];
+    P.forEach(function (x, i) {
+      const L = lista.filter(function (q) { return parteDe(q) === x.k; });
+      ids = ids.concat(x.k === 'lec' ? tomar(L, R[i], orden, rng) : tomarVariadas(L, R[i], orden, rng));
+    });
+    if (ids.length < cuota) ids = ids.concat(tomar(lista.filter(function (q) { return ids.indexOf(q.id) < 0; }), cuota - ids.length, orden, rng)); // si a una parte le faltan preguntas
     return ids;
   }
   function armar(banco, qs, cuotas, rng) {
     rng = rng || Math.random;
     let ids = [];
-    MATERIAS.forEach(function (m) { ids = ids.concat(tomar(banco.byM[m.k] || [], qs, cuotas[m.k] || 0, rng)); });
+    MATERIAS.forEach(function (m) { ids = ids.concat(deMateria(banco.byM[m.k] || [], m.k, cuotas[m.k] || 0, menosVistas(qs), rng)); });
     return ids;
   }
-  /* Práctica de una materia o tema: primero lo no visto, luego lo fallado
-     o adivinado, al final lo que ya salió bien (lo más antiguo primero). */
+  /* Práctica de una materia o de un tema. */
   function practica(banco, qs, o, rng) {
     rng = rng || Math.random;
-    let lista = banco.byM[o.m] || [];
-    if (o.tema) lista = lista.filter(function (q) { return q.tema === o.tema; });
-    const clave = function (q) { const s = qs[q.id]; if (!s || !s.n) return 0; return (!s.l || s.g) ? 1 : 2; };
-    const cuando = function (q) { const s = qs[q.id]; return s ? (s.t || 0) : 0; };
-    return barajar(lista, rng)
-      .sort(function (a, b) { return clave(a) - clave(b) || cuando(a) - cuando(b); })
-      .slice(0, o.n || 10).map(function (q) { return q.id; });
+    const lista = banco.byM[o.m] || [], n = o.n || 10, orden = paraPracticar(qs);
+    return o.tema ? tomar(lista.filter(function (q) { return q.tema === o.tema; }), n, orden, rng) : deMateria(lista, o.m, n, orden, rng);
+  }
+  /* Deja juntas, en su orden, las preguntas de una misma lectura (en el lugar de la primera que aparece). */
+  function juntarLecturas(banco, ids) {
+    const out = [], ya = {};
+    ids.forEach(function (id) {
+      if (ya[id]) return;
+      const q = banco.byId[id], g = q && q.grupo;
+      const u = g ? ids.filter(function (x) { return banco.byId[x] && banco.byId[x].grupo === g; }) : [id];
+      if (g) { const L = banco.byM[q.m]; u.sort(function (a, b) { return L.indexOf(banco.byId[a]) - L.indexOf(banco.byId[b]); }); }
+      u.forEach(function (x) { ya[x] = 1; out.push(x); });
+    });
+    return out;
   }
 
   /* ---------- estimación ---------- */
@@ -821,11 +896,16 @@ window.LutiCore = (function () {
   function estimar(banco, qs) {
     const por = {}; let sw = 0, sp = 0, respondidas = 0, cobertura = 0;
     MATERIAS.forEach(function (m) {
-      let n = 0, c = 0;
-      (banco.byM[m.k] || []).forEach(function (q) { const cr = credito(qs[q.id]); if (cr === null) return; n++; c += cr; });
+      let n = 0, c = 0, p = null; const P = PARTES[m.k], pt = {};
+      (banco.byM[m.k] || []).forEach(function (q) {
+        const cr = credito(qs[q.id]); if (cr === null) return; n++; c += cr;
+        if (P) { const k = parteDe(q), x = pt[k] = pt[k] || [0, 0]; x[0] += cr; x[1]++; }
+      });
+      if (n) p = c / n;
+      if (n && P) { let a = 0, b = 0; P.forEach(function (x) { const y = pt[x.k]; if (y) { a += x.n * y[0] / y[1]; b += x.n; } }); p = a / b; } // cada parte pesa lo que pesa en el examen
       respondidas += n;
-      por[m.k] = { n: n, p: n ? c / n : null };
-      if (n >= MIN_MATERIA) { sw += m.w; sp += m.w * c / n; cobertura++; }
+      por[m.k] = { n: n, p: p };
+      if (n >= MIN_MATERIA) { sw += m.w; sp += m.w * p; cobertura++; }
     });
     return {
       por: por,
@@ -836,19 +916,20 @@ window.LutiCore = (function () {
   }
   /* Temas ordenados por «aciertos recuperables»: cuántas de las 128 preguntas
      se ganarían al dominar el tema. Supone que el examen reparte las preguntas
-     de cada materia entre sus temas igual que el banco. */
+     de cada materia (o de cada parte de Habilidad verbal) entre sus temas igual que el banco. */
   function temas(banco, qs) {
     const est = estimar(banco, qs), out = [];
     MATERIAS.forEach(function (m) {
       const lista = banco.byM[m.k] || [];
       if (!lista.length) return;
-      const pm = est.por[m.k].p;
+      const pm = est.por[m.k].p, P = PARTES[m.k], de = {};
+      if (P) lista.forEach(function (q) { const k = parteDe(q); de[k] = (de[k] || 0) + 1; });
       Object.keys(banco.temas[m.k]).forEach(function (t) {
         const grupo = banco.temas[m.k][t]; let n = 0, c = 0, ok = 0;
         grupo.forEach(function (q) { const cr = credito(qs[q.id]); if (cr === null) return; n++; c += cr; if (cr === 1) ok++; });
         const p = n >= MIN_TEMA ? c / n : null;
         const base = p !== null ? p : (pm !== null ? pm : 0.5);
-        out.push({ m: m.k, tema: t, n: n, ok: ok, nBanco: grupo.length, p: p, conDatos: p !== null, rec: m.w * (grupo.length / lista.length) * (1 - base) });
+        out.push({ m: m.k, tema: t, n: n, ok: ok, nBanco: grupo.length, p: p, conDatos: p !== null, rec: (P ? P.filter(function (x) { return x.k === parteDe(grupo[0]); })[0].n * grupo.length / de[parteDe(grupo[0])] : m.w * grupo.length / lista.length) * (1 - base) });
       });
     });
     out.sort(function (a, b) { return b.rec - a.rec; });
@@ -929,11 +1010,11 @@ window.LutiCore = (function () {
   return {
     MATERIAS: MATERIAS, PLANTELES: PLANTELES, TOTAL: TOTAL, SEG_EXAMEN: SEG_EXAMEN, MARGEN: MARGEN,
     MIN_MATERIA: MIN_MATERIA, MIN_TEMA: MIN_TEMA, INTERVALOS: INTERVALOS, ANIO_CORTES: ANIO_CORTES,
-    CUOTA_SIM: CUOTA_SIM, CUOTA_DIAG: CUOTA_DIAG, CUOTA_MIXTA: CUOTA_MIXTA,
+    CUOTA_SIM: CUOTA_SIM, CUOTA_DIAG: CUOTA_DIAG, CUOTA_MIXTA: CUOTA_MIXTA, PARTES: PARTES, parteDe: parteDe,
     esc: esc, formato: formato, sinAcentos: sinAcentos,
     diaClave: diaClave, diaNum: diaNum, diasPara: diasPara, reloj: reloj, tiempoExamen: tiempoExamen,
     normalizar: normalizar, indexar: indexar, leerImportacion: leerImportacion,
-    armar: armar, practica: practica, credito: credito, estimar: estimar, temas: temas, semaforo: semaforo,
+    armar: armar, practica: practica, juntarLecturas: juntarLecturas, credito: credito, estimar: estimar, temas: temas, semaforo: semaforo,
     calificar: calificar, registrar: registrar, repasar: repasar, cerrar: cerrar, racha: racha
   };
 })();
@@ -1289,14 +1370,30 @@ window.LutiAcceso = (function () {
   /* Los temas van en el orden de la guía; el repaso de nexos, que no lleva número (★), va entre el 3.1 y el 3.2. */
   function ordenTema(t) { return t.replace(/^★/, '3.1.5'); }
   /* Recuadro con el texto que hay que leer. */
-  function lectura(q) { return q.texto ? '<div class="q-lectura" tabindex="0">' + fmt(q.texto) + '</div>' : ''; }
+  function lectura(q) { return !q.texto ? '' : '<div class="q-lectura" tabindex="0">' + (q.grupo ? cuerpoLectura(q) : fmt(q.texto)) + '</div>'; }
+  /* La lectura que comparten varias preguntas: título, ilustración, párrafos numerados (las preguntas los citan) y de dónde sale. */
+  function cuerpoLectura(q) {
+    const P = q.texto.split(/\n{2,}/);
+    return (q.tit ? '<h2 class="lec-t">' + esc(q.tit) + '</h2>' : '') + (q.ti ? figura(q.ti, 'lec-i', q.tiw, '') : '') +
+      '<div class="lec-p">' + P.map(function (p, i) { return '<p>' + (P.length > 1 ? '<span class="lec-n"><span class="sr">Párrafo </span>' + (i + 1) + '</span>' : '') + fmt(p) + '</p>'; }).join('') + '</div>' +
+      (q.tf ? '<p class="lec-f">' + fmt(q.tf) + '</p>' : '');
+  }
+  /* Lo que va antes del enunciado: de qué examen viene (no se dice durante un examen) y la indicación de su sección. */
+  function antesDe(q, ex) {
+    return (q.real && !ex ? '<p class="q-real">' + ic('check') + (q.ori ? esc(q.ori) : 'Pregunta real ECOEMS') + '</p>' : '') + (q.ins ? '<p class="q-ins" id="q-ins">' + fmt(q.ins) + '</p>' : '');
+  }
+  function cuantasLecturas(lista, tema) {
+    const g = {}; lista.forEach(function (q) { if (q.tema === tema && q.grupo) g[q.grupo] = 1; });
+    const n = Object.keys(g).length; return n ? plural(n, 'lectura', 'lecturas') + ', ' : '';
+  }
+  function resumen(q, n) { return recorta((q.tit ? q.tit + (/[?!.…]$/.test(q.tit) ? ' ' : ': ') : '') + q.p, n); }
   /* Figura de la pregunta y de un inciso (las figuras traen su ancho en pantalla: se guardan al doble para verse nítidas).
      Si todavía no llega el archivo con las figuras de esa materia, deja su lugar apartado y la pide; ponerFiguras() la coloca. */
   function figura(src, cls, w, alt) {
     const u = src[0] === '#' ? figuraLista(src) : src;
     if (u) return '<img class="' + cls + '" src="' + esc(u) + '"' + (w ? ' width="' + w + '"' : '') + ' alt="' + alt + '">';
     const m = src.slice(1).split(':')[0]; pedirFiguras(m);
-    return '<span class="' + cls + ' espera" data-fig="' + esc(src) + '" data-cls="' + cls + '" data-w="' + (w || '') + '" data-alt="' + alt + '" style="width:' + (w || 240) + 'px">' + txtEspera(m, cls === 'o-img') + '</span>';
+    return '<span class="' + cls + ' espera" data-fig="' + esc(src) + '" data-cls="' + cls + '" data-w="' + (w || '') + '" data-alt="' + alt + '" style="width:' + (w || 240) + 'px">' + txtEspera(m, cls) + '</span>';
   }
   function figP(q) { return q.img ? figura(q.img, 'q-img', q.iw, 'Figura de la pregunta') : ''; }
   /* Cuando los cuatro incisos son dibujos: dos por renglón (con la letra en la esquina, «fuera» del dibujo o sobre el «punto» que trae dibujado); si son angostos, los cuatro en fila; si son tiras anchas, uno debajo de otro. */
@@ -1528,11 +1625,12 @@ window.LutiAcceso = (function () {
         }).join('') + '</div>' +
         '<button class="btn" data-act="empezar" data-modo="prac" data-m="' + m.k + '"' + (lista.length ? '' : ' disabled') + '>Empezar práctica</button></section>' +
       '<section class="card"><h2 class="t2">Examen de ' + m.n + '</h2><p class="texto">' + plural(nEx, 'pregunta', 'preguntas') + ' con reloj de ' + C.reloj(C.tiempoExamen(nEx)) + ', al ritmo del examen real. Ves tus respuestas hasta el final.</p>' +
+        (C.PARTES[m.k] && nEx === m.w ? '<p class="nota">Como viene en el examen: 2 lecturas con 5 preguntas cada una, 3 analogías y 3 entre sinónimos y antónimos.</p>' : '') +
         (nEx < m.w ? '<p class="nota">En el examen real son ' + m.w + '. Se completa cuando el banco tenga más preguntas de esta materia.</p>' : '') +
         '<button class="btn b2" data-act="empezar" data-modo="mat" data-m="' + m.k + '"' + (nEx ? '' : ' disabled') + '>Empezar examen</button></section>' +
       '<section class="bloque"><h2 class="t2">Practica un tema</h2>' + (ts.length ? '<div class="lista">' + ts.map(function (t) {
         return '<button class="fila" data-act="practicar-tema" data-m="' + m.k + '" data-tema="' + esc(t.tema) + '"><span class="fila-c"><span class="fila-t">' + esc(t.tema) + '</span>' +
-          '<span class="fila-s">' + plural(t.nBanco, 'pregunta', 'preguntas') + (t.n ? ', ' + t.ok + ' de ' + t.n + ' bien' : '') + '</span></span>' + chipNivel(t.p) + ic('sig') + '</button>';
+          '<span class="fila-s">' + cuantasLecturas(lista, t.tema) + plural(t.nBanco, 'pregunta', 'preguntas') + (t.n ? ', ' + t.ok + ' de ' + t.n + ' bien' : '') + '</span></span>' + chipNivel(t.p) + ic('sig') + '</button>';
       }).join('') + '</div>' : '<p class="nota">Todavía no hay preguntas de esta materia.</p>') + '</section></div>';
   }
 
@@ -1562,7 +1660,7 @@ window.LutiAcceso = (function () {
   /* d: la respuesta que dio el alumno; sin d (propietario) solo se muestra la correcta. */
   function htmlRevision(q, d) {
     const elegida = d ? d[1] : -1;
-    return '<div class="q">' + (q.tt ? '' : lectura(q)) + '<div class="q-enun">' + fmt(q.p) + '</div>' + (q.tt ? lectura(q) : '') + figP(q) +
+    return '<div class="q">' + (q.tt ? '' : lectura(q)) + antesDe(q, false).replace(' id="q-ins"', '') + '<div class="q-enun">' + fmt(q.p) + '</div>' + (q.tt ? lectura(q) : '') + figP(q) +
       '<div class="' + clsOpts(q) + '">' + q.o.map(function (t, i) {
         return '<div class="opt fija' + (i === q.c ? ' ok' : i === elegida ? ' mal' : '') + '"><span class="oval">' + LETRAS[i] + '</span><span class="opt-t">' + figO(q, i) + fmt(t) +
           (i === q.c ? ' <span class="sr">(correcta)</span>' : i === elegida ? ' <span class="sr">(tu respuesta)</span>' : '') + '</span></div>';
@@ -1626,7 +1724,7 @@ window.LutiAcceso = (function () {
         const bien = d[1] === q.c; if (ui.soloMal && bien) return '';
         return '<details class="rev"><summary><span class="rev-n">' + (i + 1) + '</span>' +
           (bien ? '<span class="st ok">' + ic('check') + 'Bien</span>' : d[1] < 0 ? '<span class="st neu">En blanco</span>' : '<span class="st bad">' + ic('x') + 'Mal</span>') +
-          '<span class="rev-t">' + esc(recorta(q.p, 80)) + '</span></summary><div class="rev-c">' + htmlRevision(q, d) + '</div></details>';
+          '<span class="rev-t">' + esc(resumen(q, 80)) + '</span></summary><div class="rev-c">' + htmlRevision(q, d) + '</div></details>';
       }).join('');
       s += '<section class="bloque"><h2 class="t2">Revisa tus respuestas</h2>' +
         '<div class="seg" role="group" aria-label="Qué preguntas mostrar"><button data-act="rev-filtro" data-v="1" aria-pressed="' + ui.soloMal + '">Errores (' + mal + ')</button>' +
@@ -1754,7 +1852,7 @@ window.LutiAcceso = (function () {
       '<div class="tiles tres">' + tile('Para hoy', pend, '') + tile('En espera', items.length - pend, '') + tile('Dominadas', state.grad || 0, '') + '</div>' +
       (items.length ? '<button class="btn ancho" data-act="empezar" data-modo="repaso">' + (pend ? 'Repasar ' + plural(pend, 'pendiente', 'pendientes') : 'Adelantar el repaso') + '</button>' +
         '<div class="lista">' + items.slice(0, 80).map(function (x) {
-          return '<div class="fila"><span class="fila-c"><span class="fila-t">' + esc(recorta(x.q.p, 90)) + '</span><span class="fila-s">' + MAT[x.q.m].n + ', ' + esc(x.q.tema) + '. Repaso ' + (x.s + 1) + ' de 3</span></span>' +
+          return '<div class="fila"><span class="fila-c"><span class="fila-t">' + esc(resumen(x.q, 90)) + '</span><span class="fila-s">' + MAT[x.q.m].n + ', ' + esc(x.q.tema) + '. Repaso ' + (x.s + 1) + ' de 3</span></span>' +
             '<span class="st ' + (x.d <= hoy ? 'warn' : 'neu') + '">' + cuando(x.d) + '</span></div>';
         }).join('') + '</div>'
         : vacio('Tu cuaderno está vacío. Cuando falles o adivines una pregunta, la guardo aquí para que la repases.', '')) + '</div>';
@@ -1965,7 +2063,8 @@ window.LutiAcceso = (function () {
      descargue lo que cambió: el nombre del archivo lleva la huella de su contenido. */
   const FIG = { info: {}, lista: {}, pide: {}, falla: {} };
   function figuraLista(ref) { const p = ref.slice(1).split(':'), L = FIG.lista[p[0]]; return L ? L[+p[1]] || '' : ''; }
-  function txtEspera(m, chica) { // en los incisos solo cabe lo principal
+  function txtEspera(m, cls) { // en los incisos solo cabe lo principal; la ilustración de una lectura no lleva aviso: se puede leer sin ella
+    const chica = cls === 'o-img'; if (cls === 'lec-i') return '';
     if (!FIG.falla[m] || FIG.pide[m]) return '<span>' + (chica ? 'Cargando…' : 'Cargando figura…') + '</span>';
     return '<span>' + (chica ? '' : 'No se pudo cargar la figura. Revisa tu internet y ') + '<u data-act="fig-otra" data-m="' + esc(m) + '">' + (chica ? 'Volver a cargar' : 'toca aquí') + '</u>' + (chica ? '' : '.') + '</span>';
   }
@@ -1985,14 +2084,14 @@ window.LutiAcceso = (function () {
   function ponerFiguras(m) {
     document.querySelectorAll('[data-fig^="#' + m + ':"]').forEach(function (el) {
       const u = figuraLista(el.getAttribute('data-fig'));
-      if (!u) { el.innerHTML = txtEspera(m, el.classList.contains('o-img')); return; }
+      if (!u) { el.innerHTML = txtEspera(m, el.getAttribute('data-cls')); el.classList.toggle('falla', !!FIG.falla[m]); return; }
       const w = +el.getAttribute('data-w'), i = document.createElement('img');
       i.className = el.getAttribute('data-cls'); i.alt = el.getAttribute('data-alt'); if (w) i.width = w; i.src = u; el.replaceWith(i);
     });
   }
   /* Antes de un examen o una práctica: pide de una vez las figuras de las materias que trae. */
   function figurasDe(ids) {
-    const M = {}; ids.forEach(function (id) { const q = banco.byId[id]; if (!q) return; [q.img].concat(q.oi || []).forEach(function (u) { if (u && u[0] === '#') M[u.slice(1).split(':')[0]] = 1; }); });
+    const M = {}; ids.forEach(function (id) { const q = banco.byId[id]; if (!q) return; [q.img, q.ti].concat(q.oi || []).forEach(function (u) { if (u && u[0] === '#') M[u.slice(1).split(':')[0]] = 1; }); });
     Object.keys(M).reduce(function (p, m) { return p.then(function () { return pedirFiguras(m); }); }, Promise.resolve());
   }
   /* Fuera de Claude: guarda en el celular los archivos de figuras (para usarla sin internet) y borra los que ya cambiaron. */
@@ -2235,20 +2334,21 @@ window.LutiAcceso = (function () {
      Solo el propietario: todas las preguntas del banco con su respuesta,
      por materia, tema y nivel, o buscando una palabra.
      ============================================================ */
-  const EXP_TANDA = 25, EXP_NIVELES = ['Fácil', 'Medio', 'Medio alto', 'Difícil', 'Variante', 'Variante nueva'];
+  const EXP_TANDA = 25, EXP_NIVELES = ['Fácil', 'Medio', 'Medio alto', 'Difícil', 'Variante', 'Variante nueva', 'Real', 'Puede venir'];
   const exp = { m: '', tema: '', niv: '', q: '', n: EXP_TANDA, t: 0 };
   let expTexto = null, expDe = null;      // texto sin acentos de cada pregunta, y el banco del que salió
 
   function plano(t) { return String(t || '').normalize('NFD').replace(/[\u0300-\u036f]/g, '').toLowerCase(); }
   function textoBusqueda(q) {
     if (expDe !== banco) { expTexto = {}; expDe = banco; }
-    return expTexto[q.id] || (expTexto[q.id] = plano([q.p, q.texto, q.o.join(' '), q.e, q.tema].map(function (t) { return recorta(t || '', 1e5); }).join(' ')));
+    return expTexto[q.id] || (expTexto[q.id] = plano([q.p, q.tit, q.texto, q.tf, q.o.join(' '), q.e, q.tema, q.ori].map(function (t) { return recorta(t || '', 1e5); }).join(' ')));
   }
   function nivelDe(q) { return q.muestra ? '' : q.tipo || (EXP_NIVELES.indexOf(q.sub) >= 0 ? q.sub : ''); }
   function nivelesDe(m) { const v = {}; (m ? [m] : M.map(function (x) { return x.k; })).forEach(function (k) { (banco.byM[k] || []).forEach(function (q) { v[nivelDe(q)] = 1; }); }); return EXP_NIVELES.filter(function (n) { return v[n]; }); }
   /* «Matemáticas, tema 2.7, ejercicio 14»: sirve para ubicarla en la guía o para pedir una corrección. */
   function referencia(q) {
     const r = /^[a-z]+\d+-.+-(\d+)(v?)$/.exec(q.id), t = q.tema.split(' ')[0];
+    if (q.grupo && q.tit && r) return MAT[q.m].n + ', lectura «' + q.tit + '», pregunta ' + r[1];
     return MAT[q.m].n + ', ' + (/^(\d+(\.\d+)*|★)$/.test(t) ? 'tema ' + (t === '★' ? q.tema.slice(2) : t) : q.tema) + (r ? (r[2] ? ', variante nueva de la ' : ', ejercicio ') + r[1] : q.muestra ? ' (pregunta de ejemplo)' : '');
   }
   function exploradas() {
@@ -2266,7 +2366,7 @@ window.LutiAcceso = (function () {
       '<div class="lista">' + L.slice(0, exp.n).map(function (q) {
         const num = (/-(\d+)v?$/.exec(q.id) || [])[1] || '', nivel = q.muestra ? 'De ejemplo' : nivelDe(q);
         const donde = (exp.m ? [] : [MAT[q.m].n]).concat(exp.m && exp.tema ? [] : [q.tema]).join(', ');
-        return '<details class="rev" data-exp="' + esc(q.id) + '"><summary>' + (num ? '<span class="rev-n">' + num + '</span>' : '') + '<span class="fila-c"><span class="rev-t">' + esc(recorta(q.p, 110)) + '</span>' +
+        return '<details class="rev" data-exp="' + esc(q.id) + '"><summary>' + (num ? '<span class="rev-n">' + num + '</span>' : '') + '<span class="fila-c"><span class="rev-t">' + esc(resumen(q, 110)) + '</span>' +
           '<span class="fila-s">' + esc([donde, nivel].filter(Boolean).join(' · ')) + '</span></span></summary><div class="rev-c"></div></details>';
       }).join('') + '</div>' + (L.length > exp.n ? '<button class="btn b2 ancho" data-act="exp-mas">Ver ' + Math.min(EXP_TANDA, L.length - exp.n) + ' más</button>' : '');
   }
@@ -2411,7 +2511,7 @@ window.LutiAcceso = (function () {
       titulo = o.tema || MAT[o.m].n; ui.ultPrac = { modo: 'prac', m: o.m, tema: o.tema || '' };
     } else if (modo === 'repaso') {
       ids = pendientes(false); if (!ids.length) ids = pendientes(true);
-      ids = ids.slice(0, 20); titulo = 'Repaso de errores'; ui.ultPrac = { modo: 'repaso' };
+      ids = C.juntarLecturas(banco, ids.slice(0, 20)); titulo = 'Repaso de errores'; ui.ultPrac = { modo: 'repaso' };
     }
     if (!ids.length) { toast(modo === 'repaso' ? 'Tu cuaderno de errores está vacío' : 'No hay preguntas para esa selección'); return; }
     state.activa = { id: 's' + Date.now().toString(36), modo: m2, titulo: titulo, ids: ids, i: 0, r: {}, cal: {}, seg: 0, lim: lim, pausa: false, m: m2 === 'mat' ? o.m : '' };
@@ -2427,15 +2527,30 @@ window.LutiAcceso = (function () {
       (bien ? 'Correcto' : 'Incorrecto. La respuesta es ' + LETRAS[q.c]) + '</div>' +
       (q.e ? '<div class="retro-e">' + fmt(q.e) + '</div>' : '') + (nota ? '<p class="retro-n">' + nota + '</p>' : '') + '</div>';
   }
+  /* La lectura en una sesión: completa la primera vez; en las demás preguntas va en un recuadro que se desliza,
+     para tener a la vista el texto y la pregunta. Se puede ampliar o reducir. */
+  function lecturaSesion(q, s) {
+    if (!q.texto || !q.grupo) return lectura(q);
+    const suyas = s.ids.filter(function (id) { const x = banco.byId[id]; return x && x.grupo === q.grupo; });
+    const ab = ui.lec && ui.lec.s === s.id && ui.lec.q === q.id ? ui.lec.ab : !(s.leidas && s.leidas[q.grupo]);
+    return '<section class="lec' + (ab ? ' abierta' : '') + '" aria-label="Lectura"><div class="lec-h"><span>Lectura' + (suyas.length > 1 ? ', pregunta ' + (suyas.indexOf(q.id) + 1) + ' de ' + suyas.length : '') + '</span>' +
+      '<button class="enlace" data-act="lec-alt" aria-expanded="' + ab + '" aria-controls="lec-c">' + (ab ? 'Reducir' : 'Ampliar') + '</button></div><div class="lec-c" id="lec-c" tabindex="0">' + cuerpoLectura(q) + '</div></section>';
+  }
+  /* Recuerda en qué parte del recuadro iba, al pasar de una pregunta a otra de la misma lectura. */
+  function ligarLectura(q) {
+    const c = $('#lec-c'); if (!c) return;
+    if (!c.parentNode.classList.contains('abierta') && ui.lecY && ui.lecY.g === q.grupo) c.scrollTop = ui.lecY.y;
+    c.addEventListener('scroll', function () { if (!c.parentNode.classList.contains('abierta')) ui.lecY = { g: q.grupo, y: c.scrollTop }; }, { passive: true });
+  }
+  function yaLeida(s) { const q = banco.byId[s.ids[s.i]]; if (q && q.grupo) (s.leidas = s.leidas || {})[q.grupo] = 1; }
   function htmlPregunta(q, s, a, cal, ex) {
     /* En diagnóstico y simulacro no se dice el tema ni el nivel (serían pistas): igual que en el examen. */
     return '<article class="q"><div class="q-cab"><span class="q-num">' + (s.i + 1) + '</span><span class="q-tag">' + MAT[q.m].n + (ex ? '' : ', ' + esc(q.tema) + (q.sub ? '\u00a0·\u00a0' + esc(q.sub) : '')) + '</span>' +
       (ex ? '<button class="icbtn" data-act="marcar" aria-pressed="' + (a.f ? 'true' : 'false') + '" aria-label="Marcar para revisar después">' + ic('flag') + '</button>' : '') + '</div>' +
-      (q.tt ? '' : lectura(q)) +
-      (q.real && !ex ? '<p class="q-real">' + ic('check') + 'Pregunta real ECOEMS</p>' : '') +
+      (q.tt ? '' : lecturaSesion(q, s)) + antesDe(q, ex) +
       '<div class="q-enun" id="q-enun">' + fmt(q.p) + '</div>' + (q.tt ? lectura(q) : '') +
       figP(q) +
-      '<fieldset class="' + clsOpts(q) + '" aria-labelledby="q-enun"' + (cal ? ' disabled' : '') + '>' + q.o.map(function (t, i) {
+      '<fieldset class="' + clsOpts(q) + '" aria-labelledby="' + (q.ins ? 'q-ins ' : '') + 'q-enun"' + (cal ? ' disabled' : '') + '>' + q.o.map(function (t, i) {
         const sel = a.c === i;
         const cls = 'opt' + (cal ? ' fija' + (i === q.c ? ' ok' : sel ? ' mal' : '') : sel ? ' sel' : '');
         return '<label class="' + cls + '"><input type="radio" name="op" id="op-' + i + '" value="' + i + '"' + (sel ? ' checked' : '') + '><span class="oval">' + LETRAS[i] + '</span><span class="opt-t">' +
@@ -2469,7 +2584,7 @@ window.LutiAcceso = (function () {
       (s.pausa
         ? '<div class="excuerpo pausa"><img class="avatar" src="img/lobo-avatar.jpg" alt="" width="84" height="84"><h2 class="t2">Examen en pausa</h2><p class="nota">El reloj está detenido. En el examen real no hay pausas.</p><button class="btn" data-act="pausa">Continuar</button></div><div class="expie"></div>'
         : '<div class="excuerpo" id="excuerpo">' + htmlPregunta(q, s, a, cal, ex) + '</div><div class="expie">' + pie + '</div>');
-    pintarReloj();
+    ligarLectura(q); pintarReloj();
   }
   function elegir(i) {
     const s = state.activa; if (!s) return;
@@ -2491,7 +2606,7 @@ window.LutiAcceso = (function () {
   }
   function mover(d) {
     const s = state.activa; if (!s) return;
-    s.i = Math.max(0, Math.min(s.ids.length - 1, s.i + d)); guardar(); pintarSesion();
+    yaLeida(s); s.i = Math.max(0, Math.min(s.ids.length - 1, s.i + d)); guardar(); pintarSesion();
     const c = $('#excuerpo'); if (c) c.scrollTop = 0;
   }
   function marcar(el) {
@@ -2743,7 +2858,13 @@ window.LutiAcceso = (function () {
     'rev-filtro': function (el) { ui.soloMal = el.dataset.v === '1'; pintar(); },
     anterior: function () { mover(-1); }, siguiente: function () { mover(1); },
     calificar: calificarUna, terminar: terminar, salir: salir, pausa: pausar, marcar: marcar, hoja: abrirHoja,
-    saltar: function (el) { const s = state.activa; cerrarCapa(); if (!s) return; s.i = +el.dataset.i; guardar(); pintarSesion(); },
+    'lec-alt': function (el) { // al ampliar o reducir, sigue a la vista la misma parte del texto
+      const s = state.activa, sec = el.closest('.lec'), c = $('#lec-c'), p = $('#excuerpo'); if (!s || !sec || !c || !p) return;
+      const ab = !sec.classList.contains('abierta'), y = ab ? c.scrollTop : Math.max(0, p.scrollTop - sec.offsetTop);
+      ui.lec = { s: s.id, q: s.ids[s.i], ab: ab }; sec.classList.toggle('abierta', ab); el.textContent = ab ? 'Reducir' : 'Ampliar'; el.setAttribute('aria-expanded', String(ab));
+      if (ab) p.scrollTop = y; else { p.scrollTop = 0; c.scrollTop = y; }
+    },
+    saltar: function (el) { const s = state.activa; cerrarCapa(); if (!s) return; yaLeida(s); s.i = +el.dataset.i; guardar(); pintarSesion(); },
     'cerrar-panel': cerrarCapa,
     velo: function (el, e) { if (e.target === el) cerrarCapa(); },
     dlg: function (el) { const b = ui.dlg && ui.dlg[+el.dataset.i]; resolver(b ? b.v : null); },
