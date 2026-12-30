@@ -385,12 +385,16 @@ details.rev[open] .rev-t{white-space:normal}
 .q-real .ic{width:15px;height:15px}
 .o-img{display:block;max-width:100%;height:auto;margin:1px 0;mix-blend-mode:multiply}
 .opt-t:has(.o-img){align-self:center}
+.espera{display:grid;place-items:center;box-sizing:border-box;min-height:120px;max-width:100%;padding:12px;border:1px dashed var(--line2);border-radius:8px;background:var(--card);color:var(--ink2);font:400 14px/1.45 var(--f-ui);text-align:center}
+.espera.o-img{padding:4px}
+.espera u{color:var(--green-ink);cursor:pointer}
 .raiz .ri{font-size:.62em;margin-right:-.3em;vertical-align:.6em;line-height:0}
 .ecu{display:block;margin:.5em 0 .35em;text-align:center;white-space:nowrap;overflow-x:auto;overflow-y:hidden;padding:2px 0;font-size:1.1em}
 .frac .frac{font-size:.92em}
 .sis{display:inline-flex;flex-direction:column;align-items:flex-start;gap:1px;vertical-align:middle;padding:1px 0 1px 10px;border-left:2px solid currentColor;border-radius:10px 0 0 10px;line-height:1.4;text-align:left}
 .q u{text-decoration-thickness:2px;text-underline-offset:4px;text-decoration-color:var(--green)}
 .cols{display:grid;grid-template-columns:minmax(0,1.25fr) minmax(0,1fr);gap:0 18px;margin:14px 0 4px;font-size:16px;line-height:1.4}
+.cols.der{grid-template-columns:minmax(0,1fr) minmax(0,1.45fr)}
 .col{display:flex;flex-direction:column;gap:8px}
 .col b{padding-bottom:5px;border-bottom:2px solid var(--green);font:600 14px/1.3 var(--f-ui)}
 .ci{padding-left:1.3em;text-indent:-1.3em;overflow-wrap:break-word}
@@ -408,6 +412,17 @@ details.rev[open] .rev-t{white-space:normal}
 .hito:last-child{padding-bottom:0;background-size:2px 10px}
 .hito::before{content:"";position:absolute;left:-6px;top:4px;width:14px;height:14px;border-radius:50%;background:var(--green)}
 .hito b{flex:none;font-weight:600;font-variant-numeric:tabular-nums}
+.hito.falta::before{background:var(--card);box-shadow:inset 0 0 0 2.5px var(--green)}
+.hueco{display:inline-grid;place-items:center;min-width:34px;height:26px;padding:0 8px;border:2px dashed var(--ink);border-radius:8px;font:700 17px/1 var(--f-ui)}
+.flujo{display:flex;flex-direction:column;gap:28px;max-width:420px;margin:14px 0 4px;font-size:16.5px;line-height:1.35}
+.paso{position:relative;padding:9px 14px;border:1.5px solid var(--green);border-radius:10px;background:var(--tint)}
+.paso.falta{padding:8px 14px;border:2px dashed var(--ink);background:none}
+.paso.falta .hueco{height:24px;min-width:0;padding:0;border:0}
+.paso+.paso::before{content:"";position:absolute;left:26px;top:-26px;width:2px;height:15px;background:var(--ink)}
+.paso+.paso::after{content:"";position:absolute;left:21px;top:-12px;border:6px solid transparent;border-top:8px solid var(--ink);border-bottom:0}
+.cita{display:block;max-width:520px;margin:14px 0 4px;padding:14px 16px;border:1.5px solid #D8BD8A;border-radius:12px;background:#FBF3DF;font-size:17.5px;line-height:1.5}
+.cita>span{display:block;font-style:italic}
+.cita small{display:block;margin-top:8px;text-align:right;font:500 13px/1.35 var(--f-ui);color:var(--ink2)}
 .opts{display:flex;flex-direction:column;gap:10px;min-width:0;margin:0;padding:0;border:0}
 .opt{position:relative;display:flex;align-items:flex-start;gap:12px;padding:12px 14px;border:1.5px solid var(--ctl);border-radius:12px;background:var(--card);cursor:pointer}
 .opt input{position:absolute;opacity:0;pointer-events:none}
@@ -415,10 +430,10 @@ details.rev[open] .rev-t{white-space:normal}
 .opt-t{flex:1;min-width:0;font:400 17px/1.5 var(--f-read)}
 .opt.sel{border-color:var(--graphite);background:var(--tint)}
 .opt.sel .oval{background:var(--graphite);border-color:var(--graphite);color:var(--on-graphite);animation:rellenar .16s ease-out}
-.opts.imgs{display:grid;grid-template-columns:1fr 1fr}
+.opts.imgs{display:grid;grid-template-columns:repeat(2,minmax(0,1fr))}
 .opts.imgs .opt{display:block;padding:6px;background:#fff}
 .opts.imgs .oval{position:absolute;left:10px;top:10px;width:27px;height:27px;margin:0;background:#fff}
-.opts.imgs .opt-t{display:grid;place-items:center;min-height:100%;line-height:0}
+.opts.imgs .opt-t{display:grid;grid-template-columns:minmax(0,1fr);place-items:center;min-height:100%;line-height:0}
 .opts.imgs .o-img{margin:0;border-radius:7px;mix-blend-mode:normal}
 .opts.imgs .sel{box-shadow:0 0 0 1.5px var(--graphite)}
 .opts.imgs .ok{box-shadow:0 0 0 1.5px var(--green)}
@@ -426,6 +441,17 @@ details.rev[open] .rev-t{white-space:normal}
 .opts.imgs .sel .oval{background:var(--graphite)}
 .opts.imgs .ok .oval{background:var(--green)}
 .opts.imgs .mal .oval{background:var(--bad-fill)}
+.opts.imgs.fuera .opt{padding-top:38px}
+.opts.imgs.fuera .oval{left:8px;top:6px}
+.opts.imgs.fila{grid-template-columns:repeat(4,minmax(0,1fr));gap:8px}
+.opts.imgs.fila .opt{padding:38px 4px 6px}
+.opts.imgs.fila .oval{left:50%;top:6px;margin-left:-13.5px}
+.opts.imgs.fila .opt-t{min-height:0}
+.opts.imgs .espera{min-height:120px;border:0;font-size:12.5px}
+.opts.tiras .opt{align-items:center;gap:10px;padding:8px 10px;background:#fff}
+.opts.tiras .oval{margin:0}
+.opts.tiras .opt-t{line-height:0}
+.opts.tiras .espera{min-height:44px;border:0}
 @keyframes rellenar{from{transform:scale(.82)}to{transform:none}}
 .opt input:focus-visible~.oval{outline:3px solid var(--green);outline-offset:3px}
 .opt.ok{border-color:var(--green);background:var(--tint)}
@@ -556,10 +582,14 @@ window.LutiCore = (function () {
     } while (t !== antes && ++vueltas < 8);
     /* Recuadros de las guías de texto (celdas separadas con | y renglones con salto de línea):
        \cols{Título|I. …|II. …}{Título|a. …|b. …}  dos columnas para relacionar
-       \tabla{Col|Col\nDato|Dato}   \indice{Título\nCapítulo|página}   \linea{Año|Hecho\nAño|Hecho} */
+       \tabla{Col|Col\nDato|Dato}   \indice{Título\nCapítulo|página}   \linea{Año|Hecho\nAño|Hecho}
+       \flujo{paso|paso|?}  cuadros unidos con flechas      \cita{texto|de dónde sale}  recuadro con una frase o un documento
+       Un «?» solo es el hueco que hay que completar. */
+    const hueco = function (x) { return x === '?' ? '<i class="hueco">?</i>' : x; };
     const partes = function (x, sep) { return x.split(sep).map(function (y) { return y.trim(); }).filter(Boolean); };
     t = t.replace(/\n?\\cols\{([^{}]*)\}\{([^{}]*)\}\n?/g, function (m, a, b) {
-      return '<span class="cols">' + [a, b].map(function (c) {
+      const largo = function (c) { return Math.max.apply(null, partes(c, '|').slice(1).map(function (x) { return x.length; }).concat(1)); }, la = largo(a), lb = largo(b); // la columna de textos largos, más ancha
+      return '<span class="cols' + (lb > la * 1.5 ? ' der' : '') + '">' + [a, b].map(function (c) {
         const f = partes(c, '|'); return '<span class="col"><b>' + f[0] + '</b>' + f.slice(1).map(function (x) { return '<span class="ci">' + x + '</span>'; }).join('') + '</span>';
       }).join('') + '</span>';
     });
@@ -568,7 +598,13 @@ window.LutiCore = (function () {
       if (tipo === 'tabla') return '<span class="tb-w"><table class="tb"><thead><tr>' + f[0].map(function (x) { return '<th scope="col">' + x + '</th>'; }).join('') + '</tr></thead><tbody>' +
         f.slice(1).map(function (r) { return '<tr>' + r.map(function (x, i) { return i ? '<td>' + x + '</td>' : '<th scope="row">' + x + '</th>'; }).join('') + '</tr>'; }).join('') + '</tbody></table></span>';
       if (tipo === 'indice') return '<span class="indi"><b>' + f[0][0] + '</b>' + f.slice(1).map(function (r) { return '<span class="if"><span>' + r[0] + '</span><i aria-hidden="true"></i><span>' + r[1] + '</span></span>'; }).join('') + '</span>';
-      return '<span class="linea">' + f.map(function (r) { return '<span class="hito"><b>' + r[0] + '</b><span>' + r[1] + '</span></span>'; }).join('') + '</span>';
+      return '<span class="linea">' + f.map(function (r) { return '<span class="hito' + (r[1] === '?' ? ' falta' : '') + '"><b>' + r[0] + '</b><span>' + hueco(r[1] || '') + '</span></span>'; }).join('') + '</span>';
+    });
+    t = t.replace(/\n?\\flujo\{([^{}]*)\}\n?/g, function (m, c) {
+      return '<span class="flujo">' + partes(c, '|').map(function (x) { return '<span class="paso' + (x === '?' ? ' falta' : '') + '">' + hueco(x) + '</span>'; }).join('') + '</span>';
+    });
+    t = t.replace(/\n?\\cita\{([^{}]*)\}\n?/g, function (m, c) {
+      const f = partes(c, '|'); return '<span class="cita"><span>' + f[0] + '</span>' + (f[1] ? '<small>' + f[1] + '</small>' : '') + '</span>';
     });
     t = t.replace(/\^(-?\d+|[a-zA-Z])/g, '<sup>$1</sup>');
     t = t.replace(/\*\*([^*]+)\*\*/g, '<strong>$1</strong>');
@@ -612,7 +648,8 @@ window.LutiCore = (function () {
     'geo': 'geo', 'geografia': 'geo',
     'fce': 'fce', 'formacion civica y etica': 'fce', 'formacion civica': 'fce', 'civica': 'fce', 'civismo': 'fce'
   };
-  const IMG_OK = /^(img\/[\w\-./]+\.(png|jpe?g|webp|gif)|data:image\/(png|jpeg|webp|gif);base64,[A-Za-z0-9+/=]+)$/;
+  /* Una figura es un archivo de img/, una imagen incrustada, o la cita de una figura del banco («#geo:12»: materia y lugar en su archivo). */
+  const IMG_OK = /^(#[a-z]{2,3}:\d{1,4}|img\/[\w\-./]+\.(png|jpe?g|webp|gif)|data:image\/(png|jpeg|webp|gif);base64,[A-Za-z0-9+/=]+)$/;
 
   /* Convierte un registro (del archivo o de una importación) en una pregunta
      validada. Devuelve {q} o {error}. */
@@ -646,7 +683,7 @@ window.LutiCore = (function () {
         texto: String(raw.texto == null ? '' : raw.texto).trim(), tt: !!raw.texto_tras, // tt: la lectura va después del enunciado («Lee el siguiente texto…»)
         grupo: String(raw.grupo == null ? '' : raw.grupo).trim(),
         img: IMG_OK.test(img) ? img : '', iw: ancho(raw.imagen_w),
-        oi: oi, oiw: oi && Array.isArray(raw.opciones_img_w) ? raw.opciones_img_w.map(ancho) : null,
+        oi: oi, oiw: oi && Array.isArray(raw.opciones_img_w) ? raw.opciones_img_w.map(ancho) : null, lf: !!raw.letra_fuera, // lf: la letra del inciso va fuera del dibujo
         tipo: String(raw.tipo == null ? '' : raw.tipo).trim(), // «Variante», «Variante nueva»: solo se le muestra al propietario
         real: !!raw.real, muestra: !!raw.muestra, local: !!raw.local
       }
@@ -1221,7 +1258,7 @@ window.LutiAcceso = (function () {
     const SUP = { '0': '⁰', '1': '¹', '2': '²', '3': '³', '4': '⁴', '5': '⁵', '6': '⁶', '7': '⁷', '8': '⁸', '9': '⁹', '-': '⁻', '−': '⁻' };
     const sube = function (c) { return /^[\d\-−]+$/.test(c) ? c.replace(/./g, function (x) { return SUP[x]; }) : '^(' + c + ')'; };
     const par = function (c) { return /^[\w.²³]+$/.test(c) ? c : '(' + c + ')'; };
-    let s = String(t).replace(/\\(?:cols\{[^{}]*\}\{[^{}]*\}|(?:tabla|indice|linea)\{[^{}]*\})/g, ' ').replace(/\\\{/g, '\u0002').replace(/\\\}/g, '\u0003').replace(/\\[\[\]]/g, ' ').replace(/_{3,}/g, '\u0001').replace(/(\d)\\frac/g, '$1 \\frac'), antes;
+    let s = String(t).replace(/\\(?:cols\{[^{}]*\}\{[^{}]*\}|(?:tabla|indice|linea|flujo|cita)\{[^{}]*\})/g, ' ').replace(/\\\{/g, '\u0002').replace(/\\\}/g, '\u0003').replace(/\\[\[\]]/g, ' ').replace(/_{3,}/g, '\u0001').replace(/(\d)\\frac/g, '$1 \\frac'), antes;
     do {
       antes = s;
       s = s.replace(/\\frac\{([^{}]*)\}\{([^{}]*)\}/g, function (m, a, b) { return par(a) + '/' + par(b); })
@@ -1238,10 +1275,22 @@ window.LutiAcceso = (function () {
   function ordenTema(t) { return t.replace(/^★/, '3.1.5'); }
   /* Recuadro con el texto que hay que leer. */
   function lectura(q) { return q.texto ? '<div class="q-lectura" tabindex="0">' + fmt(q.texto) + '</div>' : ''; }
-  /* Figura de la pregunta y de un inciso (las figuras traen su ancho en pantalla: se guardan al doble para verse nítidas). */
-  function figP(q) { return q.img ? '<img class="q-img" src="' + esc(q.img) + '"' + (q.iw ? ' width="' + q.iw + '"' : '') + ' alt="Figura de la pregunta">' : ''; }
-  function clsOpts(q) { return 'opts' + (q.oi && q.oiw && q.oi.every(Boolean) && Math.min.apply(null, q.oiw) >= 90 && !q.o.some(Boolean) ? ' imgs' : ''); }
-  function figO(q, i) { return q.oi && q.oi[i] ? '<img class="o-img" src="' + esc(q.oi[i]) + '"' + (q.oiw && q.oiw[i] ? ' width="' + q.oiw[i] + '"' : '') + ' alt="Figura ' + LETRAS[i] + '">' : ''; }
+  /* Figura de la pregunta y de un inciso (las figuras traen su ancho en pantalla: se guardan al doble para verse nítidas).
+     Si todavía no llega el archivo con las figuras de esa materia, deja su lugar apartado y la pide; ponerFiguras() la coloca. */
+  function figura(src, cls, w, alt) {
+    const u = src[0] === '#' ? figuraLista(src) : src;
+    if (u) return '<img class="' + cls + '" src="' + esc(u) + '"' + (w ? ' width="' + w + '"' : '') + ' alt="' + alt + '">';
+    const m = src.slice(1).split(':')[0]; pedirFiguras(m);
+    return '<span class="' + cls + ' espera" data-fig="' + esc(src) + '" data-cls="' + cls + '" data-w="' + (w || '') + '" data-alt="' + alt + '" style="width:' + (w || 240) + 'px">' + txtEspera(m, cls === 'o-img') + '</span>';
+  }
+  function figP(q) { return q.img ? figura(q.img, 'q-img', q.iw, 'Figura de la pregunta') : ''; }
+  /* Cuando los cuatro incisos son dibujos: dos por renglón; si son angostos, los cuatro en fila; si son tiras anchas, uno debajo de otro. */
+  function clsOpts(q) {
+    if (!q.oi || !q.oiw || !q.oi.every(Boolean) || q.o.some(Boolean)) return 'opts';
+    const min = Math.min.apply(null, q.oiw), max = Math.max.apply(null, q.oiw);
+    return 'opts' + (max > 300 ? ' tiras' : min >= 90 ? ' imgs' + (q.lf ? ' fuera' : '') : min >= 60 ? ' imgs fila' : '');
+  }
+  function figO(q, i) { return q.oi && q.oi[i] ? figura(q.oi[i], 'o-img', q.oiw && q.oiw[i], 'Figura ' + LETRAS[i]) : ''; }
   function opciones() { return state.perfil ? state.perfil.opciones.map(function (id) { return PL[id]; }).filter(Boolean) : []; }
   function meta() { return opciones()[0] || C.PLANTELES[0]; }
   function pendientes(todos) {
@@ -1873,7 +1922,7 @@ window.LutiAcceso = (function () {
   function cargarSobre() {
     if (cargandoSobre) return cargandoSobre;
     const pedir = function () {
-      return fetch('data/banco2.json', { cache: 'no-cache' }).then(function (r) { if (!r.ok) throw new Error('HTTP ' + r.status); return r.json(); });
+      return fetch('data/banco3.json', { cache: 'no-cache' }).then(function (r) { if (!r.ok) throw new Error('HTTP ' + r.status); return r.json(); });
     };
     cargandoSobre = pedir()
       .catch(function () { return new Promise(function (res) { setTimeout(res, 700); }).then(pedir); })
@@ -1885,12 +1934,59 @@ window.LutiAcceso = (function () {
     try { const j = localStorage.getItem(LS_BANCO); bancoLocal = j ? JSON.parse(j) : []; } catch (e) { bancoLocal = []; }
     if (!Array.isArray(bancoLocal)) bancoLocal = [];
   }
-  /* Una figura que usan varias preguntas se guarda una sola vez en `fig` y cada pregunta la cita como «#clave». */
+  /* El banco trae solo los textos y dice en qué archivo están las figuras de cada materia. */
   function desarmar(j) {
     if (Array.isArray(j)) return j;
-    const fig = j && j.fig || {}, L = j && Array.isArray(j.preguntas) ? j.preguntas : [];
-    L.forEach(function (q) { if (q.imagen && q.imagen[0] === '#') q.imagen = fig[q.imagen.slice(1)] || ''; });
-    return L;
+    const antes = FIG.info; FIG.info = j && j.figs || {};
+    Object.keys(antes).forEach(function (m) { if (!FIG.info[m] || FIG.info[m].a !== antes[m].a) delete FIG.lista[m]; }); // cambió su archivo
+    return j && Array.isArray(j.preguntas) ? j.preguntas : [];
+  }
+  /* ---------- figuras ----------
+     Van aparte de los textos, en un archivo cifrado por materia, para que la app abra pronto y al agregar preguntas solo se
+     descargue lo que cambió: el nombre del archivo lleva la huella de su contenido. */
+  const FIG = { info: {}, lista: {}, pide: {}, falla: {} };
+  function figuraLista(ref) { const p = ref.slice(1).split(':'), L = FIG.lista[p[0]]; return L ? L[+p[1]] || '' : ''; }
+  function txtEspera(m, chica) { // en los incisos solo cabe lo principal
+    if (!FIG.falla[m] || FIG.pide[m]) return '<span>' + (chica ? 'Cargando…' : 'Cargando figura…') + '</span>';
+    return '<span>' + (chica ? '' : 'No se pudo cargar la figura. Revisa tu internet y ') + '<u data-act="fig-otra" data-m="' + esc(m) + '">' + (chica ? 'Volver a cargar' : 'toca aquí') + '</u>' + (chica ? '' : '.') + '</span>';
+  }
+  function pedirFiguras(m) {
+    if (FIG.lista[m]) return Promise.resolve(true);
+    if (FIG.pide[m]) return FIG.pide[m];
+    const inf = FIG.info[m]; if (!inf || !acceso.ok || !acceso.d) return Promise.resolve(false);
+    const bajar = function () { return fetch('data/' + inf.a).then(function (r) { if (!r.ok) throw new Error('HTTP ' + r.status); return r.json(); }); };
+    const p = bajar().catch(function () { return new Promise(function (res) { setTimeout(res, 900); }).then(bajar); })
+      .then(function (s) { return A.abrirSobre(s, acceso.d, LL.banco); })
+      .then(function (t) { if (FIG.info[m] === inf) FIG.lista[m] = JSON.parse(t); FIG.falla[m] = 0; return true; })
+      .catch(function () { FIG.falla[m] = 1; return false; })
+      .then(function (ok) { delete FIG.pide[m]; ponerFiguras(m); return ok; });
+    FIG.pide[m] = p; return p;
+  }
+  /* Coloca en la pantalla las figuras que se estaban esperando. */
+  function ponerFiguras(m) {
+    document.querySelectorAll('[data-fig^="#' + m + ':"]').forEach(function (el) {
+      const u = figuraLista(el.getAttribute('data-fig'));
+      if (!u) { el.innerHTML = txtEspera(m, el.classList.contains('o-img')); return; }
+      const w = +el.getAttribute('data-w'), i = document.createElement('img');
+      i.className = el.getAttribute('data-cls'); i.alt = el.getAttribute('data-alt'); if (w) i.width = w; i.src = u; el.replaceWith(i);
+    });
+  }
+  /* Antes de un examen o una práctica: pide de una vez las figuras de las materias que trae. */
+  function figurasDe(ids) {
+    const M = {}; ids.forEach(function (id) { const q = banco.byId[id]; if (!q) return; [q.img].concat(q.oi || []).forEach(function (u) { if (u && u[0] === '#') M[u.slice(1).split(':')[0]] = 1; }); });
+    Object.keys(M).reduce(function (p, m) { return p.then(function () { return pedirFiguras(m); }); }, Promise.resolve());
+  }
+  /* Fuera de Claude: guarda en el celular los archivos de figuras (para usarla sin internet) y borra los que ya cambiaron. */
+  function guardarFiguras() {
+    if (EN_CLAUDE || !('serviceWorker' in navigator) || !window.caches) return;
+    const quiero = Object.keys(FIG.info).map(function (m) { return new URL('data/' + FIG.info[m].a, location.href).href; });
+    if (!quiero.length) return;
+    navigator.serviceWorker.ready.then(function () { return caches.open('lutimoca-ecoems-figuras'); }).then(function (c) {
+      return c.keys().then(function (K) {
+        const hay = {}; K.forEach(function (r) { hay[r.url] = 1; if (quiero.indexOf(r.url) < 0) c.delete(r); });
+        return quiero.filter(function (u) { return !hay[u]; }).reduce(function (p, u) { return p.then(function () { return c.add(u); }); }, Promise.resolve());
+      });
+    }).catch(function () { /* sin internet o sin espacio: se piden cuando hagan falta */ });
   }
   /* Abre el banco con la llave que trae el código. Sin acceso vigente no hay preguntas. */
   function abrirBanco() {
@@ -1900,7 +1996,7 @@ window.LutiAcceso = (function () {
       return A.abrirSobre(sobre, acceso.d, LL.banco).then(function (txt) {
         bancoBase = desarmar(JSON.parse(txt)); ui.errorBanco = false;
       }, function () { bancoBase = []; ui.errorBanco = true; });
-    }).then(function () { leerBancoLocal(); reindexar(); ajustarActiva(); });
+    }).then(function () { leerBancoLocal(); reindexar(); ajustarActiva(); if (bancoBase.length) setTimeout(guardarFiguras, 4000); });
   }
   /* Cuando el banco cambia (entran preguntas del curso y salen las de ejemplo), el examen o la práctica a medias
      sigue con las preguntas que quedan, sin perder el lugar. Solo se ajusta con el banco ya abierto. */
@@ -2337,6 +2433,7 @@ window.LutiAcceso = (function () {
       if (!s.ids.length) { state.activa = null; ui.enSesion = false; guardar(); pintar(); return; }
     }
     if (s.i >= s.ids.length) s.i = s.ids.length - 1;
+    figurasDe(s.ids);
     const q = banco.byId[s.ids[s.i]], ex = esExamen(s), a = s.r[q.id] || {}, cal = !!s.cal[q.id], ultima = s.i === s.ids.length - 1;
     const avance = ex ? respondidas(s) / s.ids.length : (s.i + (cal ? 1 : 0)) / s.ids.length;
     let pie;
@@ -2637,6 +2734,7 @@ window.LutiAcceso = (function () {
         'mat\tEcuaciones de primer grado\t\t¿Cuál es el valor de x en la ecuación 3x + 5 = 20?\t3\t5\t7\t15\tB\tResta 5 en ambos lados: 3x = 15. Divide entre 3: x = 5.\t\t\t\n', 'Copiado. Pégalo en tu hoja de cálculo');
     },
     'exp-nivel': function (el) { exp.niv = el.dataset.v; exp.n = EXP_TANDA; pintar(); }, 'exp-mas': function () { exp.n += EXP_TANDA; pintarExplorador(); },
+    'fig-otra': function (el, e) { e.preventDefault(); const m = el.dataset.m; FIG.falla[m] = 0; pedirFiguras(m); ponerFiguras(m); },
     'exp-ref': function (el) { const q = banco.byId[el.dataset.id]; if (q) copiar(referencia(q) + ' (' + q.id + ')', 'Referencia copiada'); },
     'imp-revisar': function () {
       const r = C.leerImportacion(ui.impTexto);
